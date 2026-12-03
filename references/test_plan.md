@@ -425,10 +425,32 @@ port.
 - `01 01`: 0x12 → `80 07 65 88`: **MIL on, 0 stored codes**; monitors supported: catalyst,
   evap, O2 sensor, O2 heater, all complete. 0x18 → `00 04 00 00`: MIL off, 0 codes.
 - `03` → silent (both). Some ECUs don't answer mode 03 when they hold no codes. That fits
-  "0 codes", but it doesn't explain the MIL bit.
+  "0 codes".
+- The MIL bit is explained: the tester confirms the engine lamp is lit with the ignition on and
+  the engine off. That is the normal bulb check, and the ECU reports it as "MIL on". Check: with
+  the engine running, the lamp goes out and `01 01` byte A should read `00`.
 - Fast init (0x33 functional, 0x10/0x11/0x12/0x01 physical) and DS2 at 0x12 → silent.
   Consistent with an ISO 9141-only ECU.
-Next for the tester: is the engine warning lamp actually lit? Then run the current probe
+**Second run (2026-12-03 21:05, current probe, ignition on, engine off).**
+- `07` silent like `03`. `02 02 00` → `42 02 00 00 00` from both 0x12 and 0x18: **no
+  freeze-frame DTC**. So no stored or pending fault: the MIL bit is only the bulb check.
+- `06 00` → `46 00 FF 88 00 00 00`: Mode $06 supported, as LR's document says. Reading the
+  bitmap as TIDs 01–08, 09, 0D is kandidat.
+- `01 05` → `69`: coolant **65 °C**. `01 0C` → `00 00` (engine off, from both sources).
+- `01 10` → `02 2B` = **5.55 g/s MAF with the engine stopped**. A hot-film MAF should read ≈0
+  with no airflow. Either the ECU reports a substitute value at standstill, or the sensor
+  offset is high. Compare at idle (a healthy 4.0 V8 is roughly 4–7 g/s warm).
+- **Tool bug: every fast init was invalid on this cable.** `low_ms` was 2.7–5.9 ms (ours ~40):
+  his FTDI on macOS returns from the 360-baud pulse byte at once, so the line was never held
+  low for 25 ms. Fixed in `SerialTransport.fast_init_low` (falls back to the break when the
+  write returns in under 60 % of the pulse). The fast init and SLABS results from his car
+  before this fix are inconclusive.
+**Third run (2026-12-03 21:08, engine idling).** MIL bit now `00` (bulb check confirmed). Still no
+codes, pending codes or freeze frame. Coolant `68` = 64 °C. rpm: 0x12 `0B 90` = **740**, 0x18
+`0B 78` = 734 (two sources, same engine speed). MAF `02 93` = **6.59 g/s at 740 rpm**, plausible
+for a part-warm 4.0 V8. The 5.55 g/s at standstill is then most likely a substitute or offset
+value, not a fault (kandidat). Fast init still used the short pulse (fix not yet on his side).
+Next for the tester: run the current probe
 (adds `07` pending and `06 00`) and live PIDs from 0x12 (`01 05`, `01 0C`, `01 10`).
 
 #### T-17 `[idle]` — Autobox (EAT) read faults

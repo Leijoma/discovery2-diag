@@ -33,6 +33,10 @@ class SerialTransport(Transport):
         self._baudrate = baudrate
         self._timeout = timeout
         self._ser: "serial.SerialBase | None" = None
+        # Set once a baud-drop pulse came out too short on this port (see fast_init_low).
+        # loop:// (tests) flushes instantly, so the check only applies to real hardware.
+        self._baud_pulse_bad = False
+        self._check_pulse = not url.startswith("loop://")
 
     def open(self) -> None:
         if self._is_open:
@@ -119,17 +123,30 @@ class SerialTransport(Transport):
         # the OS-timed break gave low_ms 26 ms and C1 on the first attempt.
         # macOS handles 360 baud fine, so there we keep the deterministic
         # baud pulse (less scheduler jitter). loop:// (test) handles both.
-        if sys.platform.startswith("linux"):
+        #
+        # Some macOS setups can't either: a tester's FTDI cable (2026-12-03) came back from the
+        # 0x00 write in 2.7-5.9 ms (low_ms in its log) where ours takes ~40 ms, so the pulse
+        # was far too short and every fast init on that car was silent. If the write returns
+        # in under 60 % of the pulse, it can't have held the line low that long: fall back to
+        # the break, now and for the rest of this port's life.
+        if sys.platform.startswith("linux") or self._baud_pulse_bad:
             self.send_break(low_seconds)
             return 0.0  # no stop bit to compensate for — the break is pure low time
 
         original = ser.baudrate
+        t_write = time.perf_counter()
         try:
             ser.baudrate = baud
             ser.write(b"\x00")
             ser.flush()  # block until the byte is physically sent (incl. the stop bit)
         finally:
             ser.baudrate = original
+        if self._check_pulse and time.perf_counter() - t_write < 0.6 * low_seconds:
+            self._baud_pulse_bad = True
+            ser.reset_input_buffer()
+            time.sleep(0.3)                 # W5 again: the short glitch must not count as init
+            self.send_break(low_seconds)
+            return 0.0
         # Everything FROM HERE is time when the line is already high: the stop bit plus what
         # the baudrate reset and buffer flush cost (measured 10–20 ms over USB).
         # If it's not counted, TiniH becomes systematically too long — and that was exactly

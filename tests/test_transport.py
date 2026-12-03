@@ -87,6 +87,23 @@ def test_serial_fast_init_low_uses_break_on_linux(monkeypatch):
     assert t.baudrate == 10400          # baud untouched
 
 
+def test_serial_fast_init_low_falls_back_to_break_when_pulse_too_short(monkeypatch):
+    # A tester's FTDI cable on macOS returned from the 360-baud write in 3-6 ms (2026-12-03):
+    # no 25 ms low. The transport must notice and use the break, now and from then on.
+    import d2diag.transport.serial_transport as st
+    monkeypatch.setattr(st.sys, "platform", "darwin")
+    monkeypatch.setattr(st.time, "sleep", lambda s: None)
+    calls = []
+    with SerialTransport(url="loop://", baudrate=10400, timeout=0.3) as t:
+        t._check_pulse = True              # loop:// flushes instantly = "too short"
+        monkeypatch.setattr(t, "send_break", lambda d=0.025: calls.append(d))
+        assert t.fast_init_low(0.025) == 0.0
+        assert calls == [0.025]
+        assert t.fast_init_low(0.025) == 0.0   # second time: straight to the break
+        assert calls == [0.025, 0.025]
+        assert t.baudrate == 10400
+
+
 def test_logging_transport_delegates_serial_hooks():
     # send_break/reset_input_buffer must reach the inner transport, otherwise the
     # wrapper hides them from the K-Line layer's fast init.
