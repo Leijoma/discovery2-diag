@@ -6,7 +6,9 @@ one it records whether anything answers.
 
   1. ISO 9141-2 / ISO 14230 **5-baud init at 0x33**, the generic OBD-II address. The key
      bytes tell which protocol the ECU speaks. If it answers, ask for generic OBD: `01 00`
-     (supported PIDs), `01 01` (MIL + DTC count) and `03` (stored DTCs).
+     (supported PIDs), `01 01` (MIL + DTC count), `03` (stored DTCs), `07` (pending DTCs),
+     `06 00` (Mode $06 supported test IDs), `02 02 00` (freeze-frame DTC) and the live PIDs
+     `01 05`, `01 0C`, `01 10`.
   2. ISO 14230 **fast init, functional 0x33** (`C1 33 F1 81`), followed by the same generic
      OBD requests.
   3. ISO 14230 **fast init, physical**, to the candidate ECU addresses 0x10/0x11/0x12/0x01
@@ -50,7 +52,20 @@ PHYSICAL_CANDIDATES = [(0x10, TESTER_OBD), (0x11, TESTER_OBD), (0x12, TESTER_OBD
                        (0x01, TESTER_OBD), (0x10, TESTER_LR)]
 GENERIC_OBD = [(bytes([0x01, 0x00]), "01 00 supported PIDs"),
                (bytes([0x01, 0x01]), "01 01 MIL + DTC count"),
-               (bytes([0x03]), "03 stored DTCs")]
+               (bytes([0x03]), "03 stored DTCs"),
+               # Pending codes: a fault seen on one drive cycle, before the second cycle
+               # confirms it and lights the MIL (how the M5.2.1 matures emission faults).
+               (bytes([0x07]), "07 pending DTCs"),
+               # Land Rover's M5.2.1 OBD document lists Mode $06 TIDs starting at TID $00,
+               # so a positive here is an expected answer, i.e. a cross-check.
+               (bytes([0x06, 0x00]), "06 00 supported test IDs"),
+               # First car read (2026-12-03): ECU 0x12 reported MIL on with 0 stored codes and
+               # stayed silent on 03. The freeze frame's DTC (02 02 00) names what set it.
+               (bytes([0x02, 0x02, 0x00]), "02 02 00 freeze-frame DTC"),
+               # Live values, now that 0x12 is known to support them (01 00 bitmap).
+               (bytes([0x01, 0x05]), "01 05 coolant temp"),
+               (bytes([0x01, 0x0C]), "01 0C rpm"),
+               (bytes([0x01, 0x10]), "01 10 MAF")]
 PHYSICAL_READS = [(bytes([0x10, 0x81]), "10 81 default session"),
                   (bytes([0x18, 0x00, 0xFF, 0x00]), "18 00 FF 00 DTCs by status"),
                   (bytes([0x21, 0x01]), "21 01 local identifier 01")]

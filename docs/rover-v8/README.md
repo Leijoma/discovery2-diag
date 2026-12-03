@@ -13,19 +13,46 @@ Everything below is currently 🔴.
 |---|---|---|---|
 | **Lucas 14CUX** | early Rover V8 EFI (RR Classic, Disco 1, Defender) | serial memory-read protocol (**not** KWP2000) | No seed/key, no `21 xx`; reads ECU RAM directly. Reference: `colinbourassa/libcomm14cux` (protocol facts only). |
 | **GEMS** | mid-90s V8 (Disco 1, P38, RR Classic late) | K-line, ISO 9141-2 | 5-baud slow init; simpler command/response than KWP2000. |
-| **Bosch Motronic M5.2.1** | Disco 2 V8 1999–2004, P38 4.0/4.6 1999–2002 | OBD port; bus and init **unknown** (see below) | Probably the closest to our Td5 work, if it turns out to be K-line/KWP2000. Unproven. |
+| **Bosch Motronic M5.2.1** | Disco 2 V8 1999–2004, P38 4.0/4.6 1999–2002 | K-line (per Land Rover's OBD document); init and LR services **unknown** | Probably the closest to our Td5 work, if it turns out to be K-line/KWP2000. Unproven. |
 
 ## Bosch Motronic M5.2.1: what is known (2026-11-25)
 
-Everything is 🟡 or 🔴. Nothing has been read on a car by us yet.
+Mostly 🟡 or 🔴. **First car read 2026-12-03 (a tester's D2 V8):** generic OBD answers over
+**ISO 9141-2** (5-baud 0x33, key bytes `08 08`). The engine ECU replies as **0x12**, with a full
+emission PID set incl. MAF, both banks' trims and four O2 sensors. A second source, **0x18**
+(gearbox address), answers with rpm/speed/load/TPS. KWP2000 fast init and DS2 are silent.
+Details: T-26 in `references/test_plan.md`.
 
 - 🟡 **Fitment.** Discovery Series II 1999–2004 and Range Rover 38A 1999–2002, per Land Rover's
   own on-board diagnostics document for the M5.2.1, and Lynx's coverage list (which keeps it
   separate from the earlier GEMS). No other model uses it, so a Disco 2 V8 profile is also a
   late-P38 profile.
+- 🟡 **Bus: K-line, documented.** Land Rover's *On-Board Diagnostics, Bosch M5.2.1 Engine
+  Management* (revision December 2003, §2.2) lists exactly two bidirectional interfaces: the
+  **diagnostics interface via K-line** and a **CAN link to the automatic gearbox (TCM)** only.
+  So the engine ECU is on the same K-line as our Td5 work, and CAN is not on the OBD port. The
+  same section says the TCM passes its OBD data and requests to the ECM, which stores the
+  freeze frame and drives the MIL. That means gearbox emission codes are read **from the engine
+  ECU**. Not yet seen on a car, hence 🟡.
+- 🟡 **What the document gives us** (part 1, pages 1–33 of 98):
+  - **Mode $06** is supported, with the TID/CID tables (TID $00 supported-TIDs bitmap, $01
+    catalyst, $03 secondary air, $05 EVAP). `v8_probe` asks `06 00` as a cross-check.
+  - **Fault maturing:** an emission fault is only logged and lights the MIL on the second
+    drive cycle. Until then it is a *pending* code (Mode `07`, which `v8_probe` also reads).
+    The MIL goes out after 3 fault-free warm-up cycles, and the code is erased after 40.
+  - **Codes described so far:** P0420/P0430 (catalyst bank 1/2), P0300–P0308 (misfire),
+    P1300 (catalyst-damaging misfire, flashing MIL), P1319 (misfire seen at < 15 % fuel level),
+    P0170 (fuel trim).
+  - **Links to SLABS** (Disco 2 only): the ECM takes **vehicle speed** and the **rough-road
+    signal** from SLABS, and sends SLABS a multiplexed PWM signal for **HDC**. Misfire detection
+    is suspended on rough road. This is why a SLABS fault gives the engine code P1590 (issue #2).
+    It also sends the instrument pack a PWM coolant-temperature signal.
+  - **Not in it:** the Land Rover-specific services, addresses or LIDs. It is an emissions
+    document. Part 2 (pages 34–98: sensors, rough road §4.19, CAN §4.30) is not in the repo.
 - 🟡 **Generic OBD-II.** The same Land Rover document covers it for OBD. Owners report reading
   engine codes with ELM327 + Torque, with mixed results ("cannot connect to ECU" for some).
-  Which generic protocol it uses (ISO 9141-2 or ISO 14230) is not stated anywhere we found.
+  Which generic protocol it uses (ISO 9141-2 or ISO 14230) is not stated anywhere we found,
+  including Land Rover's own OBD document.
   🟢 **Confirmed by a community report** (GitHub issue #2, D2 4.0 V8): a self-built WiFi ELM327
   tool read the engine code **P1590**, the generic "rough-road signal" fault that the ECU sets
   when SLABS reports an ABS problem. So generic OBD reaches the M5.2.1. The protocol the ELM327
@@ -44,6 +71,8 @@ Everything is 🟡 or 🔴. Nothing has been read on a car by us yet.
 physical fast inits at 0x10/0x11/0x12/0x01 and DS2. All of it is read only.
 
 Sources:
+- Land Rover, *On-Board Diagnostics — Bosch M5.2.1 Engine Management*, Discovery Series II
+  1999–2004 MY / Range Rover 38A 1999–2002 MY, revision December 2003 (part 1, pp. 1–33).
 - Blackbox Solutions, M5.2.1 product page: https://blackbox-solutions.com/shop/product/sm009
 - Lynx coverage leaflet: https://rimmerbros.com/ItemFiles/Manuals/lynx_leaflet.pdf
 - Faultmate MSV-2 on a 1999 P38 4.6 (Thor): https://stockholmviews.com/p38/faultmate-review.html

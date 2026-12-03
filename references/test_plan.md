@@ -326,6 +326,20 @@ marks are stuck in the relay's quarantine (no Pi clock).
   boot is not proof of an ignition cycle. Here the 19:00:45 engine-off and the driver's account
   carry the segmentation.
 
+**Data point 2026-11-29 (amigos, 4 lamps, ~12:09 local).** Td5 bit 25.5 went 0→1 at
+11:08:30Z, as the car came to a stop (43 → 0 km/h). The driver saw the lamps within ~30 s.
+25.5 then dropped at 11:10:14Z (38 km/h) and set again at 11:10:28Z (braking, 23 km/h), while the
+lamps stay lit until the next ignition cycle. So 25.5 follows a *current* signal, not the
+latched lamp, but its first onset lines up with the lamp onset. SLABS was unreachable all day
+(T-25), so the latched code is unknown. Battery is new (14.0 V at idle). Logged in the sister
+backlog (B-011 table).
+
+**Not via the BCU (decided 2026-11-29).** The lamp states sit behind SecurityAccess in
+`21 D8..E9`, and a BCU session blanks the cluster with the engine running (Resolved,
+2026-11-29). Lamp onset keeps coming from the driver's Amigos mark. If an automatic onset is
+wanted, the next option is an opto input on the ABS warning-lamp wire at the cluster
+(`hardware/aux-inputs.md`, din2).
+
 #### T-25 `[key-on]` — SLABS silent since 2026-11-12: the node or the module?
 **Question.** SLABS has not answered a single StartCommunication since 2026-11-12 13:54Z.
 That covers 3 drive days and every attempt, including 2026-11-17 at 10, 20 and 31 s after
@@ -385,6 +399,8 @@ port.
 - **5-baud 0x33 gives `08 08` / `94 94`** → generic OBD is ISO 9141-2. Positive `01 00` → a
   generic OBD source (PIDs + `03` codes) can be built straight away. Check the `48 6B <ecu>`
   source byte: that is the ECU's physical address, and the first one to try for an LR channel.
+  A positive `06 00` matches Land Rover's document (Mode $06 is supported), and `07` lists any
+  pending code that hasn't matured to a MIL yet.
 - **5-baud 0x33 gives `xx 8F`, or the functional fast init `C1 33` answers** → generic OBD is
   ISO 14230. The same applies, and the physical address comes from the reply header.
 - **A physical fast init answers C1** (0x10/0x11/0x12/0x01) → our KWP2000 stack carries over
@@ -393,49 +409,27 @@ port.
   there; try `18`/`1A` next.
 - **Only DS2 answers (`12 xx A0 …`)** → it is BMW DS2, and openhood's `bmw-ds2` profile shows
   the frame format.
-- **Airbag answers but the probe finds nothing** → the M5.2.1 is not on pin 7 with any of these
-  inits. Next: ask the tester to borrow a Nanocom/Lynx and passively sniff a session (a second
+- **Airbag answers but the probe finds nothing** → Land Rover's own OBD document (§2.2, see
+  `docs/rover-v8/README.md`) puts the M5.2.1 on K-line, so suspect our init, address or
+  timing before the bus. Next: ask the tester to borrow a Nanocom/Lynx and passively sniff a session (a second
   cable as listener).
 - **Airbag is silent too** → it is the cable or the connection, not the ECU. Repeat T-25's checks.
 
-#### T-16 `[key-on]` — BCU: map the read-only auth boundary
-**Question.** How much of the BCU is legible **without** SecurityAccess? First contact,
-address `0x40`, keybytes `E5 8F`, EKA-behind-SA and the rolling seed are all already
-settled (see Resolved and `references/valeo_bcu_capabilities.md`) — the seed→key is
-unknown and we have stopped chasing EKA. What we have **never** tested is whether the
-BCU's live inputs (doors, key-in, locking, indicators, `21 D8..E9/2C/2D`) and settings
-(`21 C6..EB`) actually *require* auth, or whether only EKA does. The reference tool did
-SA before every read out of habit, so the 2026-08-09 sniff cannot answer it. If the
-inputs read unauthenticated, we get live BCU body data for the dashboard for free.
-
-**Setup.** Read only — no writes, no key, no actuators. Ignition cycle (off → fob key →
-on) to put the BCU in diagnostic mode. New tool:
-```
-PYTHONPATH=src python3 tools/bcu_scan.py --serial auto
-PYTHONPATH=src python3 tools/bcu_scan.py --serial auto --stimulus "open the driver door"
-PYTHONPATH=src python3 tools/bcu_scan.py --serial auto --full     # optional: sweep 21 00..FF
-```
-It sweeps each LID **twice in shuffled order**, fetches a seed up front to flag the
-`21 CC` decoy, and classifies every response: **DATA** (positive, plausibly real),
-**SEED-DECOY** (positive but just the current seed), **DENIED** (`7F..33`
-securityAccessDenied), **NRC** (other negative, e.g. `31` = no such LID), **NO-RESPONSE**,
-or **INCONSISTENT** (disagreed between passes = comms-flaky, not gating). `--stimulus`
-does a baseline → change one input → re-read and prints which LIDs' bytes **moved**.
-
-**Decision rule.**
-- A LID in **DATA**, stable across both passes, whose bytes **move** under `--stimulus`
-  = real live data readable without auth → add it to the BCU source (`web/sources.py`)
-  and map the field as `kandidat`. This is the win condition.
-- **DATA** but constant even under stimulus = a static/placeholder positive; record the
-  bytes, do not map a live field yet.
-- **DENIED** = genuinely auth-gated; note it and move on (we cannot unlock).
-- **NRC 0x31** = LID not supported on this module (expected for most of a `--full` sweep).
-- **INCONSISTENT / NO-RESPONSE on both passes** = do not conclude; the BCU init is flaky
-  (~1 in 4). Re-run before calling anything gated. **Mix the order, never read a block
-  as one time-ordered sweep** — the tool shuffles for exactly this reason.
-
-**Route results** to `references/valeo_bcu_capabilities.md` (the auth-boundary table) and,
-for any live field found, the signal store + a BCU `DataSource`. Never the EKA code.
+**First result (2026-12-03, tester's D2 V8, probe as committed in 9c7a19f: no `07`/`06 00` yet).**
+- 5-baud 0x33 → `55 08 08`: **generic OBD is ISO 9141-2**.
+- `01 00` is answered by **two** sources: `48 6B 12 …` and `48 6B 18 …`. 0x12 supports PIDs 01,
+  03–09, 0C–11, 13–15, 18, 19 (fuel system, load, ECT, both banks' trims, rpm, speed, timing,
+  IAT, MAF, TPS, four O2 sensors): the **engine ECU at 0x12**. 0x18 supports 01, 04, 0C, 0D, 11:
+  the gearbox's OBD address. Per LR's M5.2.1 document the TCM's OBD data goes through the ECM,
+  so 0x18 may be the ECM answering for the TCM (kandidat).
+- `01 01`: 0x12 → `80 07 65 88`: **MIL on, 0 stored codes**; monitors supported: catalyst,
+  evap, O2 sensor, O2 heater, all complete. 0x18 → `00 04 00 00`: MIL off, 0 codes.
+- `03` → silent (both). Some ECUs don't answer mode 03 when they hold no codes. That fits
+  "0 codes", but it doesn't explain the MIL bit.
+- Fast init (0x33 functional, 0x10/0x11/0x12/0x01 physical) and DS2 at 0x12 → silent.
+  Consistent with an ISO 9141-only ECU.
+Next for the tester: is the engine warning lamp actually lit? Then run the current probe
+(adds `07` pending and `06 00`) and live PIDs from 0x12 (`01 05`, `01 0C`, `01 10`).
 
 #### T-17 `[idle]` — Autobox (EAT) read faults
 The one module we have never got fault codes out of. Engine **running**, selector in
@@ -447,6 +441,82 @@ not interpret it as a fault count yet. Note verbatim what comes back.
 Implemented, addressed framing at `0x5B`, read-only by construction, **never verified
 against the car**. A single successful establish + read-faults is all that is needed.
 ⚠️ Read only. No outputs.
+
+#### T-28 `[key-on]` — Webasto FBH (Thermo Top Z): does it answer W-Bus on OBD pin 13?
+**Question.** The FBH's diagnostic wire goes to OBD **pin 13**, not the shared K-line, and it
+speaks Webasto W-Bus (2400 8E1), not KWP2000 (`references/webasto_fbh.md`). Does it answer, and
+what are its identity, operating hours and stored faults? It has never been read: the reference
+tool can't.
+
+**Procedure.** Read only.
+1. Multimeter: continuity OBD pin 13 ↔ C0925 pin 2 (heater connector), red 0.5 mm² wire.
+2. OBD breakout: KKL cable pin 7 → car pin 13 **only**, car pin 7 open; ground 4/5 and +12 V 16
+   straight through. Never bridge 7 and 13.
+3. Ignition off or on, engine off. `PYTHONPATH=src python3 tools/wbus_probe.py auto`. Send back
+   `logs/wbus_probe_<time>.txt`.
+   **Or through the node** (the user's route, 2026-12-02): move the node's L9637D K pin from
+   OBD 7 to OBD 13 on its board, then `/fbh?mode=1` (persisted; stops all Td5/SLABS traffic)
+   and `/fbh?read=1`. The reply is the same read as the probe, as text; every read also goes to
+   Influx as `fbh` (raw replies in `raw`). `/fbh?mode=0` before moving the wire back to pin 7.
+
+**Decision rule (written 2026-12-02, before the test).**
+- `51 0A`/`51 0B` answer (ack, checksum OK) → W-Bus confirmed on pin 13. Record version, name,
+  capabilities (`51 0C`), hours/starts (`50 06`) and the error list; route faults to the sister
+  repo. Field meanings from the 2011 notes stay kandidat until a value is checked (e.g. `50 05`
+  supply voltage against a meter).
+- Only our echo comes back → no heater on that pin with this wake-up. Check step 1; then try
+  with the ignition on and the engine running below 5 °C (alternator feed live), in case the
+  control unit sleeps without it.
+- Bytes come back but every checksum fails → wrong serial format: check 8E1 and try 9600 baud
+  (newer W-Bus) before concluding anything.
+- No continuity in step 1 → the wire is cut or not fitted; diagnose at C0925 directly.
+
+**Result so far (2026-12-02, through the node, outside temperature ~11 °C).** 0/14 answered
+in all three states: ignition off, ignition on, engine running. Every request heard its own
+5-byte echo cleanly (`/fbh` now prints `heard N B, echo 0/1`), so the node's TX and RX work on
+pin 13 at 2400 8E1. Nothing at all followed the echo: no reply, no NAK, no garbage. That rules
+out a wrong serial format (that would give bytes with bad checksums). Still open: is the wire
+fitted (step 1, not done yet), and does this unit speak W-Bus at all? The heater only *burns*
+below ~5 °C, but its control unit should answer diagnostics regardless, so the 11 °C isn't
+expected to explain the silence. Next: step 1 with a meter, plus the voltage on pin 13 to
+ground (node unplugged, ignition on).
+
+**Hypothesis (2026-12-03, unverified).** Some owner documents say the FBH diagnostic wire is
+not run to the OBD socket at all on production cars, despite the circuit diagram. That fits a
+clean echo with total silence. Check first: is there a terminal in OBD cavity 13? An empty
+cavity settles it (wire not fitted → record in `references/webasto_fbh.md`). If so, reach the
+heater at C0925 pin 2 (often a taped-back lead near the heater) with the node's K pin or a
+second L9637D, or with the KKL cable and `tools/wbus_probe.py`. Firmware and tools are
+unchanged either way.
+
+**Socket checked (2026-12-03, photo of the back of the car's OBD socket).** Five wires are
+fitted: purple and red in the bottom row, pink and black (×2) in the top row. Seen from the back
+the numbering is mirrored. Read that way, purple sits at 16 (LR purple = battery feed), red
+three cavities in at **13** (the FBH's red 0.5 mm² wire), pink at 7 (K-line) and black at 4/5.
+So on this car a wire *is* fitted at pin 13 (reading the cavity from a photo: confirm with the
+meter). That doesn't prove it reaches the heater, and the node's echo doesn't prove contact
+either: the L9637D echoes its own TX even with K floating. Next: the voltage on pin 13 to ground
+with the node out and the ignition on (an idle W-Bus line should sit near battery voltage,
+pulled up by the heater), then continuity to C0925 pin 2.
+
+**Measured (2026-12-03).** 12 V between pin 5 and pin 13 (ignition on) in the car's socket with
+the node unplugged: the wire is live. The 0/14 silence was then either the node not actually
+reaching pin 13 (check continuity: node plug pin 13 ↔ the L9637D K pin on its board) or a
+protocol mismatch (wake-up, address, or an older pre-W-Bus diagnostic on this unit).
+
+**Partly answered (2026-12-03).** Not W-Bus: the heater speaks **KWP2000 at address 0x51** on
+pin 13 (fast init; StartCommunication answers with keybytes C2 46). Every read service is
+refused with NRC 12. Details in `references/webasto_fbh.md`. Still open: which request format
+or service set it accepts. Next: try `3E 01`, `27 01` (seed request only), and other
+`10` session types; better still, sniff a Testbook/T4 or Webasto Thermo Test session on pin 13.
+**Lead (2026-12-03, web).** Webasto's Thermo Test manual lists the D2 heater as "TT-Z BMW"
+over K-line, and BMW's SGBD for that heater generation (ZUHEIZ) is **DS2**. Next car test,
+read only: DS2 9600 8E1 IDENT to 0x6B (`6B 04 00 6F`). If that is silent, sweep the IDENT over
+all addresses. Decision rule: any XOR-valid DS2 reply → DS2 confirmed, then try FS_LESEN (`04`).
+All silent → back to the KWP 0x51 wall (sniff a real tool). Details in `references/webasto_fbh.md`.
+**Result (2026-12-03):** DS2 silent on all 256 addresses. KWP 0x51: `10 xx` for all xx and `3E`
+from all tester addresses → NRC 12. Remaining route: sniff Webasto Thermo Test ("TT-Z BMW",
+Windows + KKL cable) on pin 13.
 
 ### P5 — Needs a borrowed reference tool `[tool]`
 
@@ -484,6 +554,25 @@ rows with a `comms_glitch` marker and classify in the analysis. Detail in `TODO.
 
 Move items here with the date and what actually settled them — including the ones that
 came back inconclusive, so we do not re-run them blind.
+
+- **2026-11-29 — T-16 + T-27: what the BCU gives without auth, and why the lamps are out of
+  reach.** Mac + KKL, `tools/bcu_car_test.py`, node off the bus. The BCU (`0x40`, 5-baud) answered
+  with the ignition off, in I, in II and with the engine running, without an ignition transition.
+  `21 20..29` is live and readable without SecurityAccess: driver door (`21 21` b0.0, kandidat in
+  `signals/bcu.json`), the left indicator switch, 12 bits that follow key position I/II, 4 bits set
+  with the engine running, and five supply-voltage bytes that rise ~18 % when the alternator
+  charges. Handbrake, seat belt and HDC moved nothing. **`21 D8..E9` (and `21 CC`, and
+  everything from `21 D4` up) is locked**: the BCU sends a positive frame carrying *the previous
+  reply's data*, so it only looks readable. The warning-lamp states (the reference tool's
+  Instruments page) are almost certainly there, so **lamp logging from the BCU is blocked** with
+  the unknown seed→key, like EKA. The old `21 D8` and `21 21` b4.x mappings were that echo and the
+  frame checksum, and have been removed. **Safety finding:** with the engine running, a session
+  sometimes blanked the whole cluster except SRS for a couple of seconds (rev counter to 0) and
+  stopped a running indicator. The BCU pauses its own work when we talk to it. **Rule: no BCU
+  diagnostics with the engine running, never while driving, and no BCU reads in the node.** Not
+  known yet: whether it also happens with the engine off, and whether the init or the reads cause
+  it. Twice the BCU went silent for ~1 min right after a stimulus. Details and the bit table:
+  `references/valeo_bcu_capabilities.md` ("Car test 2026-11-29").
 
 - **2026-08-29 — SLABS diagnostics are STANDSTILL-ONLY (does it really die at speed?).** The ESP
   node sampled SLABS while driving 0–71 km/h, logging whether `81 29 F7 81` got a reply. SLABS
