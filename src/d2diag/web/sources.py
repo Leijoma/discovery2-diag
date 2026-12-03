@@ -774,9 +774,14 @@ def _v8_sig(values: "dict[str, float]") -> "dict[str, dict]":
 
 
 def _v8_faults(stored: "list[str] | None", pending: "list[str] | None", mil: "bool | None") -> "list[str]":
+    from ..obd.dtc import describe
+
+    def text(c: str) -> str:
+        return f"{c}: {describe(c) or 'not in Land Rover M5.2.1 code table'}"
     # With the MIL on, a stored code is the one lighting it → "Current" (the UI keys on that word).
-    out = [f"{c} ({'Current' if mil else 'stored'})" for c in (stored or [])]
-    out += [f"{c} (pending)" for c in (pending or [])]
+    # Non-NAS cars never light the MIL for a fault (LR 02-13-LR-W), so "stored" is the usual tag.
+    out = [f"{text(c)} ({'Current' if mil else 'stored'})" for c in (stored or [])]
+    out += [f"{text(c)} (pending)" for c in (pending or [])]
     if mil and not stored:
         out.append("MIL on, no stored code reported (Current)")
     return out

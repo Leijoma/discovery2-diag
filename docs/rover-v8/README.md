@@ -26,6 +26,10 @@ Details: T-26 in `references/test_plan.md`.
 generic OBD (`src/d2diag/obd/`, fields in `src/d2diag/signals/v8.json`): rpm, speed, coolant,
 intake air, MAF, throttle, load, advance, both banks' trims, four O2 sensors, MIL, and
 stored/pending P-codes. Read only, with no clear.
+**Fault codes (2026-12-03):** Land Rover's full M5.2.1 P-code table (165 codes, MIL flag,
+drive cycle) is in [`references/v8_dtc.md`](../../references/v8_dtc.md), in English and
+Swedish. The dashboard shows the text. Same source: only NAS cars light the MIL for a fault,
+so a European V8 can hold codes with the lamp dark.
 
 - 🟡 **Fitment.** Discovery Series II 1999–2004 and Range Rover 38A 1999–2002, per Land Rover's
   own on-board diagnostics document for the M5.2.1, and Lynx's coverage list (which keeps it
@@ -75,6 +79,8 @@ stored/pending P-codes. Read only, with no clear.
 physical fast inits at 0x10/0x11/0x12/0x01 and DS2. All of it is read only.
 
 Sources:
+- Land Rover Technical Academy, *Discovery Series II, Bosch M5.2.1*, 02-13-LR-W (1998):
+  system description and the PCM DTC table.
 - Land Rover, *On-Board Diagnostics — Bosch M5.2.1 Engine Management*, Discovery Series II
   1999–2004 MY / Range Rover 38A 1999–2002 MY, revision December 2003 (part 1, pp. 1–33).
 - Blackbox Solutions, M5.2.1 product page: https://blackbox-solutions.com/shop/product/sm009

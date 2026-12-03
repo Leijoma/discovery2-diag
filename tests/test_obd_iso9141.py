@@ -145,7 +145,7 @@ def test_v8_source_reports_stored_codes_and_never_clears(monkeypatch):
     s = src.V8DataSource("loop://")
     monkeypatch.setattr(s, "_connect", lambda: o)
     snap = s.poll()
-    assert snap["faults"] == ["P0300 (Current)"]
+    assert snap["faults"] == ["P0300: Random/Multiple Cylinder Misfire Detected (Current)"]
     assert snap["signals"]["mil"]["v"] == 1.0
     assert s.command("clear_faults")["ok"] is False
 
@@ -170,3 +170,22 @@ def test_mock_v8_source_and_store_fields():
     assert snap["source"] == "v8" and 700 < snap["signals"]["rpm"]["v"] < 780
     names = {s.name for s in load_signals("v8")}
     assert {"rpm", "coolant_temp", "maf", "speed", "stft_b1", "o2_b2s2"} <= names
+
+
+def test_v8_dtc_dictionary_has_both_languages():
+    from d2diag.obd.dtc import describe, markdown, v8_dtcs
+
+    d = v8_dtcs()
+    assert len(d) == 197 and sum(r["confidence"] == "belagt" for r in d.values()) == 165
+    assert all(r["en"] and r["sv"] for r in d.values())
+    assert all(v["en"] and v["sv"] for r in d.values() for v in r.get("variants") or [])
+    assert describe("P1590") == "ABS Rough Road Signal Circuit Malfunction"
+    assert describe("P0302", "sv") == "Misständning cylinder 2"
+    assert describe("P9999") is None
+    assert "| P1300 | belagt | Y | C |" in markdown()
+    assert d["P1171"]["note_sv"] and d["P0703"].get("module") == "tcm"
+
+
+def test_v8_unknown_code_is_still_shown():
+    from d2diag.web.sources import _v8_faults
+    assert _v8_faults(["P1234"], [], False) == ["P1234: not in Land Rover M5.2.1 code table (stored)"]

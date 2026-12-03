@@ -20,6 +20,7 @@ where = ["src"]
 [tool.setuptools.package-data]
 "d2diag.web" = ["dashboard.html", "dashboard_v2.html"]
 "d2diag.signals" = ["*.json"]
+"d2diag.obd" = ["*.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]

@@ -1,0 +1,3142 @@
+[
+ {
+  "code": "P0100",
+  "en": "Mass or Volume Air Flow Circuit Malfunction",
+  "sv": "Luftmassemätare (MAF), krets, fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0101",
+  "en": "Mass or Volume Air Flow Circuit Range/Performance Problem",
+  "sv": "Luftmassemätare (MAF), krets, utanför område/funktion",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Air flow to throttle angle cross check fault — signal implausible",
+    "sv": "Luftflöde mot gasspjällsvinkel, korskontroll fel — signal orimlig",
+    "drive_cycle": "B"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0102",
+  "en": "Mass or Volume Air Flow Circuit Low Input",
+  "sv": "Luftmassemätare (MAF), krets, låg signal",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Mass air flow sensor fault — signal below minimum",
+    "sv": "Luftmassemätare, fel — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0103",
+  "en": "Mass or Volume Air Flow Circuit High Input",
+  "sv": "Luftmassemätare (MAF), krets, hög signal",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Mass air flow sensor fault — signal above maximum",
+    "sv": "Luftmassemätare, fel — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0111",
+  "en": "Intake Air Temperature Circuit Range/Performance Problem",
+  "sv": "Insugsluftens temperaturgivare, krets, utanför område/funktion",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0112",
+  "en": "Intake Air Temperature Circuit Low Input",
+  "sv": "Insugsluftens temperaturgivare, krets, låg signal",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Intake-air temperature sensor fault (in MAFS) — signal below minimum",
+    "sv": "Insugsluftens temperaturgivare (i luftmassemätaren), fel — signal under minimum",
+    "drive_cycle": "B"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0113",
+  "en": "Intake Air Temperature Circuit High Input",
+  "sv": "Insugsluftens temperaturgivare, krets, hög signal",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Intake-air temperature sensor fault (in MAFS) — signal above maximum",
+    "sv": "Insugsluftens temperaturgivare (i luftmassemätaren), fel — signal över maximum",
+    "drive_cycle": "B"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0115",
+  "en": "Engine Coolant Temperature Circuit Malfunction",
+  "sv": "Kylvätskans temperaturgivare, krets, fel",
+  "mil": true,
+  "drive_cycle": "D",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0116",
+  "en": "Engine Coolant Temperature Circuit Range/Performance Problem",
+  "sv": "Kylvätskans temperaturgivare, krets, utanför område/funktion",
+  "mil": true,
+  "drive_cycle": "D",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Engine coolant temperature sensor input fault — signal implausible",
+    "sv": "Kylvätskans temperaturgivare, insignal fel — signal orimlig",
+    "drive_cycle": "D"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0117",
+  "en": "Engine Coolant Temperature Circuit Low Input",
+  "sv": "Kylvätskans temperaturgivare, krets, låg signal",
+  "mil": true,
+  "drive_cycle": "D",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Engine coolant temperature sensor input fault — signal below minimum",
+    "sv": "Kylvätskans temperaturgivare, insignal fel — signal under minimum",
+    "drive_cycle": "D"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0118",
+  "en": "Engine Coolant Temperature Circuit High Input",
+  "sv": "Kylvätskans temperaturgivare, krets, hög signal",
+  "mil": true,
+  "drive_cycle": "D",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Engine coolant temperature sensor input fault — signal above maximum",
+    "sv": "Kylvätskans temperaturgivare, insignal fel — signal över maximum",
+    "drive_cycle": "D"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0120",
+  "en": "Throttle/Pedal Position Sensor/Switch A Circuit Malfunction",
+  "sv": "Gasspjällägesgivare A, krets, fel",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0122",
+  "en": "Throttle/Pedal Position Sensor/Switch A Circuit Low Input",
+  "sv": "Gasspjällägesgivare A, krets, låg signal",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Plausibility check - throttle angle — signal below minimum",
+    "sv": "Rimlighetskontroll, gasspjällsvinkel — signal under minimum",
+    "drive_cycle": "B"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0123",
+  "en": "Throttle/Pedal Position Sensor/Switch A Circuit High Input",
+  "sv": "Gasspjällägesgivare A, krets, hög signal",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Plausibility check - throttle angle — signal above maximum",
+    "sv": "Rimlighetskontroll, gasspjällsvinkel — signal över maximum",
+    "drive_cycle": "B"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0130",
+  "en": "O2 Sensor Circuit Malfunction (Bank 1 Sensor 1)",
+  "sv": "Lambdasond bank 1 givare 1: krets, fel",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor upstream catalyst bank 1 — signal implausible",
+    "sv": "Lambdasond före katalysatorn, bank 1 — signal orimlig",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0131",
+  "en": "O2 Sensor Circuit Low Voltage (Bank 1 Sensor 1)",
+  "sv": "Lambdasond bank 1 givare 1: låg spänning",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0132",
+  "en": "O2 Sensor Circuit High Voltage (Bank 1 Sensor 1)",
+  "sv": "Lambdasond bank 1 givare 1: hög spänning",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor upstream catalyst bank 1 — signal above maximum",
+    "sv": "Lambdasond före katalysatorn, bank 1 — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0133",
+  "en": "O2 Sensor Circuit Slow Response (Bank 1 Sensor 1)",
+  "sv": "Lambdasond bank 1 givare 1: långsam respons",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor aging tp bank 1 — signal above maximum",
+    "sv": "Lambdasond åldrad (tp), bank 1 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Lambda sensor aging tp bank 1 — signal below minimum",
+    "sv": "Lambdasond åldrad (tp), bank 1 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0134",
+  "en": "O2 Sensor Circuit No Activity Detected (Bank 1 Sensor 1)",
+  "sv": "Lambdasond bank 1 givare 1: ingen aktivitet",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor upstream catalyst bank 1 — signal missing",
+    "sv": "Lambdasond före katalysatorn, bank 1 — signal saknas",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0135",
+  "en": "O2 Sensor Heater Circuit Malfunction (Bank 1 Sensor 1)",
+  "sv": "Lambdasond bank 1 givare 1: värmarkrets, fel",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Oxy Sensor Heater Upstream Cat bank 1 — signal above maximum",
+    "sv": "Lambdasondvärmare före katalysatorn, bank 1 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Oxy Sensor Heater Upstream Cat bank 1 — signal below minimum",
+    "sv": "Lambdasondvärmare före katalysatorn, bank 1 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0136",
+  "en": "O2 Sensor Circuit Malfunction (Bank 1 Sensor 2)",
+  "sv": "Lambdasond bank 1 givare 2: krets, fel",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor downstream catalyst bank 1 — signal implausible",
+    "sv": "Lambdasond efter katalysatorn, bank 1 — signal orimlig",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "note_en": "RAVE: O2 sensor circuit malfunction (bank 1, sensor 2): rear sensor LH bank, stoichiometric ratio outside operating band (NAS only).",
+  "note_sv": "RAVE: lambdasond, krets fel (bank 1, givare 2): bakre givaren vänster bank, stökiometriskt förhållande utanför arbetsområdet (endast NAS).",
+  "note_source": "landroverforums.com thread 52504, replies (2012–2024), pasted 2026-12-03"
+ },
+ {
+  "code": "P0137",
+  "en": "O2 Sensor Circuit Low Voltage (Bank 1 Sensor 2)",
+  "sv": "Lambdasond bank 1 givare 2: låg spänning",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor downstream catalyst bank 1 — signal below minimum",
+    "sv": "Lambdasond efter katalysatorn, bank 1 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0138",
+  "en": "O2 Sensor Circuit High Voltage (Bank 1 Sensor 2)",
+  "sv": "Lambdasond bank 1 givare 2: hög spänning",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor downstream catalyst bank 1 — signal above maximum",
+    "sv": "Lambdasond efter katalysatorn, bank 1 — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0139",
+  "en": "Lambda sensor aging downstream bank 1",
+  "sv": "Lambdasond efter katalysatorn åldrad, bank 1",
+  "mil": null,
+  "drive_cycle": "C",
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": [
+   {
+    "en": "Lambda sensor aging downstream bank 1 — signal above maximum",
+    "sv": "Lambdasond efter katalysatorn åldrad, bank 1 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Lambda sensor aging downstream bank 1 — signal below minimum",
+    "sv": "Lambdasond efter katalysatorn åldrad, bank 1 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ]
+ },
+ {
+  "code": "P0140",
+  "en": "O2 Sensor Circuit No Activity Detected (Bank 1 Sensor 2)",
+  "sv": "Lambdasond bank 1 givare 2: ingen aktivitet",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor downstream catalyst bank 1 — signal missing",
+    "sv": "Lambdasond efter katalysatorn, bank 1 — signal saknas",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0141",
+  "en": "O2 Sensor Heater Circuit Malfunction (Bank 1 Sensor 2)",
+  "sv": "Lambdasond bank 1 givare 2: värmarkrets, fel",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Oxy Sensor Heater Downstream Cat bank 1 — signal above maximum",
+    "sv": "Lambdasondvärmare efter katalysatorn, bank 1 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Oxy Sensor Heater Downstream Cat bank 1 — signal below minimum",
+    "sv": "Lambdasondvärmare efter katalysatorn, bank 1 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0150",
+  "en": "O2 Sensor Circuit Malfunction (Bank 2 Sensor 1)",
+  "sv": "Lambdasond bank 2 givare 1: krets, fel",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor upstream catalyst bank 2 — signal implausible",
+    "sv": "Lambdasond före katalysatorn, bank 2 — signal orimlig",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0151",
+  "en": "O2 Sensor Circuit Low Voltage (Bank 2 Sensor 1)",
+  "sv": "Lambdasond bank 2 givare 1: låg spänning",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0152",
+  "en": "O2 Sensor Circuit High Voltage (Bank 2 Sensor 1)",
+  "sv": "Lambdasond bank 2 givare 1: hög spänning",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor upstream catalyst bank 2 — signal above maximum",
+    "sv": "Lambdasond före katalysatorn, bank 2 — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0153",
+  "en": "O2 Sensor Circuit Slow Response (Bank 2 Sensor 1)",
+  "sv": "Lambdasond bank 2 givare 1: långsam respons",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor aging tp bank 2 — signal above maximum",
+    "sv": "Lambdasond åldrad (tp), bank 2 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Lambda sensor aging tp bank 2 — signal below minimum",
+    "sv": "Lambdasond åldrad (tp), bank 2 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0154",
+  "en": "O2 Sensor Circuit No Activity Detected (Bank 2 Sensor 1)",
+  "sv": "Lambdasond bank 2 givare 1: ingen aktivitet",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor upstream catalyst bank 2 — signal missing",
+    "sv": "Lambdasond före katalysatorn, bank 2 — signal saknas",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0155",
+  "en": "O2 Sensor Heater Circuit Malfunction (Bank 2 Sensor 1)",
+  "sv": "Lambdasond bank 2 givare 1: värmarkrets, fel",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Oxy Sensor Heater Upstream Cat bank 2 — signal above maximum",
+    "sv": "Lambdasondvärmare före katalysatorn, bank 2 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Oxy Sensor Heater Upstream Cat bank 2 — signal below minimum",
+    "sv": "Lambdasondvärmare före katalysatorn, bank 2 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0156",
+  "en": "O2 Sensor Circuit Malfunction (Bank 2 Sensor 2)",
+  "sv": "Lambdasond bank 2 givare 2: krets, fel",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor downstream catalyst bank 2 — signal implausible",
+    "sv": "Lambdasond efter katalysatorn, bank 2 — signal orimlig",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0157",
+  "en": "O2 Sensor Circuit Low Voltage (Bank 2 Sensor 2)",
+  "sv": "Lambdasond bank 2 givare 2: låg spänning",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor downstream catalyst bank 2 — signal below minimum",
+    "sv": "Lambdasond efter katalysatorn, bank 2 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0158",
+  "en": "O2 Sensor Circuit High Voltage (Bank 2 Sensor 2)",
+  "sv": "Lambdasond bank 2 givare 2: hög spänning",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor downstream catalyst bank 2 — signal above maximum",
+    "sv": "Lambdasond efter katalysatorn, bank 2 — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0159",
+  "en": "Lambda sensor aging downstream bank 2",
+  "sv": "Lambdasond efter katalysatorn åldrad, bank 2",
+  "mil": null,
+  "drive_cycle": "C",
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": [
+   {
+    "en": "Lambda sensor aging downstream bank 2 — signal above maximum",
+    "sv": "Lambdasond efter katalysatorn åldrad, bank 2 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Lambda sensor aging downstream bank 2 — signal below minimum",
+    "sv": "Lambdasond efter katalysatorn åldrad, bank 2 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ]
+ },
+ {
+  "code": "P0160",
+  "en": "O2 Sensor Circuit No Activity Detected (Bank 2 Sensor 2)",
+  "sv": "Lambdasond bank 2 givare 2: ingen aktivitet",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor downstream catalyst bank 2 — signal missing",
+    "sv": "Lambdasond efter katalysatorn, bank 2 — signal saknas",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0161",
+  "en": "O2 Sensor Heater Circuit Malfunction (Bank 2 Sensor 2)",
+  "sv": "Lambdasond bank 2 givare 2: värmarkrets, fel",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Oxy Sensor Heater Downstream Cat bank 2 — signal above maximum",
+    "sv": "Lambdasondvärmare efter katalysatorn, bank 2 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Oxy Sensor Heater Downstream Cat bank 2 — signal below minimum",
+    "sv": "Lambdasondvärmare efter katalysatorn, bank 2 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0170",
+  "en": "Fuel Trim Malfunction (Bank 1)",
+  "sv": "Bränsletrim, fel (bank 1)",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0171",
+  "en": "System too Lean (Bank 1)",
+  "sv": "För magert (bank 1)",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Additive adaptive mixture correction TRA bank 1 — signal above maximum",
+    "sv": "Additiv adaptiv blandningskorrigering (TRA), bank 1 — signal över maximum",
+    "drive_cycle": "B"
+   },
+   {
+    "en": "Mixture adaption factor FRA bank 1 — signal above maximum",
+    "sv": "Blandningsadaptionsfaktor (FRA), bank 1 — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0172",
+  "en": "System too Rich (Bank 1)",
+  "sv": "För fett (bank 1)",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Additive adaptive mixture correction TRA bank 1 — signal below minimum",
+    "sv": "Additiv adaptiv blandningskorrigering (TRA), bank 1 — signal under minimum",
+    "drive_cycle": "B"
+   },
+   {
+    "en": "Mixture adaption factor FRA bank 1 — signal below minimum",
+    "sv": "Blandningsadaptionsfaktor (FRA), bank 1 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0173",
+  "en": "Fuel Trim Malfunction (Bank 2)",
+  "sv": "Bränsletrim, fel (bank 2)",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0174",
+  "en": "System too Lean (Bank 2)",
+  "sv": "För magert (bank 2)",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Additive adaptive mixture correction TRA bank 2 — signal above maximum",
+    "sv": "Additiv adaptiv blandningskorrigering (TRA), bank 2 — signal över maximum",
+    "drive_cycle": "B"
+   },
+   {
+    "en": "Mixture adaption factor FRA bank 2 — signal above maximum",
+    "sv": "Blandningsadaptionsfaktor (FRA), bank 2 — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0175",
+  "en": "System too Rich (Bank 2)",
+  "sv": "För fett (bank 2)",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Additive adaptive mixture correction TRA bank 2 — signal below minimum",
+    "sv": "Additiv adaptiv blandningskorrigering (TRA), bank 2 — signal under minimum",
+    "drive_cycle": "B"
+   },
+   {
+    "en": "Mixture adaption factor FRA bank 2 — signal below minimum",
+    "sv": "Blandningsadaptionsfaktor (FRA), bank 2 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0201",
+  "en": "Injector Circuit Malfunction - Cylinder 1",
+  "sv": "Insprutare cylinder 1, krets fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 1 — signal missing",
+    "sv": "Insprutare, fel, cylinder 1 — signal saknas",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0202",
+  "en": "Injector Circuit Malfunction - Cylinder 2",
+  "sv": "Insprutare cylinder 2, krets fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 2 — signal missing",
+    "sv": "Insprutare, fel, cylinder 2 — signal saknas",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0203",
+  "en": "Injector Circuit Malfunction - Cylinder 3",
+  "sv": "Insprutare cylinder 3, krets fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 3 — signal missing",
+    "sv": "Insprutare, fel, cylinder 3 — signal saknas",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0204",
+  "en": "Injector Circuit Malfunction - Cylinder 4",
+  "sv": "Insprutare cylinder 4, krets fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 4 — signal missing",
+    "sv": "Insprutare, fel, cylinder 4 — signal saknas",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0205",
+  "en": "Injector Circuit Malfunction - Cylinder 5",
+  "sv": "Insprutare cylinder 5, krets fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 5 — signal missing",
+    "sv": "Insprutare, fel, cylinder 5 — signal saknas",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0206",
+  "en": "Injector Circuit Malfunction - Cylinder 6",
+  "sv": "Insprutare cylinder 6, krets fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 6 — signal missing",
+    "sv": "Insprutare, fel, cylinder 6 — signal saknas",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0207",
+  "en": "Injector Circuit Malfunction - Cylinder 7",
+  "sv": "Insprutare cylinder 7, krets fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 7 — signal missing",
+    "sv": "Insprutare, fel, cylinder 7 — signal saknas",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0208",
+  "en": "Injector Circuit Malfunction - Cylinder 8",
+  "sv": "Insprutare cylinder 8, krets fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 8 — signal missing",
+    "sv": "Insprutare, fel, cylinder 8 — signal saknas",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0261",
+  "en": "Cylinder 1 Injector Circuit Low",
+  "sv": "Insprutare cylinder 1, krets låg",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 1 — signal below minimum",
+    "sv": "Insprutare, fel, cylinder 1 — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0262",
+  "en": "Cylinder 1 Injector Circuit High",
+  "sv": "Insprutare cylinder 1, krets hög",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 1 — signal above maximum",
+    "sv": "Insprutare, fel, cylinder 1 — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0264",
+  "en": "Cylinder 2 Injector Circuit Low",
+  "sv": "Insprutare cylinder 2, krets låg",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 2 — signal below minimum",
+    "sv": "Insprutare, fel, cylinder 2 — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0265",
+  "en": "Cylinder 2 Injector Circuit High",
+  "sv": "Insprutare cylinder 2, krets hög",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 2 — signal above maximum",
+    "sv": "Insprutare, fel, cylinder 2 — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0267",
+  "en": "Cylinder 3 Injector Circuit Low",
+  "sv": "Insprutare cylinder 3, krets låg",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 3 — signal below minimum",
+    "sv": "Insprutare, fel, cylinder 3 — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0268",
+  "en": "Cylinder 3 Injector Circuit High",
+  "sv": "Insprutare cylinder 3, krets hög",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 3 — signal above maximum",
+    "sv": "Insprutare, fel, cylinder 3 — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0270",
+  "en": "Cylinder 4 Injector Circuit Low",
+  "sv": "Insprutare cylinder 4, krets låg",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 4 — signal below minimum",
+    "sv": "Insprutare, fel, cylinder 4 — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0271",
+  "en": "Cylinder 4 Injector Circuit High",
+  "sv": "Insprutare cylinder 4, krets hög",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 4 — signal above maximum",
+    "sv": "Insprutare, fel, cylinder 4 — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0273",
+  "en": "Cylinder 5 Injector Circuit Low",
+  "sv": "Insprutare cylinder 5, krets låg",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 5 — signal below minimum",
+    "sv": "Insprutare, fel, cylinder 5 — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0274",
+  "en": "Cylinder 5 Injector Circuit High",
+  "sv": "Insprutare cylinder 5, krets hög",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 5 — signal above maximum",
+    "sv": "Insprutare, fel, cylinder 5 — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0276",
+  "en": "Cylinder 6 Injector Circuit Low",
+  "sv": "Insprutare cylinder 6, krets låg",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 6 — signal below minimum",
+    "sv": "Insprutare, fel, cylinder 6 — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0277",
+  "en": "Cylinder 6 Injector Circuit High",
+  "sv": "Insprutare cylinder 6, krets hög",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 6 — signal above maximum",
+    "sv": "Insprutare, fel, cylinder 6 — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0279",
+  "en": "Cylinder 7 Injector Circuit Low",
+  "sv": "Insprutare cylinder 7, krets låg",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 7 — signal below minimum",
+    "sv": "Insprutare, fel, cylinder 7 — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0280",
+  "en": "Cylinder 7 Injector Circuit High",
+  "sv": "Insprutare cylinder 7, krets hög",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 7 — signal above maximum",
+    "sv": "Insprutare, fel, cylinder 7 — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0282",
+  "en": "Cylinder 8 Injector Circuit Low",
+  "sv": "Insprutare cylinder 8, krets låg",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 8 — signal below minimum",
+    "sv": "Insprutare, fel, cylinder 8 — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0283",
+  "en": "Cylinder 8 Injector Circuit High",
+  "sv": "Insprutare cylinder 8, krets hög",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel Injector fault - cylinder 8 — signal above maximum",
+    "sv": "Insprutare, fel, cylinder 8 — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0300",
+  "en": "Random/Multiple Cylinder Misfire Detected",
+  "sv": "Misständning, slumpmässig/flera cylindrar",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Emission relevant misfire multiple cylinders — signal above maximum",
+    "sv": "Utsläppspåverkande misständning, flera cylindrar — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0301",
+  "en": "Cylinder 1 Misfire Detected",
+  "sv": "Misständning cylinder 1",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Catalyst damaging misfire cyl 1 — signal above maximum",
+    "sv": "Katalysatorskadande misständning, cylinder 1 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Emission relevant misfire cyl 1 — signal above maximum",
+    "sv": "Utsläppspåverkande misständning, cylinder 1 — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0302",
+  "en": "Cylinder 2 Misfire Detected",
+  "sv": "Misständning cylinder 2",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Catalyst damaging misfire cyl 2 — signal above maximum",
+    "sv": "Katalysatorskadande misständning, cylinder 2 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Emission relevant misfire cyl 2 — signal above maximum",
+    "sv": "Utsläppspåverkande misständning, cylinder 2 — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0303",
+  "en": "Cylinder 3 Misfire Detected",
+  "sv": "Misständning cylinder 3",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Catalyst damaging misfire cyl 3 — signal above maximum",
+    "sv": "Katalysatorskadande misständning, cylinder 3 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Emission relevant misfire cyl 3 — signal above maximum",
+    "sv": "Utsläppspåverkande misständning, cylinder 3 — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0304",
+  "en": "Cylinder 4 Misfire Detected",
+  "sv": "Misständning cylinder 4",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Catalyst damaging misfire cyl 4 — signal above maximum",
+    "sv": "Katalysatorskadande misständning, cylinder 4 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Emission relevant misfire cyl 4 — signal above maximum",
+    "sv": "Utsläppspåverkande misständning, cylinder 4 — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0305",
+  "en": "Cylinder 5 Misfire Detected",
+  "sv": "Misständning cylinder 5",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Catalyst damaging misfire cyl 5 — signal above maximum",
+    "sv": "Katalysatorskadande misständning, cylinder 5 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Emission relevant misfire cyl 5 — signal above maximum",
+    "sv": "Utsläppspåverkande misständning, cylinder 5 — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0306",
+  "en": "Cylinder 6 Misfire Detected",
+  "sv": "Misständning cylinder 6",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Catalyst damaging misfire cyl 6 — signal above maximum",
+    "sv": "Katalysatorskadande misständning, cylinder 6 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Emission relevant misfire cyl 6 — signal above maximum",
+    "sv": "Utsläppspåverkande misständning, cylinder 6 — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0307",
+  "en": "Cylinder 7 Misfire Detected",
+  "sv": "Misständning cylinder 7",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Catalyst damaging misfire cyl 7 — signal above maximum",
+    "sv": "Katalysatorskadande misständning, cylinder 7 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Emission relevant misfire cyl 7 — signal above maximum",
+    "sv": "Utsläppspåverkande misständning, cylinder 7 — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0308",
+  "en": "Cylinder 8 Misfire Detected",
+  "sv": "Misständning cylinder 8",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Catalyst damaging misfire cyl 8 — signal above maximum",
+    "sv": "Katalysatorskadande misständning, cylinder 8 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Emission relevant misfire cyl 8 — signal above maximum",
+    "sv": "Utsläppspåverkande misständning, cylinder 8 — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0325",
+  "en": "Knock Sensor 1 Circuit Malfunction (Bank 1 or Single Sensor)",
+  "sv": "Knackgivare 1 (bank 1), krets, fel",
+  "mil": false,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0327",
+  "en": "Knock Sensor 1 Circuit Low Input (Bank 1 or Single Sensor)",
+  "sv": "Knackgivare 1 (bank 1), krets, låg signal",
+  "mil": false,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Knock sensor fault bank 1 — signal below minimum",
+    "sv": "Knackgivare, fel, bank 1 — signal under minimum",
+    "drive_cycle": "B"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0328",
+  "en": "Knock Sensor 1 Circuit High Input (Bank 1 or Single Sensor)",
+  "sv": "Knackgivare 1 (bank 1), krets, hög signal",
+  "mil": false,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Knock sensor fault bank 1 — signal above maximum",
+    "sv": "Knackgivare, fel, bank 1 — signal över maximum",
+    "drive_cycle": "B"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0330",
+  "en": "Knock Sensor 2 Circuit Malfunction (Bank 2)",
+  "sv": "Knackgivare 2 (bank 2), krets, fel",
+  "mil": false,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0332",
+  "en": "Knock Sensor 2 Circuit Low Input (Bank 2)",
+  "sv": "Knackgivare 2 (bank 2), krets, låg signal",
+  "mil": false,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Knock sensor fault bank 2 — signal below minimum",
+    "sv": "Knackgivare, fel, bank 2 — signal under minimum",
+    "drive_cycle": "B"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0333",
+  "en": "Knock Sensor 2 Circuit High Input (Bank 2)",
+  "sv": "Knackgivare 2 (bank 2), krets, hög signal",
+  "mil": false,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Knock sensor fault bank 2 — signal above maximum",
+    "sv": "Knackgivare, fel, bank 2 — signal över maximum",
+    "drive_cycle": "B"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0335",
+  "en": "Crankshaft Position Sensor A Circuit Malfunction",
+  "sv": "Vevaxelgivare A, krets fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Reference mark detector fault (Reluctor wheel) — signal implausible",
+    "sv": "Referensmärkesgivare, fel (pulshjul) — signal orimlig",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0336",
+  "en": "Crankshaft Position Sensor A Circuit Range/Performance",
+  "sv": "Vevaxelgivare A, krets utanför område/funktion",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Crank sensor tooth fault (flywheel teeth) — signal implausible",
+    "sv": "Vevaxelgivare, tandfel (svänghjulets kuggar) — signal orimlig",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0340",
+  "en": "Camshaft Position Sensor Circuit Malfunction",
+  "sv": "Kamaxelgivare, krets fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Camshaft sensor fault/Valve timing error — signal implausible",
+    "sv": "Kamaxelgivare fel / ventiltidsfel — signal orimlig",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0412",
+  "en": "Secondary air valve power stage fault",
+  "sv": "Sekundärluftventil, slutsteg fel",
+  "mil": null,
+  "drive_cycle": "D",
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": [
+   {
+    "en": "Secondary air valve power stage fault — signal above maximum",
+    "sv": "Sekundärluftventil, slutsteg fel — signal över maximum",
+    "drive_cycle": "D"
+   }
+  ]
+ },
+ {
+  "code": "P0413",
+  "en": "Secondary air valve power stage fault",
+  "sv": "Sekundärluftventil, slutsteg fel",
+  "mil": null,
+  "drive_cycle": "D",
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": [
+   {
+    "en": "Secondary air valve power stage fault — signal missing",
+    "sv": "Sekundärluftventil, slutsteg fel — signal saknas",
+    "drive_cycle": "D"
+   }
+  ]
+ },
+ {
+  "code": "P0414",
+  "en": "Secondary air valve power stage fault",
+  "sv": "Sekundärluftventil, slutsteg fel",
+  "mil": null,
+  "drive_cycle": "D",
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": [
+   {
+    "en": "Secondary air valve power stage fault — signal below minimum",
+    "sv": "Sekundärluftventil, slutsteg fel — signal under minimum",
+    "drive_cycle": "D"
+   }
+  ]
+ },
+ {
+  "code": "P0418",
+  "en": "Secondary air pump power stage (relay) fault",
+  "sv": "Sekundärluftpump, slutsteg (relä) fel",
+  "mil": null,
+  "drive_cycle": "D",
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": [
+   {
+    "en": "Secondary air pump power stage (relay) fault — signal missing",
+    "sv": "Sekundärluftpump, slutsteg (relä) fel — signal saknas",
+    "drive_cycle": "D"
+   },
+   {
+    "en": "Secondary air pump power stage (relay) fault — signal above maximum",
+    "sv": "Sekundärluftpump, slutsteg (relä) fel — signal över maximum",
+    "drive_cycle": "D"
+   },
+   {
+    "en": "Secondary air pump power stage (relay) fault — signal below minimum",
+    "sv": "Sekundärluftpump, slutsteg (relä) fel — signal under minimum",
+    "drive_cycle": "D"
+   }
+  ]
+ },
+ {
+  "code": "P0420",
+  "en": "Catalyst System Efficiency Below Threshold (Bank 1)",
+  "sv": "Katalysatorns verkningsgrad under gränsvärdet (bank 1)",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Catalyst deteriorated bank 1 — signal below minimum",
+    "sv": "Katalysator försämrad, bank 1 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0430",
+  "en": "Catalyst System Efficiency Below Threshold (Bank 2)",
+  "sv": "Katalysatorns verkningsgrad under gränsvärdet (bank 2)",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Catalyst deteriorated bank 2 — signal below minimum",
+    "sv": "Katalysator försämrad, bank 2 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0440",
+  "en": "Evaporative Emission Control System Malfunction",
+  "sv": "Avdunstningssystem (EVAP), fel",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Evaporative control system fault — signal above maximum",
+    "sv": "Avdunstningssystem, fel — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0441",
+  "en": "Evaporative Emission Control System Incorrect Purge Flow",
+  "sv": "Avdunstningssystem (EVAP), felaktigt renflöde",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Evaporative control system fault — signal below minimum",
+    "sv": "Avdunstningssystem, fel — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0442",
+  "en": "Evaporative Emission Control System Leak Detected (small leak)",
+  "sv": "Avdunstningssystem (EVAP), läcka upptäckt (liten)",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Evaporative control system - small leak detected — signal below minimum",
+    "sv": "Avdunstningssystem, liten läcka upptäckt — signal under minimum",
+    "drive_cycle": "forced leak test"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0443",
+  "en": "Evaporative Emission Control System Purge Control Valve Circuit Malfunction",
+  "sv": "Avdunstningssystem (EVAP), renventil, krets fel",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Canister purge valve fault (power stage) — signal above maximum",
+    "sv": "Kolfiltrets renventil, fel (slutsteg) — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0444",
+  "en": "Evaporative Emission Control System Purge Control Valve Circuit Open",
+  "sv": "Avdunstningssystem (EVAP), renventil, krets bruten",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Canister purge valve fault (power stage) — signal missing",
+    "sv": "Kolfiltrets renventil, fel (slutsteg) — signal saknas",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0445",
+  "en": "Evaporative Emission Control System Purge Control Valve Circuit Shorted",
+  "sv": "Avdunstningssystem (EVAP), renventil, krets kortsluten",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Canister purge valve fault (power stage) — signal below minimum",
+    "sv": "Kolfiltrets renventil, fel (slutsteg) — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0446",
+  "en": "Evaporative Emission Control System Vent Control Circuit Malfunction",
+  "sv": "Avdunstningssystem (EVAP), ventilationsstyrning, krets fel",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Purge canister vent valve functionality fault — signal below minimum",
+    "sv": "Kolfiltrets ventilationsventil, funktionsfel — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0447",
+  "en": "Evaporative Emission Control System Vent Control Circuit Open",
+  "sv": "Avdunstningssystem (EVAP), ventilationsstyrning, krets bruten",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Purge canister vent valve/DMTL power stage fault — signal missing",
+    "sv": "Kolfiltrets ventilationsventil/DMTL, slutsteg fel — signal saknas",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0448",
+  "en": "Evaporative Emission Control System Vent Control Circuit Shorted",
+  "sv": "Avdunstningssystem (EVAP), ventilationsstyrning, krets kortsluten",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Purge canister vent valve/DMTL power stage fault — signal below minimum",
+    "sv": "Kolfiltrets ventilationsventil/DMTL, slutsteg fel — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0449",
+  "en": "Evaporative Emission Control System Vent Valve/Solenoid Circuit Malfunction",
+  "sv": "Avdunstningssystem (EVAP), ventilationsventil/solenoid, krets fel",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Purge canister vent valve/DMTL power stage fault — signal above maximum",
+    "sv": "Kolfiltrets ventilationsventil/DMTL, slutsteg fel — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0450",
+  "en": "Evaporative Emission Control System Pressure Sensor Malfunction",
+  "sv": "Avdunstningssystem (EVAP), trycksensor, fel",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0451",
+  "en": "Evaporative Emission Control System Pressure Sensor Range/Performance",
+  "sv": "Avdunstningssystem (EVAP), trycksensor, utanför område/funktion",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel tank pressure sensor fault — signal implausible",
+    "sv": "Bränsletankens trycksensor, fel — signal orimlig",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0452",
+  "en": "Evaporative Emission Control System Pressure Sensor Low Input",
+  "sv": "Avdunstningssystem (EVAP), trycksensor, låg signal",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel tank pressure sensor fault — signal below minimum",
+    "sv": "Bränsletankens trycksensor, fel — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0453",
+  "en": "Evaporative Emission Control System Pressure Sensor High Input",
+  "sv": "Avdunstningssystem (EVAP), trycksensor, hög signal",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel tank pressure sensor fault — signal above maximum",
+    "sv": "Bränsletankens trycksensor, fel — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0455",
+  "en": "Evaporative Emission Control System Leak Detected (gross leak)",
+  "sv": "Avdunstningssystem (EVAP), läcka upptäckt (stor)",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Evaporative control system - large leak detected — signal below minimum",
+    "sv": "Avdunstningssystem, stor läcka upptäckt — signal under minimum",
+    "drive_cycle": "forced leak test"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0460",
+  "en": "Fuel Level Sensor Circuit Malfunction",
+  "sv": "Bränslenivågivare, krets, fel",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0461",
+  "en": "Fuel Level Sensor Circuit Range/Performance",
+  "sv": "Bränslenivågivare, krets, utanför område/funktion",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0462",
+  "en": "Fuel Level Sensor Circuit Low Input",
+  "sv": "Bränslenivågivare, krets, låg signal",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0463",
+  "en": "Fuel Level Sensor Circuit High Input",
+  "sv": "Bränslenivågivare, krets, hög signal",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0500",
+  "en": "Vehicle Speed Sensor Malfunction",
+  "sv": "Hastighetsgivare, fel",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Vehicle speed sensor signal error — signal missing",
+    "sv": "Hastighetsgivare, signalfel — signal saknas",
+    "drive_cycle": "B"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0501",
+  "en": "Vehicle Speed Sensor Range/Performance",
+  "sv": "Hastighetsgivare, utanför område/funktion",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Vehicle speed sensor signal error — signal implausible",
+    "sv": "Hastighetsgivare, signalfel — signal orimlig",
+    "drive_cycle": "B"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0502",
+  "en": "Vehicle Speed Sensor Circuit Low Input",
+  "sv": "Hastighetsgivare, krets låg signal",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0505",
+  "en": "Idle Control System Malfunction",
+  "sv": "Tomgångsreglering, fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Blocked Idle Air Control Valve — signal above maximum",
+    "sv": "Tomgångsventilen blockerad — signal över maximum",
+    "drive_cycle": "A"
+   },
+   {
+    "en": "Blocked Idle Air Control Valve — signal below minimum",
+    "sv": "Tomgångsventilen blockerad — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0560",
+  "en": "System Voltage Malfunction",
+  "sv": "Systemspänning fel",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Battery voltage not plausible — signal missing",
+    "sv": "Batterispänningen orimlig — signal saknas",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0561",
+  "en": "System Voltage Unstable",
+  "sv": "Systemspänning instabil",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P0562",
+  "en": "System Voltage Low",
+  "sv": "Systemspänning låg",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Battery voltage not plausible — signal below minimum",
+    "sv": "Batterispänningen orimlig — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0563",
+  "en": "System Voltage High",
+  "sv": "Systemspänning hög",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Battery voltage not plausible — signal above maximum",
+    "sv": "Batterispänningen orimlig — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0600",
+  "en": "Serial Communication Link Malfunction",
+  "sv": "Seriell kommunikationslänk, fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "CAN Interface timeout Transmission Control Module — signal missing",
+    "sv": "CAN-gränssnitt, timeout mot växellådans styrenhet — signal saknas",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0601",
+  "en": "Internal Control Module Memory Check Sum Error",
+  "sv": "Styrenhetens minne, kontrollsummefel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Control unit defective (ROM) — signal implausible",
+    "sv": "Styrenhet defekt (ROM) — signal orimlig",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0603",
+  "en": "Internal Control Module Keep Alive Memory (RAM) Error",
+  "sv": "Styrenhetens kvarhållningsminne (KAM), fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Control unit defective (xRAM) — signal implausible",
+    "sv": "Styrenhet defekt (xRAM) — signal orimlig",
+    "drive_cycle": "A"
+   },
+   {
+    "en": "Values in fault memory not plausible — signal implausible",
+    "sv": "Värden i felminnet orimliga — signal orimlig",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0604",
+  "en": "Internal Control Module Random Access Memory (RAM) Error",
+  "sv": "Styrenhetens arbetsminne (RAM), fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Control unit defective (iRAM) — signal implausible",
+    "sv": "Styrenhet defekt (iRAM) — signal orimlig",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0606",
+  "en": "PCM Processor Fault",
+  "sv": "Styrenhetens processor, fel",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Knock control self test pulse fault — signal below minimum",
+    "sv": "Knackreglering, självtestpuls fel — signal under minimum",
+    "drive_cycle": "A"
+   },
+   {
+    "en": "Knock control self test zero pulse fault — signal implausible",
+    "sv": "Knackreglering, självtest nollpuls fel — signal orimlig",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0650",
+  "en": "Malfunction Indicator Lamp (MIL) Control Circuit Malfunction",
+  "sv": "Motorlampan (MIL), styrkrets fel",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Malfunction Indicator Lamp (MIL) fault — signal above maximum",
+    "sv": "Motorlampan (MIL), fel — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0654",
+  "en": "Engine RPM Output Circuit Malfunction",
+  "sv": "Varvtalsutgång, krets fel",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Engine Speed signal (power stage) — signal below minimum",
+    "sv": "Varvtalssignal (slutsteg) — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P0703",
+  "en": "Solenoid valve lockup clutch check (S/C to +12V)",
+  "sv": "Magnetventil för låsningskopplingen, kontroll (kortslutning till +12 V)",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "module": "tcm",
+  "variants": []
+ },
+ {
+  "code": "P0705",
+  "en": "Position switch monitoring",
+  "sv": "Lägesomkopplare (växelväljare), övervakning",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "module": "tcm",
+  "variants": []
+ },
+ {
+  "code": "P0721",
+  "en": "Downshift safety monitoring",
+  "sv": "Nedväxlingsskydd, övervakning",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "module": "tcm",
+  "variants": []
+ },
+ {
+  "code": "P0722",
+  "en": "Stall speed monitoring",
+  "sv": "Stallvarvtal, övervakning",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "module": "tcm",
+  "variants": []
+ },
+ {
+  "code": "P0731",
+  "en": "Gear ratio monitoring (1st gear)",
+  "sv": "Utväxling, övervakning (1:a växeln)",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "module": "tcm",
+  "variants": []
+ },
+ {
+  "code": "P0733",
+  "en": "Gear ratio monitoring (3rd gear)",
+  "sv": "Utväxling, övervakning (3:a växeln)",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "module": "tcm",
+  "variants": []
+ },
+ {
+  "code": "P0734",
+  "en": "Gear ratio monitoring (4th gear)",
+  "sv": "Utväxling, övervakning (4:a växeln)",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "module": "tcm",
+  "variants": []
+ },
+ {
+  "code": "P0741",
+  "en": "Lock-up clutch monitoring",
+  "sv": "Låsningskoppling, övervakning",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "module": "tcm",
+  "variants": []
+ },
+ {
+  "code": "P0743",
+  "en": "Solenoid valve lockup clutch monitoring (S/C to Ground or O/C)",
+  "sv": "Magnetventil för låsningskopplingen, övervakning (kortslutning till jord eller avbrott)",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "module": "tcm",
+  "variants": []
+ },
+ {
+  "code": "P0748",
+  "en": "Pressure regulator check (S/C to +12V) / Pressure regulator monitoring (S/C to Ground or O/C)",
+  "sv": "Tryckregulator, kontroll (kortslutning till +12 V) / Tryckregulator, övervakning (kortslutning till jord eller avbrott)",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "module": "tcm",
+  "variants": [
+   {
+    "en": "Pressure regulator check (S/C to +12V)",
+    "sv": "Tryckregulator, kontroll (kortslutning till +12 V)"
+   },
+   {
+    "en": "Pressure regulator monitoring (S/C to Ground or O/C)",
+    "sv": "Tryckregulator, övervakning (kortslutning till jord eller avbrott)"
+   }
+  ]
+ },
+ {
+  "code": "P0753",
+  "en": "Solenoid valve 1 check (S/C to +12V) / Solenoid valve 1 monitoring (S/C to Ground or O/C)",
+  "sv": "Magnetventil 1, kontroll (kortslutning till +12 V) / Magnetventil 1, övervakning (kortslutning till jord eller avbrott)",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "module": "tcm",
+  "variants": [
+   {
+    "en": "Solenoid valve 1 check (S/C to +12V)",
+    "sv": "Magnetventil 1, kontroll (kortslutning till +12 V)"
+   },
+   {
+    "en": "Solenoid valve 1 monitoring (S/C to Ground or O/C)",
+    "sv": "Magnetventil 1, övervakning (kortslutning till jord eller avbrott)"
+   }
+  ]
+ },
+ {
+  "code": "P0758",
+  "en": "Solenoid valve 2 check (S/C to +12V) / Solenoid valve 2 monitoring (S/C to Ground or O/C)",
+  "sv": "Magnetventil 2, kontroll (kortslutning till +12 V) / Magnetventil 2, övervakning (kortslutning till jord eller avbrott)",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "module": "tcm",
+  "variants": [
+   {
+    "en": "Solenoid valve 2 check (S/C to +12V)",
+    "sv": "Magnetventil 2, kontroll (kortslutning till +12 V)"
+   },
+   {
+    "en": "Solenoid valve 2 monitoring (S/C to Ground or O/C)",
+    "sv": "Magnetventil 2, övervakning (kortslutning till jord eller avbrott)"
+   }
+  ]
+ },
+ {
+  "code": "P1129",
+  "en": "O2 Sensors Swapped Bank to Bank (Sensor 1)",
+  "sv": "Lambdasonder förväxlade mellan bankerna (givare 1)",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Upstream oxygen sensors connected incorrectly (swapped) — signal implausible",
+    "sv": "Lambdasonderna före katalysatorn felkopplade (förväxlade) — signal orimlig",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1170",
+  "en": "Downstream Fuel Trim Malfunction (Bank 1)",
+  "sv": "Bränsletrim efter katalysatorn, fel (bank 1)",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor aging tv bank 1 — signal above maximum",
+    "sv": "Lambdasond åldrad (tv), bank 1 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Lambda sensor aging tv bank 1 — signal below minimum",
+    "sv": "Lambdasond åldrad (tv), bank 1 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1171",
+  "en": "System Too Lean Bank A",
+  "sv": "För magert, bank A",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "note_en": "D2 workshop manual 2003 (VDR 100330 NAS 6): 'System too lean (bank 1) - additive injector adaptive fuelling - lean limit exceeded LH bank'. Matches LR's table. Other meanings in circulation ('rotor sensor fault' in a phone app, 'rich limit' in a 1999 P38A manual) don't apply to the D2. Typical cause: vacuum leak on the LH bank.",
+  "note_sv": "D2-verkstadshandboken 2003 (VDR 100330 NAS 6): 'för magert (bank 1) – additiv adaptiv bränsleanpassning har nått magra gränsen, vänster bank'. Stämmer med LR:s tabell. Andra tolkningar som cirkulerar ('rotorgivarfel' i en mobilapp, 'fet gräns' i en P38A-manual från 1999) gäller inte D2. Vanlig orsak: vakuumläcka på vänster bank.",
+  "note_source": "landroverforums.com thread 52504, replies (2012–2024), pasted 2026-12-03"
+ },
+ {
+  "code": "P1172",
+  "en": "System too rich bank A and bank B",
+  "sv": "För fett, bank A och bank B",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P1173",
+  "en": "Downstream Fuel Trim Malfunction (Bank 2)",
+  "sv": "Bränsletrim efter katalysatorn, fel (bank 2)",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Lambda sensor aging tv bank 2 — signal above maximum",
+    "sv": "Lambdasond åldrad (tv), bank 2 — signal över maximum",
+    "drive_cycle": "C"
+   },
+   {
+    "en": "Lambda sensor aging tv bank 2 — signal below minimum",
+    "sv": "Lambdasond åldrad (tv), bank 2 — signal under minimum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1174",
+  "en": "System Too Lean Bank B",
+  "sv": "För magert, bank B",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "note_en": "D2 workshop manual 2003 (VDR 100330 NAS 6): 'System too lean (bank 2) - additive injector adaptive fuelling - lean limit exceeded RH bank'. Matches LR's table. The 'cam sensor fault' meaning from a phone app doesn't apply to the D2. Typical cause: vacuum leak on the RH bank.",
+  "note_sv": "D2-verkstadshandboken 2003 (VDR 100330 NAS 6): 'för magert (bank 2) – additiv adaptiv bränsleanpassning har nått magra gränsen, höger bank'. Stämmer med LR:s tabell. Tolkningen 'kamaxelgivarfel' från en mobilapp gäller inte D2. Vanlig orsak: vakuumläcka på höger bank.",
+  "note_source": "landroverforums.com thread 52504, replies (2012–2024), pasted 2026-12-03"
+ },
+ {
+  "code": "P1175",
+  "en": "System Too Rich Bank B",
+  "sv": "För fett, bank B",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P1230",
+  "en": "Fuel Pump Relay Malfunction",
+  "sv": "Bränslepumpsrelä, fel",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel pump relay fault — signal missing",
+    "sv": "Bränslepumpsrelä, fel — signal saknas",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1231",
+  "en": "Fuel Pump Relay Circuit Low",
+  "sv": "Bränslepumpsrelä, krets låg",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel pump relay fault — signal below minimum",
+    "sv": "Bränslepumpsrelä, fel — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1232",
+  "en": "Fuel Pump Relay Circuit High",
+  "sv": "Bränslepumpsrelä, krets hög",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Fuel pump relay fault — signal above maximum",
+    "sv": "Bränslepumpsrelä, fel — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1300",
+  "en": "Misfire Detected Sufficient to Cause Catalyst Damage",
+  "sv": "Misständning som kan skada katalysatorn",
+  "mil": true,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P1319",
+  "en": "Misfire Detected at Low Fuel Level",
+  "sv": "Misständning vid låg bränslenivå",
+  "mil": false,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Misfire with Low/Empty Fuel — signal above maximum",
+    "sv": "Misständning vid låg/tom bränslenivå — signal över maximum",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1412",
+  "en": "Secondary air system fault bank 1",
+  "sv": "Sekundärluftsystem, fel, bank 1",
+  "mil": null,
+  "drive_cycle": "D",
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": [
+   {
+    "en": "Secondary air system fault bank 1 — signal implausible",
+    "sv": "Sekundärluftsystem, fel, bank 1 — signal orimlig",
+    "drive_cycle": "D"
+   }
+  ]
+ },
+ {
+  "code": "P1413",
+  "en": "Secondary air system fault bank 1",
+  "sv": "Sekundärluftsystem, fel, bank 1",
+  "mil": null,
+  "drive_cycle": "D",
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": [
+   {
+    "en": "Secondary air system fault bank 1 — signal above maximum",
+    "sv": "Sekundärluftsystem, fel, bank 1 — signal över maximum",
+    "drive_cycle": "D"
+   }
+  ]
+ },
+ {
+  "code": "P1414",
+  "en": "Secondary air system fault bank 1",
+  "sv": "Sekundärluftsystem, fel, bank 1",
+  "mil": null,
+  "drive_cycle": "D",
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": [
+   {
+    "en": "Secondary air system fault bank 1 — signal below minimum",
+    "sv": "Sekundärluftsystem, fel, bank 1 — signal under minimum",
+    "drive_cycle": "D"
+   }
+  ]
+ },
+ {
+  "code": "P1509",
+  "en": "IACV Opening Coil Malfunction",
+  "sv": "Tomgångsventil (IACV), öppningsspole fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P1510",
+  "en": "IACV - Opening Coil Circuit Malfunction",
+  "sv": "Tomgångsventil (IACV), öppningsspole, krets fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Idle Air Control Valve fault (opening) — signal missing",
+    "sv": "Tomgångsventil, fel (öppning) — signal saknas",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1513",
+  "en": "IACV - Opening Coil Circuit Low",
+  "sv": "Tomgångsventil (IACV), öppningsspole, krets låg",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Idle Air Control Valve fault (opening) — signal below minimum",
+    "sv": "Tomgångsventil, fel (öppning) — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1514",
+  "en": "IACV Opening Coil Circuit High",
+  "sv": "Tomgångsventil (IACV), öppningsspole, krets hög",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Idle Air Control Valve fault (opening) — signal above maximum",
+    "sv": "Tomgångsventil, fel (öppning) — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1535",
+  "en": "Air Conditioning Compressor Request Malfunction",
+  "sv": "AC-kompressorbegäran, fel",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Compressor request plausibility fault — signal implausible",
+    "sv": "AC-kompressorbegäran, rimlighetsfel — signal orimlig",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1536",
+  "en": "Air Conditioning Compressor Request Range / Performance",
+  "sv": "AC-kompressorbegäran, utanför område/funktion",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P1537",
+  "en": "Air Conditioning Compressor Request Low Input",
+  "sv": "AC-kompressorbegäran, låg signal",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P1538",
+  "en": "Air Conditioning Compressor Request High Input",
+  "sv": "AC-kompressorbegäran, hög signal",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P1550",
+  "en": "IACV - Closing Coil Malfunction",
+  "sv": "Tomgångsventil (IACV), stängningsspole fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P1551",
+  "en": "IACV - Closing Coil Circuit Malfunction",
+  "sv": "Tomgångsventil (IACV), stängningsspole, krets fel",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Idle Air Control Valve fault (closing) — signal missing",
+    "sv": "Tomgångsventil, fel (stängning) — signal saknas",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1552",
+  "en": "IACV - Closing Coil Circuit Low",
+  "sv": "Tomgångsventil (IACV), stängningsspole, krets låg",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Idle Air Control Valve fault (closing) — signal below minimum",
+    "sv": "Tomgångsventil, fel (stängning) — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1553",
+  "en": "IACV - Closing Coil Circuit High",
+  "sv": "Tomgångsventil (IACV), stängningsspole, krets hög",
+  "mil": true,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Idle Air Control Valve fault (closing) — signal above maximum",
+    "sv": "Tomgångsventil, fel (stängning) — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1562",
+  "en": "Battery supply check",
+  "sv": "Batterimatning, kontroll",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": [],
+  "note_en": "RAVE: battery voltage below 9 V (the forum list only says 'battery supply check').",
+  "note_sv": "RAVE: batterispänning under 9 V (forumlistan säger bara 'batterimatning, kontroll').",
+  "note_source": "landroverforums.com thread 52504, replies (2012–2024), pasted 2026-12-03"
+ },
+ {
+  "code": "P1590",
+  "en": "ABS Rough Road Signal Circuit Malfunction",
+  "sv": "ABS-signal för ojämnt underlag, krets fel",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Rough road signal implausible — signal implausible",
+    "sv": "Signalen för ojämnt underlag orimlig — signal orimlig",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1591",
+  "en": "ABS Rough Road Signal Circuit Low",
+  "sv": "ABS-signal för ojämnt underlag, krets låg",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Rough road signal implausible — signal below minimum",
+    "sv": "Signalen för ojämnt underlag orimlig — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1592",
+  "en": "ABS Rough Road Signal Circuit High",
+  "sv": "ABS-signal för ojämnt underlag, krets hög",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Rough road signal implausible — signal above maximum",
+    "sv": "Signalen för ojämnt underlag orimlig — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1601",
+  "en": "EEPROM Fault (Checksum fault)",
+  "sv": "EEPROM-fel (kontrollsumma)",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": []
+ },
+ {
+  "code": "P1606",
+  "en": "EEPROM Fault (Communication fault) / Watch dog check",
+  "sv": "EEPROM-fel (kommunikation) / Vakthund (watchdog), kontroll",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": [
+   {
+    "en": "EEPROM Fault (Communication fault)",
+    "sv": "EEPROM-fel (kommunikation)"
+   },
+   {
+    "en": "Watch dog check",
+    "sv": "Vakthund (watchdog), kontroll"
+   }
+  ]
+ },
+ {
+  "code": "P1612",
+  "en": "Highside switch control cannot switch on or has S/C to ground",
+  "sv": "Högsidesbrytare kan inte slå till eller är kortsluten till jord",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": []
+ },
+ {
+  "code": "P1613",
+  "en": "Highside switch control cannot switch off or has S/C to +12V",
+  "sv": "Högsidesbrytare kan inte slå från eller är kortsluten till +12 V",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": []
+ },
+ {
+  "code": "P1663",
+  "en": "Throttle Angle / Torque Signal Circuit Malfunction",
+  "sv": "Gasspjällsvinkel-/momentsignal, krets fel",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Throttle angle / Torque signal (power stage) — signal missing",
+    "sv": "Gasspjällsvinkel-/momentsignal (slutsteg) — signal saknas",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1664",
+  "en": "Throttle Angle / Torque Signal Circuit Low",
+  "sv": "Gasspjällsvinkel-/momentsignal, krets låg",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Throttle angle / Torque signal (power stage) — signal below minimum",
+    "sv": "Gasspjällsvinkel-/momentsignal (slutsteg) — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1665",
+  "en": "Throttle Angle / Torque Signal Circuit High",
+  "sv": "Gasspjällsvinkel-/momentsignal, krets hög",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Throttle angle / Torque signal (power stage) — signal above maximum",
+    "sv": "Gasspjällsvinkel-/momentsignal (slutsteg) — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1666",
+  "en": "Engine Anti Theft Signal Circuit Malfunction",
+  "sv": "Startspärrsignal (immobiliser), krets fel",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Anti-Theft Alarm serial link fault — signal implausible",
+    "sv": "Larmets seriella länk (startspärr), fel — signal orimlig",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1667",
+  "en": "Engine Anti Theft Signal Circuit Low",
+  "sv": "Startspärrsignal (immobiliser), krets låg",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Anti-Theft Alarm serial link fault — signal below minimum",
+    "sv": "Larmets seriella länk (startspärr), fel — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1668",
+  "en": "Engine Anti Theft Signal Circuit High",
+  "sv": "Startspärrsignal (immobiliser), krets hög",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Anti-Theft Alarm serial link fault — signal above maximum",
+    "sv": "Larmets seriella länk (startspärr), fel — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1669",
+  "en": "Engine Control Module Cooling Fan Circuit Malfunction",
+  "sv": "Styrenhetens kylfläkt, krets fel",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P1670",
+  "en": "Engine Control Module Cooling Fan Circuit Low",
+  "sv": "Styrenhetens kylfläkt, krets låg",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P1671",
+  "en": "Engine Control Module Cooling Fan Circuit High",
+  "sv": "Styrenhetens kylfläkt, krets hög",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P1672",
+  "en": "Engine Anti Theft Signal Wrong Code Received",
+  "sv": "Startspärrsignal, fel kod mottagen",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Immobiliser - incorrect code — signal implausible",
+    "sv": "Startspärr, felaktig kod — signal orimlig",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1673",
+  "en": "Engine Anti Theft Signal New Engine Control Module Not Configured",
+  "sv": "Startspärrsignal, ny styrenhet inte konfigurerad",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Immobiliser - incorrect code — signal below minimum",
+    "sv": "Startspärr, felaktig kod — signal under minimum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1674",
+  "en": "Engine Anti Theft Signal",
+  "sv": "Startspärrsignal",
+  "mil": false,
+  "drive_cycle": "A",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Immobiliser - incorrect code — signal above maximum",
+    "sv": "Startspärr, felaktig kod — signal över maximum",
+    "drive_cycle": "A"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1700",
+  "en": "Transfer Box Indicated Range - Performance",
+  "sv": "Fördelningslådans indikerade läge (hög/låg), utanför område/funktion",
+  "mil": false,
+  "drive_cycle": "C",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Low Range signal implausible — signal implausible",
+    "sv": "Signalen för lågväxel (fördelningslådan) orimlig — signal orimlig",
+    "drive_cycle": "C"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1701",
+  "en": "Transfer box has signalled a fault condition to the Engine Control Module",
+  "sv": "Fördelningslådan har signalerat ett fel till motorstyrningen",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P1702",
+  "en": "Transfer Box - Signal Line Communication Frame Error",
+  "sv": "Fördelningslådans länk, ramfel i kommunikationen",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P1703",
+  "en": "Transfer box link - signal line permanently high",
+  "sv": "Fördelningslådans länk, signalledningen ständigt hög",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P1705",
+  "en": "High/Low range sensing",
+  "sv": "Avkänning hög/låg växel (fördelningslådan)",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": []
+ },
+ {
+  "code": "P1708",
+  "en": "Transfer box link - signal line permanently at ground",
+  "sv": "Fördelningslådans länk, signalledningen ständigt jordad",
+  "mil": true,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes"
+ },
+ {
+  "code": "P1776",
+  "en": "Transmission Control System Torque Interface Malfunction",
+  "sv": "Växellådans styrsystem, momentgränssnitt fel",
+  "mil": false,
+  "drive_cycle": "B",
+  "confidence": "belagt",
+  "source": "Land Rover Technical Academy 02-13-LR-W (1998), Bosch M5.2.1, PCM diagnostic trouble codes",
+  "variants": [
+   {
+    "en": "Transmission torque signal problem — signal implausible",
+    "sv": "Växellådans momentsignal, problem — signal orimlig",
+    "drive_cycle": "B"
+   }
+  ],
+  "variants_source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03"
+ },
+ {
+  "code": "P1810",
+  "en": "MES1 / MES2",
+  "sv": "MES1 (betydelse okänd) / MES2 (betydelse okänd)",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": [
+   {
+    "en": "MES1",
+    "sv": "MES1 (betydelse okänd)"
+   },
+   {
+    "en": "MES2",
+    "sv": "MES2 (betydelse okänd)"
+   }
+  ]
+ },
+ {
+  "code": "P1841",
+  "en": "CAN bus monitoring",
+  "sv": "CAN-buss, övervakning",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": []
+ },
+ {
+  "code": "P1842",
+  "en": "CAN level monitoring",
+  "sv": "CAN-nivå, övervakning",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": []
+ },
+ {
+  "code": "P1843",
+  "en": "CAN timeout monitoring",
+  "sv": "CAN-timeout, övervakning",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": []
+ },
+ {
+  "code": "P1884",
+  "en": "CAN Message MD_IND invalid (FFh) / CAN Message MD_IND invalid (flag F_TL_MES) / CAN message MD_REIB invalid (FFh) / CAN Message N_MOT invalid (flag F_N_MOT) / CAN message T_MOT (Engine temp) invalid (FFh) / CAN message V3 (road speed) invalid (FFh) / CAN message WFPDK (DKI) invalid (FFh)",
+  "sv": "CAN-meddelande MD_IND ogiltigt (FFh) / CAN-meddelande MD_IND ogiltigt (flagga F_TL_MES) / CAN-meddelande MD_REIB ogiltigt (FFh) / CAN-meddelande N_MOT ogiltigt (flagga F_N_MOT) / CAN-meddelande T_MOT (motortemp) ogiltigt (FFh) / CAN-meddelande V3 (hastighet) ogiltigt (FFh) / CAN-meddelande WFPDK (DKI) ogiltigt (FFh)",
+  "mil": null,
+  "drive_cycle": null,
+  "confidence": "kandidat",
+  "source": "landroverforums.com: 'Land Rover Discovery 2 P code list complete with transmission fault codes' (thread 52504), pasted 2026-12-03",
+  "variants": [
+   {
+    "en": "CAN Message MD_IND invalid (FFh)",
+    "sv": "CAN-meddelande MD_IND ogiltigt (FFh)"
+   },
+   {
+    "en": "CAN Message MD_IND invalid (flag F_TL_MES)",
+    "sv": "CAN-meddelande MD_IND ogiltigt (flagga F_TL_MES)"
+   },
+   {
+    "en": "CAN message MD_REIB invalid (FFh)",
+    "sv": "CAN-meddelande MD_REIB ogiltigt (FFh)"
+   },
+   {
+    "en": "CAN Message N_MOT invalid (flag F_N_MOT)",
+    "sv": "CAN-meddelande N_MOT ogiltigt (flagga F_N_MOT)"
+   },
+   {
+    "en": "CAN message T_MOT (Engine temp) invalid (FFh)",
+    "sv": "CAN-meddelande T_MOT (motortemp) ogiltigt (FFh)"
+   },
+   {
+    "en": "CAN message V3 (road speed) invalid (FFh)",
+    "sv": "CAN-meddelande V3 (hastighet) ogiltigt (FFh)"
+   },
+   {
+    "en": "CAN message WFPDK (DKI) invalid (FFh)",
+    "sv": "CAN-meddelande WFPDK (DKI) ogiltigt (FFh)"
+   }
+  ]
+ }
+]
