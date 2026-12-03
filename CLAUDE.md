@@ -22,6 +22,7 @@ pytest tests/test_web.py -k slabs_empty_read_grace -q   # one test
 # Dashboard — mock (no car) / live (ignition on, stationary)
 PYTHONPATH=src python3 tools/dashboard.py --mock
 PYTHONPATH=src python3 tools/dashboard.py --serial /dev/cu.usbserial-XXXX [--slabs] [--fault-watch] [--csv]
+PYTHONPATH=src python3 tools/dashboard.py --serial /dev/cu.usbserial-XXXX --v8   # D2 V8: generic OBD, ISO 9141-2
 
 # Read-only sanity check against a module
 PYTHONPATH=src python3 tools/verify_ecu.py td5|slabs /dev/cu.usbserial-XXXX
@@ -42,6 +43,7 @@ K-Line         kline/frame.py (encode/decode) + kline/kline.py (fast/slow init, 
 KWP2000        kwp2000/ — service IDs, negative responses (0x7F+NRC), responsePending (0x78)
 EcuSession     session.py — shared lifecycle/keepalive/read_block + tolerant establish retry
 Module layer   td5/ slabs/ airbag/ (+ bcu/ ace/ autobox/ menu stubs)
+OBD            obd/ — generic OBD-II over ISO 9141-2 (5-baud 0x33), the V8's only path (T-26)
 Web            web/ — stdlib HTTP + SSE server, single-file dashboard.html (vanilla JS)
 ```
 

@@ -7,11 +7,13 @@ from .sources import (
     DataSource,
     MockDataSource,
     MockSlabsDataSource,
+    MockV8DataSource,
     SlabsDataSource,
     Td5DataSource,
+    V8DataSource,
 )
 
 __all__ = [
     "DataSource", "MockDataSource", "Td5DataSource",
-    "SlabsDataSource", "MockSlabsDataSource",
+    "SlabsDataSource", "MockSlabsDataSource", "V8DataSource", "MockV8DataSource",
 ]

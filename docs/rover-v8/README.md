@@ -22,6 +22,10 @@ Mostly 🟡 or 🔴. **First car read 2026-12-03 (a tester's D2 V8):** generic O
 emission PID set incl. MAF, both banks' trims and four O2 sensors. A second source, **0x18**
 (gearbox address), answers with rpm/speed/load/TPS. KWP2000 fast init and DS2 are silent.
 Details: T-26 in `references/test_plan.md`.
+**In the dashboard (2026-12-03):** `tools/dashboard.py --serial <port> --v8` reads it live over
+generic OBD (`src/d2diag/obd/`, fields in `src/d2diag/signals/v8.json`): rpm, speed, coolant,
+intake air, MAF, throttle, load, advance, both banks' trims, four O2 sensors, MIL, and
+stored/pending P-codes. Read only, with no clear.
 
 - 🟡 **Fitment.** Discovery Series II 1999–2004 and Range Rover 38A 1999–2002, per Land Rover's
   own on-board diagnostics document for the M5.2.1, and Lynx's coverage list (which keeps it

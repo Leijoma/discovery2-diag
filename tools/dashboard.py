@@ -18,8 +18,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from d2diag.web import (  # noqa: E402
     MockDataSource,
     MockSlabsDataSource,
+    MockV8DataSource,
     SlabsDataSource,
     Td5DataSource,
+    V8DataSource,
 )
 from d2diag.web.server import DiagServer  # noqa: E402
 
@@ -30,6 +32,9 @@ def main() -> int:
     ap.add_argument("--mock", action="store_true", help="force mock data")
     ap.add_argument("--slabs", action="store_true",
                     help="SLABS source instead of Td5 (fast init 0x29; requires a transmitting cable)")
+    ap.add_argument("--v8", action="store_true",
+                    help="start on the V8 engine (Bosch M5.2.1, generic OBD over ISO 9141-2) "
+                         "instead of the Td5")
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=8080, help="HTTP port (default 8080)")
     ap.add_argument("--interval", type=float, default=0.5, help="poll/stream interval (s)")
@@ -80,6 +85,7 @@ def main() -> int:
         "motor": {"mock": MockDataSource(),
                   "live": Td5DataSource(port, raw_log_dir=raw_log_dir, fuel_state_path=fuel_state_path)},
         "slabs": {"mock": MockSlabsDataSource(), "live": SlabsDataSource(port, raw_log_dir=raw_log_dir)},
+        "v8": {"mock": MockV8DataSource(), "live": V8DataSource(port, raw_log_dir=raw_log_dir)},
     }
     # Public build is LIVE-only (a real user plugs in the cable). --mock forces mock
     # (dev/preview). Otherwise --serial or --public → live, else mock.
@@ -89,7 +95,7 @@ def main() -> int:
         mode = "live"
     else:
         mode = "mock"
-    active = "slabs" if args.slabs else "motor"
+    active = "slabs" if args.slabs else ("v8" if args.v8 else "motor")
 
     logger = None
     log_path = args.log_file

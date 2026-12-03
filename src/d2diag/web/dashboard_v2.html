@@ -212,7 +212,7 @@ function loadCommunity(){ fetch("/community").then(r=>r.json()).then(d=>{COMMUNI
 loadCommunity();
 
 // ---- signal metadata (group + description). Mirrors dashboard.html's META. ----
-const GROUPS = ["Engine","Temperatures","Fuelling","Pressures","Accelerator","Ride height","Wheels","Electrical","Inputs","Other"];
+const GROUPS = ["Engine","Temperatures","Fuelling","Lambda","Pressures","Accelerator","Ride height","Wheels","Electrical","Inputs","Other"];
 const META = {
   rpm:{g:"Engine",d:"Engine speed."},
   rpm_error:{g:"Engine",d:"Idle-speed error: target minus actual idle rpm."},
@@ -254,6 +254,9 @@ const META = {
   abs_sensor_rr:{g:"Wheels",d:"Rear-right ABS sensor voltage."},
 };
 const LABELS = {
+  throttle:"Throttle",load:"Engine load",timing_advance:"Ignition advance",
+  stft_b1:"Short trim B1",ltft_b1:"Long trim B1",stft_b2:"Short trim B2",ltft_b2:"Long trim B2",
+  o2_b1s1:"O2 B1 front",o2_b1s2:"O2 B1 rear",o2_b2s1:"O2 B2 front",o2_b2s2:"O2 B2 rear",mil:"Engine lamp (MIL)",
   rpm:"RPM",speed:"Speed",battery:"Battery",coolant_temp:"Coolant",air_temp:"Intake air",
   fuel_temp:"Fuel",ext_temp:"External temp",manifold_press:"Turbo pressure",maf:"Air flow",
   injection_qty:"Injection",egr_modulator:"EGR",wastegate_modulator:"Wastegate",
@@ -265,8 +268,30 @@ const LABELS = {
   wheel_speed_fl:"Wheel speed FL",wheel_speed_fr:"Wheel speed FR",wheel_speed_rl:"Wheel speed RL",wheel_speed_rr:"Wheel speed RR",
   abs_sensor_fl:"ABS sensor FL",abs_sensor_fr:"ABS sensor FR",abs_sensor_rl:"ABS sensor RL",abs_sensor_rr:"ABS sensor RR",
 };
-const groupOf = n => (META[n]&&META[n].g) || "Other";
-const MODULE_NAME = {motor:"TD5 (engine)", slabs:"SLABS (ABS + air suspension)"};
+// V8 (Bosch M5.2.1, generic OBD) shares some names with the Td5 (rpm, maf, …) but not their
+// meaning, so its own descriptions take precedence while the V8 module is active.
+const META_V8 = {
+  rpm:{g:"Engine",d:"Engine speed (OBD 01 0C). Warm idle ~650–750."},
+  speed:{g:"Engine",d:"Vehicle speed (OBD 01 0D)."},
+  coolant_temp:{g:"Temperatures",d:"Coolant (OBD 01 05). Warm 85–95 °C."},
+  air_temp:{g:"Temperatures",d:"Intake air (OBD 01 0F)."},
+  maf:{g:"Engine",d:"Air mass from the hot-film MAF (OBD 01 10). Warm idle ~4–7 g/s. With the engine stopped the ECU reports a fixed ~5.55, not a reading."},
+  throttle:{g:"Engine",d:"Throttle position (OBD 01 11)."},
+  load:{g:"Engine",d:"Calculated load (OBD 01 04). Idle ~15–25 %."},
+  timing_advance:{g:"Engine",d:"Ignition advance, cylinder 1 (OBD 01 0E)."},
+  stft_b1:{g:"Fuelling",d:"Short-term fuel trim bank 1. Swings around 0; ±10 % normal."},
+  stft_b2:{g:"Fuelling",d:"Short-term fuel trim bank 2."},
+  ltft_b1:{g:"Fuelling",d:"Long-term fuel trim bank 1. Beyond ±10 % → air leak or fuelling fault on that bank."},
+  ltft_b2:{g:"Fuelling",d:"Long-term fuel trim bank 2. Compare with bank 1: a one-sided trim points at that bank."},
+  o2_b1s1:{g:"Lambda",d:"Front O2 bank 1: switches ~0.1–0.9 V when in closed loop."},
+  o2_b2s1:{g:"Lambda",d:"Front O2 bank 2: switches ~0.1–0.9 V when in closed loop."},
+  o2_b1s2:{g:"Lambda",d:"Rear O2 bank 1 (after the cat): steady ~0.6–0.7 V with a healthy cat."},
+  o2_b2s2:{g:"Lambda",d:"Rear O2 bank 2 (after the cat)."},
+  mil:{g:"Electrical",d:"Engine warning lamp as the ECU reports it (OBD 01 01). On with the ignition on and the engine off = bulb check."},
+};
+const metaOf = n => (MODULE==="v8" && META_V8[n]) || META[n];
+const groupOf = n => (metaOf(n)&&metaOf(n).g) || "Other";
+const MODULE_NAME = {motor:"TD5 (engine)", v8:"V8 (engine, generic OBD)", slabs:"SLABS (ABS + air suspension)"};
 
 // ---- state ----
 let SNAP = null, FIELDS = {}, MODULE = "motor";
@@ -434,7 +459,7 @@ function readoutCard(n, s, f){
   const isDoor = n==="any_door";
   const value = isDoor ? (s ? (s.v?"open":"closed") : "–") : (s ? s.v : null);
   const unit = isDoor ? "" : ((s&&s.u)||(f&&f.u)||"");
-  const lim = f&&f.limits, m = META[n]||{};
+  const lim = f&&f.limits, m = metaOf(n)||{};
   const range = lim ? `Normal ${lim[0]}–${lim[1]}${unit}` : "";
   const meta = [m.d, range].filter(Boolean).join(" · ");
   return dataCard({variant:"row", label:LABELS[n]||n, value, unit, dim, flag,
@@ -882,11 +907,12 @@ function renderFaults(){
       <div class="ro-meta" style="display:block;padding:8px 0 0">${cur.length+log.length} code(s) on ${MODULE_NAME[MODULE]||MODULE}. Clear writes to the ECU — ignition on, engine off, re-read after one drive cycle.</div>
       <div class="row" style="gap:8px;margin-top:10px">
         <button class="iconbtn" id="fwrite">Write to file</button>
-        <button class="iconbtn" id="fclear" style="border-color:var(--bd-red);color:var(--ic-red);margin-left:auto"><span class="d"></span>Clear codes</button></div></div>`:''}`;
+        ${MODULE==="v8" ? '<span style="margin-left:auto;font-size:12px;color:var(--fg-dis)">read only — codes are not cleared from here</span>' : '<button class="iconbtn" id="fclear" style="border-color:var(--bd-red);color:var(--ic-red);margin-left:auto"><span class="d"></span>Clear codes</button>'}</div></div>`:''}`;
 }
 
 const MODULES = [
   {id:"motor", name:"TD5 — Engine ECU", desc:"Faults, inputs, outputs. Validated on the car.", tag:"verified", connectable:true},
+  {id:"v8", name:"V8 — Engine ECU (Bosch M5.2.1)", desc:"Generic OBD over ISO 9141: live data + P-codes, read only.", tag:"verified", connectable:true},
   {id:"slabs", name:"SLABS — ABS + Air Suspension", desc:"Faults, heights, actuator tests, ABS bleed.", tag:"verified", connectable:true},
   {id:"airbag", name:"Airbag / SRS", desc:"Read-only by construction. Faults only.", tag:"experimental", connectable:false},
   {id:"ace", name:"ACE — Active Cornering", desc:"Fault block isolated, decoding in progress.", tag:"partial", connectable:false},

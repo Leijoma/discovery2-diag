@@ -298,6 +298,7 @@
   <div class="tab active" data-tab="home">Home</div>
   <div class="tab" data-tab="motor">Engine</div>
   <div class="tab" data-tab="slabs">SLABS</div>
+  <div class="tab" data-tab="v8">V8</div>
   <div class="tab" data-tab="faults">Faults</div>
   <div class="tab adv" data-tab="fangst">Capture</div>
   <div class="tab adv" data-tab="karta">Map</div>
@@ -345,6 +346,20 @@
         <h2>Fault codes</h2>
         <div class="btns"><button class="btn wide warn" data-cmd="clear_faults" data-confirm="Clear stored fault codes in the ECU?">Clear fault codes</button></div>
         <div class="faults" id="m_faults" style="margin-top:10px"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== V8 ENGINE (generic OBD, ISO 9141-2) ===================== -->
+  <div class="view" id="view-v8">
+    <div id="v8-hint" class="hint">Waiting for V8 data… (run with <code>--v8</code>; ignition on)</div>
+    <div id="v8-body" style="display:none">
+      <div class="hero" id="v8-hero"></div>
+      <section><h2>All signals</h2><div class="grid" id="v8-signals"></div></section>
+      <section>
+        <h2>Fault codes</h2>
+        <div class="hint" style="margin:0 0 8px">Generic OBD (P-codes), read only. Stored and pending codes every 30 s.</div>
+        <div class="faults" id="v8_faults"></div>
       </section>
     </div>
   </div>
@@ -607,8 +622,13 @@
     wheel_speed_rl:"Wheel speed RL", wheel_speed_rr:"Wheel speed RR",
     abs_sensor_fl:"ABS sensor FL", abs_sensor_fr:"ABS sensor FR",
     abs_sensor_rl:"ABS sensor RL", abs_sensor_rr:"ABS sensor RR",
+    maf:"Air flow (MAF)", throttle:"Throttle", load:"Engine load", timing_advance:"Ignition advance",
+    stft_b1:"Short trim bank 1", ltft_b1:"Long trim bank 1", stft_b2:"Short trim bank 2",
+    ltft_b2:"Long trim bank 2", o2_b1s1:"O2 bank 1 front", o2_b1s2:"O2 bank 1 rear",
+    o2_b2s1:"O2 bank 2 front", o2_b2s2:"O2 bank 2 rear", mil:"Engine lamp (MIL)",
   };
   const HERO = ["rpm","speed","coolant_temp","battery"];
+  const HERO_V8 = ["rpm","speed","coolant_temp","maf"];
 
   // ---- tabs = pick module (establishes a session on the vehicle; K-line has one session at a time) ----
   let _userNav = false;  // is set when the user navigates themselves → init must never override
@@ -963,6 +983,7 @@
   }
   const MODULES = [
     {name:"TD5 Engine", desc:"Live data + fault codes", state:"verified", tab:"motor"},
+    {name:"V8 Engine", desc:"Bosch M5.2.1 — generic OBD (ISO 9141)", state:"verified", tab:"v8"},
     {name:"SLABS", desc:"ABS + self-levelling suspension", state:"verified", tab:"slabs"},
     {name:"Fault codes", desc:"Read faults from all modules", state:"verified", tab:"faults"},
     {name:"Airbag / SRS", desc:"Read-only fault codes", state:"experimental", tab:"faults"},
@@ -1024,10 +1045,13 @@
     renderMode(d); renderCsv(d); renderConn(d); renderFw(d);
     document.body.classList.toggle("public", !!d.public);
     const sig = d.signals || {}, faults = d.faults || [];
-    const mod = d.module || ((d.source || "").indexOf("slabs") >= 0 ? "slabs" : "motor");
+    const src = d.source || "";
+    const mod = d.module || (src.indexOf("slabs") >= 0 ? "slabs" : src === "v8" ? "v8" : "motor");
     // first load: build trust toggle + home; land on Home in public, else the active module
     if (!render._init) { render._init = true; renderTrust(); renderHome(); if (!_userNav) showTab(d.public ? "home" : mod); }
-    if (mod === "slabs") renderSlabs(sig, faults); else renderMotor(sig, faults);
+    if (mod === "slabs") renderSlabs(sig, faults);
+    else if (mod === "v8") renderV8(sig, faults);
+    else renderMotor(sig, faults);
   }
 
   // Field list per module (name→{u,c}) so the layout shows even WITHOUT a cable.
@@ -1051,6 +1075,18 @@
     const names = Array.from(new Set([...Object.keys(fmap), ...Object.keys(sig)]));
     renderRows($("signals"), names, sig, fmap, new Set(HERO));  // the hero fields are already shown above
     $("m_faults").innerHTML = faultHtml(faults);
+  }
+
+  function renderV8(sig, faults) {
+    $("v8-hint").style.display = "none";
+    $("v8-body").style.display = "";
+    const fmap = _fields.v8 || {};
+    $("v8-hero").innerHTML = HERO_V8.map(k => { const s = sig[k];
+      const tip = tipFor(k, s, fmap[k]).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/\n/g,"&#10;");
+      return `<div class="card" data-tip="${tip}"><div class="k">${LABELS[k]||k}</div><div class="v">${s?fmt(s.v):"–"}<span class="u"> ${s&&s.u?s.u:""}</span></div></div>`; }).join("");
+    const names = Array.from(new Set([...Object.keys(fmap), ...Object.keys(sig)]));
+    renderRows($("v8-signals"), names, sig, fmap, new Set(HERO_V8));
+    $("v8_faults").innerHTML = faultHtml(faults);
   }
 
   function setT(id, v) { const e = $(id); if (e) e.textContent = v; }
@@ -1251,6 +1287,7 @@
 
   loadFields("motor");   // so the Engine layout shows even before a cable is connected
   loadFields("slabs");   // same for the SLABS view's signal list
+  loadFields("v8");      // and the V8 view's
 
   (function connect() {
     const es = new EventSource("/events");

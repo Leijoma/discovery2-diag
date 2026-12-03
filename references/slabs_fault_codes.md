@@ -20,6 +20,8 @@ rsw lists more numbered entries (012–114) — probably including link-/engine-
 | 5.5 | 065 (RSW) | rear left sensor, electric fail | same (RL by elimination) |
 | 5.6 | 066 (RSW) | front left sensor, electric fail | same |
 | 5.7 | 067 (RSW) | rear right sensor, electric fail | same |
+| 14.0 | ? | unknown, logged on a second car | tester's D2 V8, 2026-12-03 (with 027 logged, nothing current) |
+| 14.3 | ? | unknown, logged on a second car | same read |
 
 **Two numbering schemes.** The reference tool shows the FR "output too low" fault as **020**,
 while RSW lists it as **044**, and RSW's own 020 is "No Batt Supply Voltage". So RSW's numbers

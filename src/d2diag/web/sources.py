@@ -748,3 +748,153 @@ class SlabsDataSource(DataSource):
     def menu_map(self) -> "list":
         from ..slabs.menu import SLABS_MENU
         return SLABS_MENU
+
+
+# ---- V8 (Bosch M5.2.1) over generic OBD-II, ISO 9141-2 ----------------------------------- #
+# T-26 (2026-12-03): the V8 ECU answers only generic OBD after a 5-baud init at 0x33, as 0x12.
+# Read only: there is no clear command here (mode 04 is refused by the OBD client anyway).
+_V8_FAST = (0x0C, 0x0D, 0x05, 0x10, 0x11)       # every poll: rpm, speed, coolant, MAF, throttle
+_V8_FAULT_PERIOD = 30.0                          # 01 01 + 03 + 07, seconds
+_V8_EMPTY_GRACE = 3
+
+
+def _v8_sig(values: "dict[str, float]") -> "dict[str, dict]":
+    """{name: value} → {name: {v, u, s, c}} with unit, limits and confidence from v8.json."""
+    out = {}
+    by_name = {s.name: s for s in load_signals("v8")}
+    for k, v in values.items():
+        s = by_name.get(k)
+        vr = round(v, 2)
+        status = None
+        if s is not None and s.limits:
+            status = "low" if vr < s.limits[0] else ("high" if vr > s.limits[1] else "ok")
+        out[k] = {"v": vr, "u": s.unit if s else "", "s": status,
+                  "c": s.confidence if s else "belagt"}
+    return out
+
+
+def _v8_faults(stored: "list[str] | None", pending: "list[str] | None", mil: "bool | None") -> "list[str]":
+    # With the MIL on, a stored code is the one lighting it → "Current" (the UI keys on that word).
+    out = [f"{c} ({'Current' if mil else 'stored'})" for c in (stored or [])]
+    out += [f"{c} (pending)" for c in (pending or [])]
+    if mil and not stored:
+        out.append("MIL on, no stored code reported (Current)")
+    return out
+
+
+class MockV8DataSource(DataSource):
+    """Simulated V8 over generic OBD for UI dev: idle around 740 rpm, warming up, no codes."""
+
+    name = "v8"
+
+    def __init__(self) -> None:
+        self._t = 0.0
+
+    def poll(self) -> "dict":
+        self._t += 1
+        rpm = 740 + 15 * math.sin(self._t / 3)
+        vals = {"rpm": rpm, "speed": 0.0, "coolant_temp": min(90.0, 64 + self._t / 20),
+                "maf": 6.6 + 0.2 * math.sin(self._t / 4), "throttle": 15.3, "load": 22.0,
+                "air_temp": 18.0, "timing_advance": 12.0,
+                "stft_b1": random.uniform(-3, 3), "stft_b2": random.uniform(-3, 3),
+                "ltft_b1": 1.6, "ltft_b2": -0.8,
+                "o2_b1s1": 0.1 + 0.7 * (math.sin(self._t) > 0), "o2_b2s1": 0.1 + 0.7 * (math.cos(self._t) > 0),
+                "o2_b1s2": 0.65, "o2_b2s2": 0.66, "mil": 0.0}
+        return {"status": "connected", "source": self.name, "signals": _v8_sig(vals), "faults": []}
+
+
+class V8DataSource(DataSource):
+    """Real D2 V8 engine ECU (Bosch M5.2.1) over generic OBD-II, ISO 9141-2.
+
+    5-baud init at 0x33 (~2.5 s), then mode 01 PIDs from ECU 0x12. Each poll reads the fast set
+    plus ONE rotating slower PID (trims, O2, load, IAT, timing); MIL + stored/pending codes every
+    30 s. Every request also keeps the link alive (P3max 5 s). A burst of empty polls → re-init.
+    """
+
+    name = "v8"
+
+    def __init__(self, port: str, raw_log_dir: "str | None" = None) -> None:
+        self._port = port
+        self._raw_log_path = _raw_log_path("v8", raw_log_dir)
+        self._obd = None
+        self._raws: "dict[int, bytes]" = {}
+        self._rot = 0
+        self._last_fault = 0.0
+        self._faults: "list[str]" = []
+        self._mil: "float | None" = None
+        self._empty = 0
+        self._last_signals: "dict" = {}
+
+    def is_connected(self) -> bool:
+        return self._obd is not None
+
+    def _connect(self):
+        from ..obd import Iso9141Obd
+        if self.on_progress:
+            self.on_progress("opening the cable")
+        obd = Iso9141Obd(_transport(resolve_serial_port(self._port), self._raw_log_path))
+        obd.open()
+        if self.on_progress:
+            self.on_progress("5-baud init at 0x33 (generic OBD)")
+        try:
+            obd.connect()
+        except Exception:
+            obd.close()
+            raise
+        return obd
+
+    def disconnect(self) -> None:
+        # ISO 9141-2 has no StopCommunication: the link simply times out after 5 s of silence.
+        if self._obd is not None:
+            self._obd.close()
+        self._obd = None
+
+    def _decode(self) -> "dict[str, float]":
+        vals: "dict[str, float]" = {}
+        for sig in load_signals("v8"):
+            raw = self._raws.get(sig.lid)
+            if raw is not None and sig.fits(raw):
+                vals[sig.name] = round(sig.decode(raw), 3)
+        if self._mil is not None:
+            vals["mil"] = self._mil
+        return vals
+
+    def poll(self) -> "dict":
+        try:
+            if self._obd is None:
+                self._obd = self._connect()
+                self._empty = 0
+            slow = sorted({s.lid for s in load_signals("v8")} - set(_V8_FAST))
+            pids = list(_V8_FAST) + ([slow[self._rot % len(slow)]] if slow else [])
+            self._rot += 1
+            got = 0
+            for pid in pids:
+                data = self._obd.pid(pid)
+                if data is not None:
+                    self._raws[pid] = data
+                    got += 1
+            if not got:
+                self._empty += 1
+                if self._empty < _V8_EMPTY_GRACE:
+                    return {"status": "connected", "source": self.name, "stale": True,
+                            "signals": self._last_signals, "faults": self._faults}
+                raise RuntimeError(f"no OBD reply for {self._empty} polls — link lost")
+            self._empty = 0
+            now = time.monotonic()
+            if now - self._last_fault >= _V8_FAULT_PERIOD:
+                self._last_fault = now
+                status = self._obd.pid(0x01)
+                mil = bool(status[0] & 0x80) if status else None
+                self._mil = None if mil is None else float(mil)
+                self._faults = _v8_faults(self._obd.dtcs(0x03), self._obd.dtcs(0x07), mil)
+            signals = _v8_sig(self._decode())
+            self._last_signals = signals
+            return {"status": "connected", "source": self.name, "signals": signals,
+                    "faults": self._faults}
+        except Exception as exc:  # noqa: BLE001
+            self.disconnect()
+            return {"status": "error", "source": self.name, "signals": {}, "faults": [],
+                    "error": f"{type(exc).__name__}: {exc}"}
+
+    def command(self, action: str, params: "dict | None" = None) -> "dict":
+        return {"ok": False, "error": f"V8 is read only here (unknown command: {action})"}

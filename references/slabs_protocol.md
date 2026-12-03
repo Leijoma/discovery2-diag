@@ -335,6 +335,23 @@ Grouped by reference tool screen (values = examples):
 - **ABS-SLS switch:** `21 42`=`82` · `21 48`=`94 61` · `21 56`=`01 0f 0f 0f` ·
   `21 58`=`32 0f 0f 0f`
 
+### Second car: a tester's D2 V8 (2026-12-03, `verify_ecu.py slabs`)
+First SLABS read on another car, after the fast-init pulse fix (5d7f456). Before the fix, that
+FTDI cable on macOS produced a 3–6 ms pulse and SLABS never answered.
+- Fast init 0x29 → `C1 57 8F`: the same key bytes as ours. Versions `KRTE92C0, 00000000,
+  HDTE92B0, EBTE87A0, CDTE88A0, KWTE92B0` (VIN read fine, not recorded here).
+- Logged faults: **027** shuttle valve switch (also in our car's baseline), plus **byte 14 bits 0
+  and 3**, not in our table yet (`slabs_fault_codes.md`). Current: none.
+- Live data, ignition on, stationary. Our car's values for comparison are above.
+  - `21 54` heights `8D 9F` = 141/159
+  - `21 53` sensor supply `CF CF`
+  - `21 50` ABS sensor V `73 73 72 73`: all four even, ≈2.2 V
+  - `21 44` bytes 12/13 `B6 B4` ≈ 11.4/11.3 V (×1/16, same scale question as ours)
+  - `21 49` = `00 00 57`, where ours is always `00 00 01`: byte 2 differs on the V8
+    (CAN-derived, kandidat)
+  - `21 57` = `05 0F 0F 0F`
+  - `21 43` = `7C 00` ×4 at standstill
+
 ## Actuators / tests — StartRoutine `31 xx` → response `71 xx 20`
 **This is the write/control protocol.** All respond `71 <rid> 20`.
 | Command | Function |

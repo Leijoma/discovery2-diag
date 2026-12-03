@@ -450,6 +450,14 @@ codes, pending codes or freeze frame. Coolant `68` = 64 °C. rpm: 0x12 `0B 90` =
 `0B 78` = 734 (two sources, same engine speed). MAF `02 93` = **6.59 g/s at 740 rpm**, plausible
 for a part-warm 4.0 V8. The 5.55 g/s at standstill is then most likely a substitute or offset
 value, not a fault (kandidat). Fast init still used the short pulse (fix not yet on his side).
+**Fourth run (2026-12-03 21:13, with the pulse fix 5d7f456, engine off).** The fallback works:
+`low_ms` 26.7–31.8 (the first, 337 ms, is the failed 360-baud try + W5 + break). **Every fast
+init is still silent** with a valid pulse: functional 0x33, physical 0x10/0x11/0x12/0x01 (F1)
+and 0x10 (F7). So the M5.2.1 doesn't answer KWP2000 fast init at these addresses. Its OBD side
+is ISO 9141-2 only. MAF again `02 2B` = 5.55 g/s at standstill, identical to before: a fixed
+substitute value, not a reading. Coolant `78` = 80 °C. A Land Rover channel, if there is one,
+is more likely a 5-baud init to a physical address (e.g. 0x10/0x12/0x16) than fast init: next
+probe step.
 Next for the tester: run the current probe
 (adds `07` pending and `06 00`) and live PIDs from 0x12 (`01 05`, `01 0C`, `01 10`).
 
