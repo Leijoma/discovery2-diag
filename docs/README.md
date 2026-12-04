@@ -7,9 +7,10 @@ from**. The goal is a single place where the community can compile — and corre
 what is actually known about these buses, module by module.
 
 This started as the diagnostics platform for a **Discovery 2 Td5** (reg. RDL 016),
-reverse-engineered from sniffed bus traffic and verified against the real car. It
-is being written to extend to the **Rover V8** platforms (14CUX / GEMS / Thor) over
-time.
+reverse-engineered from sniffed bus traffic and verified against the real car. The
+**Discovery 2 V8** (Bosch Motronic M5.2.1, "Thor") followed, proven on testers' cars,
+and the reference is meant to extend to the other **Rover V8** platforms (14CUX / GEMS)
+over time.
 
 > If you have a reference tool, a factory tool trace, a wiring diagram, or a different
 > car that fills a gap or contradicts something here — please open an issue or PR.
@@ -56,7 +57,9 @@ docs/
 | Discovery 2 Td5 | SLABS (Wabco) | K-line, fast init, addr 0x29 | 🟢 Heights/ABS/faults; more inputs 🟡 |
 | Discovery 2 Td5 | BCU (Valeo) | K-line, 5-baud slow, addr 0x40 | 🟢 Connect + immobiliser status; EKA 🔴 gated |
 | Discovery 2 Td5 | ACE / EAT / Airbag | K-line | 🟡 Addresses known, decoding partial |
-| Rover V8 | 14CUX / GEMS / Thor | K-line / serial | 🔴 Roadmap only |
+| Discovery 2 V8 | Engine (Bosch M5.2.1) | ISO 9141-2, 5-baud 0x33, generic OBD only | 🟢 Live PIDs, stored/pending codes ([rover-v8](rover-v8/README.md)); LR channel 🔴 |
+| Discovery 2 V8 | SLABS / BCU / Airbag | Same modules as the Td5 | 🟢 SLABS proven on two V8s |
+| Rover V8 | 14CUX / GEMS | K-line / serial | 🔴 Roadmap only |
 
 ## Hardware
 

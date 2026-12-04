@@ -1,12 +1,12 @@
-# Discovery 2 Td5 — Open Diagnostic Platform
+# Discovery 2 (Td5 & V8) — Open Diagnostic Platform
 
-An open, modular diagnostics platform for the Land Rover Discovery 2 Td5. The
-D2 is a little too old for CAN bus, so it talks to its control modules over
+An open, modular diagnostics platform for the Land Rover Discovery 2, **Td5 and
+V8**. The D2 is a little too old for CAN bus, so it talks to its control modules over
 **K-line**. With a cheap OBD2-to-USB cable (~€20–30) this project speaks that
 protocol from your own computer — no proprietary tool required.
 
 The goal isn't just another fault-code reader: it's a **library** where the Td5
-is the first implementation, but the layered architecture is meant to extend to
+was the first implementation and the V8 the second, but the layered architecture is meant to extend to
 other modules, vehicles and protocols. There's also a mobile-friendly web
 dashboard on top so it's usable in the driveway from a phone.
 
@@ -27,6 +27,12 @@ extend to the Rover V8 platforms over time. Start at
 - **Read & clear fault codes** — TD5 and SLABS (ABS + self-levelling air
   suspension) are proven against the car; SRS/airbag is **experimental** and
   strictly read-only.
+- **V8 engine (Bosch Motronic M5.2.1)** — live data and stored/pending fault codes
+  over generic OBD-II (ISO 9141-2, the only protocol the M5.2.1 answers), with Land
+  Rover's M5.2.1 fault-code table in English and Swedish. Read-only by construction:
+  it can never clear codes. Tested on two D2 V8s.
+- **Chassis and body modules are shared**: SLABS, airbag and BCU are the same on the
+  Td5 and the V8, so those tools work on both (SLABS is proven on a V8 too).
 - **Live engine data** from the TD5 ECU — rpm, coolant/air/fuel temperatures,
   manifold (boost) pressure, **mass air flow (MAF)**, battery, accelerator tracks,
   cylinder injector balance, immobiliser status, …
@@ -64,6 +70,7 @@ A strict, bottom-up layer stack — each layer is decoupled and unit-tested:
 ```
 Web dashboard   (stdlib HTTP + SSE, vanilla JS, mobile-first, zero deps)
 Module layer    (Td5 · Slabs · Airbag — establish / read faults / live data / actuators)
+OBD             (generic OBD-II over ISO 9141-2, 5-baud init — the V8 engine's path)
 KWP2000         (10/27/3E/21/30/31 · negative responses · responsePending · addressed mode)
 K-Line          (framing addressed+unaddressed, checksum, fast + 5-baud slow init, retries)
 Transport       (raw bytes in/out — no protocol knowledge; pyserial)
@@ -106,6 +113,9 @@ PYTHONPATH=src python3 tools/dashboard.py --mock
 
 # Against the real vehicle (ignition on, stationary):
 PYTHONPATH=src python3 tools/dashboard.py --serial /dev/cu.usbserial-XXXX
+
+# D2 V8 engine (generic OBD; add --mock instead of --serial to try it without a car):
+PYTHONPATH=src python3 tools/dashboard.py --serial /dev/cu.usbserial-XXXX --v8
 ```
 
 Then open <http://localhost:8080> — from the same machine, or from your phone on
@@ -178,6 +188,9 @@ read-first and conservative:
       ~32 ms instead of the 25 ms ISO 14230-2 specifies, because the UART stop bit
       after the wake byte was unaccounted for and `time.sleep` overshoots. The Td5
       (Lucas) tolerated it for months; the Wabco module did not.
+- [x] V8 engine (Bosch M5.2.1) — generic OBD live data + stored/pending codes with
+      the Land Rover code table (EN/SV), read-only; proven on two D2 V8s. No Land
+      Rover-specific channel found yet (KWP2000 fast init is silent).
 - [~] Airbag/SRS — read-only fault read (experimental, addressed framing at 0x5B)
 - [~] ACE / auto gearbox (EAT) / BCU — partially reverse-engineered
 - [x] Web dashboard (mobile v2 + `/admin` mapping console), signal store, sniff
@@ -185,7 +198,7 @@ read-first and conservative:
 - [x] Raspberry-Pi deployment (systemd autostart) + Linux fast-init fix (`send_break`)
 - [x] Public **[knowledge base](docs/README.md)** — confidence-tagged protocol reference
 
-237 unit tests, all passing, run without hardware.
+380 unit tests, all passing, run without hardware.
 
 ## Contributing
 

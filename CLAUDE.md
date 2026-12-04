@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Open diagnostics platform for the Land Rover Discovery 2 Td5 over **K-line**
+Open diagnostics platform for the Land Rover Discovery 2 (Td5 and V8) over **K-line**
 (pre-CAN), using a cheap KKL 409.1 USB cable. Reverse-engineered from sniffed bus
 traffic; see `README.md` for scope and `references/protocol_state_handoff.md` for
 what is currently **belagt** (proven) vs **kandidat** vs open per module.
