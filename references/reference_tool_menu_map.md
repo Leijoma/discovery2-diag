@@ -1,4 +1,4 @@
-# reference tool menu map (RDL 016) + cross-reference against sniffed protocol
+# reference tool menu map (reference car) + cross-reference against sniffed protocol
 
 Source: the owner's `Discovery 2/reference tool.txt` — the menus in the borrowed reference tool (reference tool 1).
 This is the **index** for decoding which `21 xx` LIDs / `31 xx` routines are what.

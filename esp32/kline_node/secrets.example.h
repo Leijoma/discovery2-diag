@@ -34,7 +34,7 @@
 #define INFLUX_ORG    "your-org"
 #define INFLUX_BUCKET "disco"
 #define INFLUX_TOKEN  "influx-write-token-here"   // write scope on the bucket above
-#define LOG_VEHICLE   "RDL016"                    // tag value for the vehicle
+#define LOG_VEHICLE   "td5"                    // tag value for the vehicle
 
 // Raw-log collector (optional) — byte-for-byte TX/RX streamed to a home server for
 // reverse-engineering (feeds tools/raw_analyze.py). Leave RAW_TOKEN as the placeholder

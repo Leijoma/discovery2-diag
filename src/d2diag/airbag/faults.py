@@ -1,10 +1,10 @@
-"""Airbag (TRW SPS 2A) fault decoding — PROVEN from sniff 2026-08-10 (RDL 016).
+"""Airbag (TRW SPS 2A) fault decoding — PROVEN from sniff 2026-08-10 (reference car).
 
 The fault memory is read via ``21 02`` (the response starts ``61 02``). The data field is records of
 **2 bytes: [status][fault-number]**, where fault-number is **the reference tool's display number
 directly** (`0x04`=004, `0x16`=022). Empty records = `00 00`. Clear = `14` → `54`.
 
-Proven example (RDL 016): ``61 02 90 04 90 16 00 00 …`` →
+Proven example (reference car): ``61 02 90 04 90 16 00 00 …`` →
 ``90 04`` = fault 004 (open circuit intermittent), ``90 16`` = fault 022 (ditto).
 
 The fault number is looked up against the position list in the fault code dictionary (Airbag, position =

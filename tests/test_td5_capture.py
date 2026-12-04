@@ -1,4 +1,4 @@
-"""TD5 layer verified against REAL sniffed reference tool traffic (2026-08-08, RDL 016).
+"""TD5 layer verified against REAL sniffed reference tool traffic (2026-08-08, the reference car).
 
 Exact bytes from ``logs/session.log`` (the TD5 session). Proves that our layer:
   - computes the correct SecurityAccess key (seed→key),

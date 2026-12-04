@@ -8,7 +8,7 @@ ACE 45, Auto Gearbox GS8.87.0 39, Airbag TRW SPS 2A 37.
 
 This is only an **index** to our code-embedded and sniffed sources:
 
-| Module | Raw-mapped in code | Public list | Seen on RDL 016 |
+| Module | Raw-mapped in code | Public list | Seen on the reference car |
 |---|---|---|---|
 | **Td5** | `src/d2diag/td5/faults.py` (210, `21 3B` bit-per-fault) | reference tool Lucas TD5 guide + **forum list (Kelvin, complete X-Y)** — forum note: `28-7` topside switch ≈ ECU failure (not seen here) | `01-07` EGR, `04-01` IAT (intermittent); air flow+IAT under load |
 | **SLABS** | ✅ `21 11`=logged / `21 47`=current (bit-per-fault, index=byte*8+bit), `14 FF FF`=clear. Confirmed: `020-05`→byte3.bit4, `027-05`→byte10.bit4 | `references/slabs_fault_codes.md` (012–114) | `020-05` RF sensor + `027-05` shuttle valve (×254, logged) |

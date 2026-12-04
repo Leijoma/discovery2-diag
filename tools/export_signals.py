@@ -17,7 +17,7 @@ from d2diag.td5.identifiers import LIMITS, SIGNALS  # noqa: E402
 # Curated confidence + source per signal (from code comments/log verification).
 # Default if not listed: ("kandidat", "").
 ANNOT: "dict[str, tuple[str, str]]" = {
-    "rpm":            ("belagt", "fuelling verified against the car (RDL 016)"),
+    "rpm":            ("belagt", "fuelling verified against the car (reference car)"),
     "speed":          ("belagt", "fuelling verified against the car"),
     "battery":        ("belagt", "u16/1000 V, verified against the car"),
     "coolant_temp":   ("belagt", "21 1A@0 u16/10−273.2; verified 2026-08-03 (59.2 °C)"),

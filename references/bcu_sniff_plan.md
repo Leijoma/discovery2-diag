@@ -32,7 +32,7 @@ tool runs. **Main prize: the EKA code** (Read-set EKA). Same rig as the SLABS sn
 - [ ] `bcu settings` — lights/windows/market config (READ only)
 - [ ] `bcu market` — **read the market/build setting** (controls DRL etc.; a Swedish car
       should be Scandinavia). NOTE the value as a marker.
-- [ ] `bcu drl setting` — **read the DRL setting** (RDL 016 = disabled; ⛔ do NOT change it).
+- [ ] `bcu drl setting` — **read the DRL setting** (reference car = disabled; ⛔ do NOT change it).
       Background: factory DRL is left off — the car has an aftermarket SEPAB box (see
       register `blinkersspak-ljus.md` section 6). We only want to **confirm** the values.
 

@@ -213,7 +213,7 @@ static uint8_t  prevFaults[35];        // last fault block, for edge detection (
 static bool     haveFaultBase = false; // seen the first block this session? (don't emit pre-existing as new)
 static int      nFaults = 0;           // active fault bits right now (logged to Influx each cycle)
 // Stale-link recovery: a link left open (dropped session / prior run) makes the ECU answer
-// 7F 81 10 to every StartCommunication. On RDL016 (2026-08-27) bus SILENCE does NOT clear it
+// 7F 81 10 to every StartCommunication. On the reference car (2026-08-27) bus SILENCE does NOT clear it
 // (25 s + ESP reboot both failed) — only an accepted StopCommunication (82) or an ignition
 // cycle does. So td5Establish() sends 82 before EVERY attempt (like the KKL stack), and if the
 // ECU still rejects after IGN_HINT_AFTER tries we surface an ignition-cycle prompt in the UI.
@@ -242,12 +242,12 @@ static bool     slabsPoll   = false;   // toggled from Settings
 static uint32_t lastSlabs   = 0;
 static String   slabsFlog, slabsFcur;  // raw SLABS fault blocks (logged 21 11 / current 21 47) for /live
 static float    lastSpeedKmh = NAN;    // last decoded TD5 speed — gates + labels the SLABS sample
-// SLABS diagnostics answer ONLY at a standstill (proven RDL016 2026-08-29: silent — StartComm just
+// SLABS diagnostics answer ONLY at a standstill (proven on the reference car 2026-08-29: silent — StartComm just
 // echoes, no reply — once moving, and stays dead until an ignition cycle). So only excurse when
 // stopped, and then sample a bit more often (SLABS is up, so it succeeds on the first try).
 static const uint32_t SLABS_STILL_MS  = 60000;    // sample this often while stationary (60 s: logged
                                                   // faults/heights change slowly; the ~10 s cadence
-                                                  // visibly blinked the dash each excursion — RDL016)
+                                                  // visibly blinked the dash each excursion — reference car)
 static const float    SLABS_STILL_KMH = 5.0f;     // "stationary" threshold
 static const uint32_t SLABS_SETTLE_MS = 900;      // bus-silent gap after TD5 teardown before SLABS init
 // Read-and-clear at start (B-011 in ../Discovery 2/02-backlog.md). The intermittent "amigos" clear

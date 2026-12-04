@@ -205,7 +205,7 @@ commands or the debug prints:
 ### Amigos mark
 
 The **Amigos** chip in the live page's header (or `/mark?lamps=3|4|0`) writes
-`mark,vehicle=RDL016,src=node amigos=1i,lamps=<n>i`, spilled if the uplink is down. In demo mode
+`mark,vehicle=<LOG_VEHICLE>,src=node amigos=1i,lamps=<n>i`, spilled if the uplink is down. In demo mode
 it is tagged `vehicle=demo`. The Pi's Car pane writes the same line with `src=pi` into its relay.
 The lamps stay lit until the next ignition cycle, so only the first onset per cycle can be marked.
 The per-segment SLABS read-and-clear above tells which code latched (test plan T-24).

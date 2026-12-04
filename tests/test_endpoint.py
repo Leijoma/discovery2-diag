@@ -14,7 +14,7 @@ def test_register_rejects_pii():
     with pytest.raises(ValueError):
         validate_register({"install_id": "abcd1234-uuid", "vin": "SALLXXXXXXXXXXXXX"})
     with pytest.raises(ValueError):
-        validate_register({"install_id": "abcd1234-uuid", "vehicle": {"registration": "RDL016"}})
+        validate_register({"install_id": "abcd1234-uuid", "vehicle": {"registration": "td5"}})
 
 
 def test_register_requires_valid_install_id():

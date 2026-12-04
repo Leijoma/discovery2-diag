@@ -7,7 +7,7 @@ page records exactly what is proven versus open for each, so nothing here reads 
 more finished than it is.
 
 Everything below was reverse-engineered from passive ESP32 (RX-only) sniffs of the
-factory tool talking to **RDL 016**, 2026-08-09/10, unless noted. The passive tap
+factory tool talking to **the reference car**, 2026-08-09/10, unless noted. The passive tap
 loads the bus and occasionally bit-flips or drops the ECU's response frames, which
 is why several facts are stuck at 🟡/🔴.
 
@@ -26,7 +26,7 @@ uses **addressed framing on every message**, throughout the session.
 
 | Property | Value | Confidence |
 |---|---|---|
-| Diagnostic address | `0x5B` | 🟢 Proven — sniff RDL 016, 2026-08-10 |
+| Diagnostic address | `0x5B` | 🟢 Proven — sniff the reference car, 2026-08-10 |
 | Init | 5-baud **slow** init (`55` sync) | 🟢 Proven (same sniff) |
 | Framing | **Addressed per message** (`82 5b f7 …` / `f7 5b …`), ISO 14230 format byte | 🟢 Proven |
 | Session | StartDiagnosticSession `10 81` → `50 81` (session `0x81`, **not** Td5's `0xA0`) | 🟢 Proven |
@@ -34,7 +34,7 @@ uses **addressed framing on every message**, throughout the session.
 | Fault-number encoding | display number directly (`0x04` = 004, `0x16` = 022) | 🟢 Proven |
 | Status-byte meaning | `0x90` = "open circuit intermittent" | 🟡 Assumed (candidate; needs more captures) |
 
-**Proven fault example (RDL 016):**
+**Proven fault example (reference car):**
 
 ```
 82 5b f7 21 02 …  →  f7 5b 61 02 90 04 90 16 00 00 …
@@ -127,13 +127,13 @@ rather than discrete LID reads.
 
 - A one-shot **fault block** was captured:
   `67 67 11 e0 e0 f0 f0 00 00 00 1a 00 00 08 09 80 92 00 00`, which the factory tool
-  displayed as the fault set **{004-02, 004-04, 004-05, 006-1}** on RDL 016. After
+  displayed as the fault set **{004-02, 004-04, 004-05, 006-1}** on the reference car. After
   that, only keepalive-style polls (`04 04 00` / `07 07 00`) stream.
 - Utility commands were seen: calibrate accelerometer 1 `15 15 FF`, accelerometer 2
   `16 16 FF`, set calibrated `10 10 00`. ⚠️ These **write calibration** — out of
   scope, listed only so they are recognised, never sent.
 - The fault-code dictionary side is compiled (ACE 0001–0048); `04-02/04/05` and
-  `06-01` were seen on RDL 016 via the factory tool. Raw not yet sniffed by us.
+  `06-01` were seen on the reference car via the factory tool. Raw not yet sniffed by us.
 
 **Open questions:**
 

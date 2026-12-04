@@ -1,4 +1,4 @@
-"""Decoding tests against REAL captures from the car (RDL 016, 2026-08-03).
+"""Decoding tests against REAL captures from the car (reference car, 2026-08-03).
 
 Two marked reference points — ignition on/engine OFF and engine RUNNING (idle) —
 are used as the ground truth for the scaling. Data bytes = the field after `61 <lid>`.

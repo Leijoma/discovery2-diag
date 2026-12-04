@@ -53,7 +53,7 @@ def _transport(port: str, raw_log_path: "str | None"):
 # 1E/1F/20 = confirmed responding in the fuelling block (lid_sweep 2026-08-21); 1E carries
 # switch/digital-in bits (byte0 bit0 = brake, car test 2026-08-21). 36 = the second
 # switch block (Ekaitza) — added to catch A/C/handbrake bits. (37/38
-# from SimonRafferty do NOT respond on RDL016, removed.)
+# from SimonRafferty do NOT respond on the reference car, removed.)
 _TD5_COVERAGE_EXTRA = (0x1E, 0x1F, 0x20, 0x36)
 # SLABS (MUST be polled lightly — block reading kills the session): these LIDs are rotated
 # ONE per cycle (the 0x54 heights are read every cycle anyway). Source: slabs/menu.py +

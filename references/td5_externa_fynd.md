@@ -5,7 +5,7 @@ and muki01. Purpose: find what we do NOT already have. We turned out to be in go
 
 ## Already implemented on our side (confirmed by Ekaitza's real sniffs)
 - **Immobiliser/security status** — `security_status()` = `31 C0` + `33 C0`,
-  RDL016 = **0x03 (not immobilised), proven**. NOTE: Ekaitza's README lists this
+  the reference car = **0x03 (not immobilised), proven**. NOTE: Ekaitza's README lists this
   as "Not yet" (unimplemented) — WE have it independently. "Learn code" is deliberately NOT done.
   ⚠️ Not yet shown in the v2 UI ("security status: planned").
 - **Outputs `0x30`** — our `_OUTPUTS` matches Ekaitza's captured bytes exactly:
@@ -17,7 +17,7 @@ and muki01. Purpose: find what we do NOT already have. We turned out to be in go
 - **Fast init 25 ms low + 25 ms high** — matches ours (muki01 in
   `references/muki01_OBD2_K-line_Reader/`, Wayback capture, MIT).
 
-## New to possibly adopt (unverified against RDL016 — confirm first)
+## New to possibly adopt (unverified against the reference car — confirm first)
 - **`21 1D` = "fuel-usage params"** (Ekaitza) → confirms that MAF (1D@5) AND
   fuel/injection data live in the 1D block. **The route to fuel consumption** goes via
   injection quantity (mg/stroke) in 1D — hunt the field from a LOADED drive (byte1 27→65,
@@ -90,7 +90,7 @@ is `main/KLine.cpp`, ~300 lines, with the LID→field mapping in plain sight.
   (both u16 ×0.01, same scale as the injected quantity at @6). @14 was listed as
   "varies but unidentified" above — this names it.
 - **`21 1B` has two frame lengths** in their code: 12 bytes total with supply@6
-  ("MSB") vs 14 bytes with supply@8 ("NNN"), auto-detected at runtime. RDL 016
+  ("MSB") vs 14 bytes with supply@8 ("NNN"), auto-detected at runtime. The reference car
   returns the **12-byte** form (`0a 61 1b …`, supply@6 = 5.010 V), so our mapping is
   right for this car — but a portable reader must sniff the length, not assume @6.
   (Note this cuts against the "way3 active ⇒ NNN" reading in the signal store;
@@ -122,7 +122,7 @@ So `1C`@4 is a **flat-zero channel with occasional junk blips** (the single 5108
 almost certainly a corrupt read — cf. the comms-glitch vs sensor-fault split in
 `TODO.md`), across idle, load and >2500 rpm alike. The 2026-08-08 capture agrees.
 
-That is not evidence against BinOwl's mapping. RDL 016 has **`air flow circuit
+That is not evidence against BinOwl's mapping. The reference car has **`air flow circuit
 (Current)`** as a live fault in every recent log (plus `inlet air temp. circuit`, the
 IAT that sits in the same MAF housing). A MAF circuit that reads exactly zero with
 sporadic garbage is precisely the expected symptom — and the old menu entry for this
@@ -134,7 +134,7 @@ against rpm×MAP and why the 2-point calibration never felt solid. Both can be t
 once, and the dashboard is currently showing a modelled value under a measured name.
 
 **Test:** `references/test_plan.md` T-01 (read the full `21 1C` block on a Td5 with a
-healthy MAF, or on RDL 016 once the air-flow fault is fixed) and T-02 (`21 38` vs
+healthy MAF, or on the reference car once the air-flow fault is fixed) and T-02 (`21 38` vs
 `1D`@17 over a boost pull).
 
 ## Do NOT copy

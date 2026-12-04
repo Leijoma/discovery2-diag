@@ -6,7 +6,7 @@ fact here is tagged with how confident we are in it, and **where the evidence ca
 from**. The goal is a single place where the community can compile — and correct —
 what is actually known about these buses, module by module.
 
-This started as the diagnostics platform for a **Discovery 2 Td5** (reg. RDL 016),
+This started as the diagnostics platform for a **Discovery 2 Td5**,
 reverse-engineered from sniffed bus traffic and verified against the real car. The
 **Discovery 2 V8** (Bosch Motronic M5.2.1, "Thor") followed, proven on testers' cars,
 and the reference is meant to extend to the other **Rover V8** platforms (14CUX / GEMS)

@@ -19,7 +19,7 @@ real traffic**, not guessed.
 - **Keepalive:** `01 3E` → `7E` (TesterPresent), ~1 s. **NOTE: bare `3E` without
   sub-byte** (frame `01 3e 3f`). `3E 01` gets no response and tears down the session.
 - Requires **ignition ON** (ignition-fed module). Comms die >8–20 km/h.
-- **⭐ Diagnostics are STANDSTILL-ONLY — proven RDL016 2026-08-29.** The ESP node sampled SLABS
+- **⭐ Diagnostics are STANDSTILL-ONLY — proven on the reference car 2026-08-29.** The ESP node sampled SLABS
   every ~30 s while driving 0–71 km/h and logged whether `81 29 F7 81` got a reply: SLABS answered
   (`C1`) at a **standstill right after an ignition cycle**, then went **silent the moment the car
   moved** (StartComm just echoes back — `sb=81 29 F7 81 22`, no `C1`, no `7F 81 10`) and **did not
@@ -401,7 +401,7 @@ with targeted captures):
 | SLS inputs | `21 53`, `21 54`, `21 55` | L/R sensor value (**`21 54` b0/b1 decoded**), sensor supply, value (V), exhaust valve (V), compressor relay (V) |
 | ABS inputs | `21 43`, `21 44`, `21 49`, `21 50`, `21 57` | wheel speed (`21 43`), ABS sensor V (`21 50`), inlet/outlet valves, pump relay/monitor, battery, ECU supply, ground ref, HDC brake, engine speed/torque/throttle (via CAN) |
 | Switches | `21 42`, `21 48`, `21 56`, `21 58` | neutral, low range, diff lock, reverse, HDC, shuttle, **any-door (`21 56` byte0 bit0 — PROVEN: 00 closed/01 open)**, plip |
-| Settings | `21 45`, `21 46`, `21 49`, `21 59` | **Stable raw bytes proven (RDL 016):** `45`=`7f`, `46`=`78 76`, `49`=`00 00 01`, `59`=`00 0f 0f 0f`. ⚠️ **LID→setting UNSOLVED** — two order-based labelings contradict each other (card order unstable). Solve with DIFFERENTIAL: change ONE setting → see which raw byte changes. |
+| Settings | `21 45`, `21 46`, `21 49`, `21 59` | **Stable raw bytes proven (reference car):** `45`=`7f`, `46`=`78 76`, `49`=`00 00 01`, `59`=`00 0f 0f 0f`. ⚠️ **LID→setting UNSOLVED** — two order-based labelings contradict each other (card order unstable). Solve with DIFFERENTIAL: change ONE setting → see which raw byte changes. |
 
 ## Byte variance from session.log (`analyze_capture.py --variance`)
 Which bytes **moved** during the capture = ready-made differential candidates. Narrows

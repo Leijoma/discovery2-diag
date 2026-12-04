@@ -97,7 +97,7 @@ Each confirmed bit → `upsert_field` on `<module>.json`:
 
 ```
 { lid, offset, kind: "bit", bit_index, name, konfidens: "kandidat",
-  note: "differential: <input>, off->on->off, RDL016 <date>" }
+  note: "differential: <input>, off->on->off, the reference car <date>" }
 ```
 
 - Start every mapping as `kandidat`. Promote to `belagt` only after independent re-confirmation in

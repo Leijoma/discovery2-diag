@@ -13,7 +13,7 @@ Levelling And aBS) means.
 
 All facts below are tagged with the project
 [confidence legend](../README.md#confidence-legend): 🟢 **Proven** (sent on the
-real car, reg. RDL 016, and confirmed), 🟡 **Assumed** (derived/transcribed, not
+real car and confirmed), 🟡 **Assumed** (derived/transcribed, not
 yet confirmed), 🔴 **Unknown** (visible but not yet interpreted). The evidence and
 date are cited for each claim. The single source of truth for the signal tags is
 `src/d2diag/signals/slabs.json`; this page reflects it, it does not override it.
@@ -173,7 +173,7 @@ light; unmapped LIDs are still captured to the raw log for future mapping.
 | `21 42` | Switch block (Neutral / Diff / HDC / Shuttle …) | 🟡 Assumed |
 | `21 43` | **4× wheel speed** (2 bytes/wheel) — decoded, wheel order 🟡 | 🟡 Assumed |
 | `21 44` | Rich analog block (14 B): 8 valve voltages + pump relay/monitor + **battery @12** + **ECU supply @13** | 🟢 Proven (batt/supply) / 🔴 (valves) |
-| `21 45` | Setting — stable raw `7f` (RDL 016); which setting is unsolved | 🟡 Assumed |
+| `21 45` | Setting — stable raw `7f` (reference car); which setting is unsolved | 🟡 Assumed |
 | `21 46` | Setting — stable raw `78 76`; which setting unsolved | 🟡 Assumed |
 | `21 47` | **Current faults** — 16-byte bit-per-fault block | 🟢 Proven |
 | `21 48` | Switch block (`94 61`) | 🟡 Assumed |
@@ -188,7 +188,7 @@ light; unmapped LIDs are still captured to the raw log for future mapping.
 | `21 59` | Setting — stable `00 0f 0f 0f` | 🟡 Assumed |
 
 **Settings caveat (🟡):** the four settings LIDs (`45`, `46`, `49`, `59`) have
-stable raw bytes on RDL 016, but *which LID = which setting* (test status /
+stable raw bytes on the reference car, but *which LID = which setting* (test status /
 transport mode / ECU calibrated / suspension type AIR-vs-springs) is **unsolved** —
 two order-based labellings from 2026-08-08 and -09 contradict each other. The fix
 is a differential: toggle **one** setting in the factory tool and watch which raw
@@ -293,7 +293,7 @@ The web layer exposes these as actuator actions `bleed_power_on`,
 
 ## ECU identification (`1A xx`)
 
-| Request | Content | Value (RDL 016) | Confidence |
+| Request | Content | Value (reference car) | Confidence |
 |---|---|---|---|
 | `1A 8A` | Hardware / config ID | 28 bytes `00 37 44 60 44 03 10 ff …` | 🟢 Proven |
 | `1A 8B` | Software modules (ASCII) | `KRTE49B0 HDTE16A0 EBTE87A0 CDTE91A0 KWTP11A0` | 🟢 Proven |

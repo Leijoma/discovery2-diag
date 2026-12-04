@@ -103,7 +103,7 @@ static void stopComm() {
 }
 // Close OUR Td5 session cleanly: StopDiagnosticSession (20) THEN StopCommunication (82) —
 // exactly like the KKL/Python end_session. The node OPENS a diagnostic session (10 A0) but
-// only ever sent 82, leaving that diag session open; on RDL016 (2026-08-27) that left the ECU
+// only ever sent 82, leaving that diag session open; on the reference car (2026-08-27) that left the ECU
 // stuck (7F 81 10 to every re-init) until an ignition cycle. Send 20 first so the session is
 // actually torn down, then 82 to drop the link. Call whenever WE had a session (mute / cable /
 // lost read). Establish/leftover-clearing is different — that's 82-once-then-silence (below).

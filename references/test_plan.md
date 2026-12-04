@@ -48,7 +48,7 @@ Updated 2026-11-12.
 `bba77a9` moved `maf` to `1D`@4 with a provisional 2-point calibration.
 BinOwl_Td5Gauge names `1C`@4 as MAF, u16/10 kg/h. In our logs `1C`@4 is zero in
 502/503 samples (rare junk blips up to 51080) across idle, load and >2500 rpm — but
-RDL 016 has `air flow circuit (Current)` live, so a dead sensor reading zero with
+the reference car has `air flow circuit (Current)` live, so a dead sensor reading zero with
 occasional garbage is exactly what we would expect. That would make `1D`@4 a
 *modelled* air mass shown under a measured name. Background:
 `references/td5_externa_fynd.md`.

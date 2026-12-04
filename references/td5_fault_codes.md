@@ -34,7 +34,7 @@ The reference tool distinguishes more finely than Ekaitza's coarse Logged/Curren
 | 14–25 | Crankshaft, CAN, boost, driver demand, speed, cruise |
 | 26–34 | Injectors 1–6 (peak long/short, open/short/partial) + topside switch |
 
-## Display code ↔ raw (cross-reference still to be sniffed on RDL 016)
+## Display code ↔ raw (cross-reference still to be sniffed on the reference car)
 The reference tool shows `X-Y` (e.g. `28-7` topside switch). Our raw mapping gives
 `offset.bit`. They should be cross-validated by **sniffing the reference tool** while it reads
 TD5 faults (capture the raw block + displayed code at the same time) — the same method as for SLABS.
@@ -45,14 +45,14 @@ the raw encoding.
 > offset 29 bit 6, Current): the forum's strongest clue for *the engine stalling completely /
 > the reference tool not getting in* — the topside switch is a solenoid **inside the ECU** that
 > fails (especially after moisture). See the dictionary for the whole reasoning. Not seen on
-> RDL 016.
+> the reference car.
 
-## Seen on RDL 016 — raw-sniffed 2026-08-08 (proven)
+## Seen on the reference car — raw-sniffed 2026-08-08 (proven)
 `21 3B` read during warm idle; our decoder gave: **air flow circuit** (Current +
 Logged Low), **inlet air temp** (Logged High), **can tx/rx error** (Logged),
 **driver demand** (problem Current + inconsistencies Logged), plus two suspicious ones:
 **inj. 6 peak charge long** (Current — but the engine is 5-cyl) and an unknown `byte18.bit6`.
-Raw block + full table: see the dictionary, section "Seen on RDL 016 — raw-sniffed".
+Raw block + full table: see the dictionary, section "Seen on the reference car — raw-sniffed".
 
 The same session also proved: SecurityAccess seed `d3 e6` → key `ad 87` (our keygen
 is correct), immobiliser status `03` = not immobilised, fast init `0x13`, session `0xA0`.

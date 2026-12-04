@@ -1,4 +1,4 @@
-# Permanent ESP32 K-line install — RDL 016 (Disco 2 Td5, MY2000)
+# Permanent ESP32 K-line install — reference car (Disco 2 Td5, MY2000)
 
 Verifierat mot bilens elscheman (`../Discovery 2/referens docs/`: Electrical Library
 1999-05 + Circuit Diagrams 2000) 2026-08-26. Allt sitter i **förarsidans fotbrunn /

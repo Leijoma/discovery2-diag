@@ -24,7 +24,7 @@ FAULT_LID = 0x3B
 _CLEAR_FAULTS_ROUTINE = 0xDD
 _CLEAR_FAULTS_PADDING = b"\x00" * 18
 
-# Output tests — PROVEN from sniff 2026-08-08 (session.log, RDL 016). The reference tool
+# Output tests — PROVEN from sniff 2026-08-08 (session.log, the reference car). The reference tool
 # pulses TD5 outputs via IOControl `30 <lid> ff`; wastegate/EGR take PWM parameters.
 # The injector click is StartRoutine `31 C2 0<n>`. All respond `70/71 <id>` (ack, no data).
 _OUTPUTS: "dict[str, tuple[int, bytes]]" = {
@@ -158,7 +158,7 @@ class Td5(EcuSession):
     # ---- immobiliser/security ----------------------------------------- #
     def security_status(self) -> int:
         """Read immobiliser status (`31 C0` start + `33 C0` read). Returns
-        the status byte — **0x03 = not immobilised** (proven RDL 016). Read-only.
+        the status byte — **0x03 = not immobilised** (proven on the reference car). Read-only.
 
         (Corresponds to the reference tool's 'GET SECURITY STATUS'. 'LEARN SECURITY CODE' is a
         different, state-changing routine and is deliberately not implemented.)"""
