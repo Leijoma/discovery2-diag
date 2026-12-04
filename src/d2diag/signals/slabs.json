@@ -131,7 +131,7 @@
       1.5,
       3.0
     ],
-    "source": "21 50@0 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL @1 by elimination. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering."
+    "source": "21 50@0 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL unplugged alone → @1 = 00 (21 50 = 72 00 72 72) with fault bit 5.5 current (issue #3, 2026-11-26), so RL is measured, not inferred. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering."
   },
   {
     "name": "abs_sensor_rl",
@@ -146,7 +146,7 @@
       1.5,
       3.0
     ],
-    "source": "21 50@1 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL @1 by elimination. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering. @1 is RL by elimination only; an isolated RL unplug would close it."
+    "source": "21 50@1 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL unplugged alone → @1 = 00 (21 50 = 72 00 72 72) with fault bit 5.5 current (issue #3, 2026-11-26), so RL is measured, not inferred. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering."
   },
   {
     "name": "abs_sensor_fl",
@@ -161,7 +161,7 @@
       1.5,
       3.0
     ],
-    "source": "21 50@2 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL @1 by elimination. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering."
+    "source": "21 50@2 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL unplugged alone → @1 = 00 (21 50 = 72 00 72 72) with fault bit 5.5 current (issue #3, 2026-11-26), so RL is measured, not inferred. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering."
   },
   {
     "name": "abs_sensor_rr",
@@ -176,6 +176,6 @@
       1.5,
       3.0
     ],
-    "source": "21 50@3 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL @1 by elimination. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering."
+    "source": "21 50@3 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL unplugged alone → @1 = 00 (21 50 = 72 00 72 72) with fault bit 5.5 current (issue #3, 2026-11-26), so RL is measured, not inferred. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering."
   }
 ]

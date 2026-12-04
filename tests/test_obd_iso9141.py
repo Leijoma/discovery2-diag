@@ -189,3 +189,11 @@ def test_v8_dtc_dictionary_has_both_languages():
 def test_v8_unknown_code_is_still_shown():
     from d2diag.web.sources import _v8_faults
     assert _v8_faults(["P1234"], [], False) == ["P1234: not in Land Rover M5.2.1 code table (stored)"]
+
+
+def test_mode03_reply_from_second_v8():
+    # GitHub issue #3, a second D2 V8, 2026-11-26: the first real stored-code reply (P1590).
+    o = _obd({b"\x03": _hx("48 6b 12 43 15 90 00 00 00 00 ad")})
+    o.connect()
+    assert o.dtcs(0x03) == ["P1590"]
+    assert o.dtcs(0x03, ecu=0x18) is None

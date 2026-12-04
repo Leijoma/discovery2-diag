@@ -805,7 +805,10 @@ class MockV8DataSource(DataSource):
                 "ltft_b1": 1.6, "ltft_b2": -0.8,
                 "o2_b1s1": 0.1 + 0.7 * (math.sin(self._t) > 0), "o2_b2s1": 0.1 + 0.7 * (math.cos(self._t) > 0),
                 "o2_b1s2": 0.65, "o2_b2s2": 0.66, "mil": 0.0}
-        return {"status": "connected", "source": self.name, "signals": _v8_sig(vals), "faults": []}
+        # Two sample codes so the fault view shows the dictionary text: a stored lean-bank code
+        # (MIL dark, as on a non-NAS car) and a pending misfire.
+        faults = _v8_faults(["P1171"], ["P0302"], False)
+        return {"status": "connected", "source": self.name, "signals": _v8_sig(vals), "faults": faults}
 
 
 class V8DataSource(DataSource):

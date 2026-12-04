@@ -170,8 +170,8 @@ candidate — do not promote it on plausibility.
 for `21 43`, so this test now only checks `21 43`.
 - **Decision rule.** The spun wheel's field moves, and it is the one the store names → `21 43`
   is proven. Any other field moves → the two LIDs use different orders; fix `21 43` alone.
-- **A cheap RL check without a jack.** Unplug only the RL sensor and read `21 50`. Byte 1 = `00`
-  proves RL. The fault bit 5.5 should also set (clear it afterwards).
+- **RL check done (2026-11-26, issue #3).** RL alone unplugged → `21 50` = `72 00 72 72` and
+  bit 5.5 current. `21 50`@1 = RL is measured now, not inferred. `21 43` still needs the jack test.
 
 #### T-23 `[idle]` `[drive]` — SLABS hold: does a held session survive driving? (fault onset order)
 **Why.** The owner's "four amigos" (ABS/TC/HDC + red brake lamp) light intermittently on most
@@ -458,8 +458,24 @@ is ISO 9141-2 only. MAF again `02 2B` = 5.55 g/s at standstill, identical to bef
 substitute value, not a reading. Coolant `78` = 80 °C. A Land Rover channel, if there is one,
 is more likely a 5-baud init to a physical address (e.g. 0x10/0x12/0x16) than fast init: next
 probe step.
-Next for the tester: run the current probe
-(adds `07` pending and `06 00`) and live PIDs from 0x12 (`01 05`, `01 0C`, `01 10`).
+**Second car (GitHub issue #3, kiwi6068, 2000 D2 V8, probe run 2026-11-26, Linux FTDI).** An
+independent M5.2.1 that agrees on every protocol point:
+- 5-baud 0x33 → `55 08 08`, sources 0x12 and 0x18 again. The 0x12 `01 00` bitmap is
+  `BF 9F F9 91`, not `BF 9F B9 80`: this ECU also supports PIDs 12 (secondary air), 1C (OBD
+  standard) and 20 (next PID range). So the software differs between the two cars, and the
+  PID set must be read from `01 00`, not assumed.
+- `01 01` 0x12 → `01 07 6D 00`: MIL off, **1 stored code**; monitors include secondary air.
+- **First real mode 03 reply:** `48 6B 12 43 15 90 00 00 00 00 AD` → **P1590** (ABS rough road
+  signal), from 0x12 only. That proves `03` answers when a code is stored, so silence on the
+  first car means "no codes" (belagt), and it proves the DTC decoding. The P1590 is most likely
+  a side effect of his SLABS wheel-sensor unplug tests (SLABS supplies the rough road signal).
+- Fast init with a valid pulse (26 ms low, 25 ms high, Linux break path): functional 0x33 and
+  physical 0x10/0x11/0x12/0x01 (F1), 0x10 (F7) all silent. DS2 0x12 silent. An ELM327 also
+  fails ATSP5 (`BUS INIT: ERROR`) and auto (ATSP0), but works with ATSP3/ATSP4.
+- His own earlier test: **a 5-baud init straight to 0x18 answers alone with `08 08`**; 0x12
+  gives no valid sync. So the physical 5-baud route is partly open. Next probe step: 5-baud
+  to 0x18, then 0x10/0x12/0x16, and on 0x18 try `01 00` plus a KWP `21 01`/`1A 80` (read only).
+**Fast init is now settled across two cars:** the M5.2.1 does not answer it.
 
 #### T-17 `[idle]` — Autobox (EAT) read faults
 The one module we have never got fault codes out of. Engine **running**, selector in

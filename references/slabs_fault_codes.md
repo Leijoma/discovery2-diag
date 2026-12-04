@@ -17,7 +17,7 @@ rsw lists more numbered entries (012–114) — probably including link-/engine-
 | 3.4 | 020 (reference tool) | right front wheel speed sensor, output too low | sniff 2026-08-07, tool screen |
 | 10.4 | 027 (reference tool) | shuttle valve switch, electrical failure | sniff 2026-08-07, tool screen |
 | 5.4 | 064 (RSW) | front right sensor, electric fail | sensor unplugged, D2 V8, GitHub issue #3 |
-| 5.5 | 065 (RSW) | rear left sensor, electric fail | same (RL by elimination) |
+| 5.5 | 065 (RSW) | rear left sensor, electric fail | same; RL unplugged alone 2026-11-26 → 5.5 current, `21 50`@1 = 00 |
 | 5.6 | 066 (RSW) | front left sensor, electric fail | same |
 | 5.7 | 067 (RSW) | rear right sensor, electric fail | same |
 | 14.0 | ? | unknown, logged on a second car | tester's D2 V8, 2026-12-03 (with 027 logged, nothing current) |
