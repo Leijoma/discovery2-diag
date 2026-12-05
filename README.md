@@ -238,9 +238,16 @@ used are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
   codes, menu structures and protocol tips that made the reverse engineering
   possible.
 
+- **Contributors and test cars**: Jake Hopkins (Windows support, PR #4), kiwi6068 (SLABS wheel
+  order and the second D2 V8, issue #3), the V8 tester behind T-26, and James Wright, whose
+  MIT-era work on a second D2 Td5 in
+  [openostler/ostler-pack-lr-d2](https://github.com/openostler/ostler-pack-lr-d2) (before its
+  2026-10-06 relicense) gave the tolerant-reply checksum fix and the `21 1E` / `21 36` / `21 42`
+  / `21 48` / `21 1C` mappings.
+
 Contributing data or code? Add yourself here.
 
 ## License
 
-MIT (see `pyproject.toml`). Third-party components retain their own licenses —
+MIT, see [LICENSE](LICENSE). Third-party components retain their own licenses —
 see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
