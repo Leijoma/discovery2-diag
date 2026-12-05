@@ -215,7 +215,8 @@ If you're equally nerdy — building something similar, have useful documentatio
 or want to help develop and test — contributions of **data, mappings, docs or
 code** are very welcome. Verifying every mapping (warning lights, sensor values,
 status bits) against the car is slow, so extra hands and extra cars help a lot.
-Open an issue or a pull request.
+You don't need to write code: a reading from your car, pasted into a **Car reading** issue, is
+one of the most useful things you can send. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits & references
 
@@ -229,7 +230,7 @@ used are in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
   — protocol facts only, no code copied. Credits there to OffTrack (ECU
   disassembly) and Luca72 (Arduino reference).
 - **K-line front-end** (fast-init timing, burst reads, L9637D):
-  [muki01/OBD2_K-line_Reader](https://registry.platformio.org/libraries/muki01/OBD2%20K-Line) (MIT).
+  [muki01/OBD2_K-line_Reader](https://github.com/muki01/OBD2_K-line_Reader) (MIT snapshot; upstream GPL-3.0 since 2026-10-02).
 - **UI theme tokens**: [facebook/astryx](https://astryx.atmeta.com/) neutral theme
   (Meta's open-source design system, MIT) — colour/spacing values only.
 - **Td5 fault-code text**: cross-validated against a public, community-maintained
@@ -249,5 +250,19 @@ Contributing data or code? Add yourself here.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Third-party components retain their own licenses —
-see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+The aim is that what people learn about these cars stays shared and can always flow back here.
+
+- **Code: [AGPL-3.0-or-later](LICENSE).** Use it freely, commercially too. If you distribute a
+  modified version, or run one as a service for others (the dashboard is a web server), you
+  share its source under the same license.
+- **Data and documentation: [CC BY-SA 4.0](LICENSE-DATA).** That is the signal store
+  (`src/d2diag/signals/*.json`), the fault-code tables (`src/d2diag/obd/v8_dtc.json`),
+  [`docs/`](docs/README.md) and [`references/`](references/), except third-party material marked
+  as such. Copies credit this project, and adapted versions are shared alike.
+- **Versions up to commit `701a08e` (2026-12-05) were MIT**, and copies obtained under those terms
+  keep them. MIT contributions and third-party components keep their own notices; see
+  [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+Facts about a car (which bit is the reverse switch) aren't owned by anyone. If you find one,
+please bring it here: open an issue, even with just a raw reading. It will be credited where
+it lands. See [CONTRIBUTING.md](CONTRIBUTING.md).

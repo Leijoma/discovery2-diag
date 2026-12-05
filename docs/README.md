@@ -70,7 +70,10 @@ the exact init timing that actually works are in
 
 ## Licence & provenance
 
-This documentation is our own reverse-engineering, published openly. Where we
+This documentation is our own reverse-engineering, published under
+[CC BY-SA 4.0](../LICENSE-DATA): copies credit this project, and adapted versions are shared
+alike (up to 2026-12-05 it was MIT). New findings are welcome here, see
+[CONTRIBUTING.md](../CONTRIBUTING.md). Where we
 learned a protocol *fact* from another open project, that project is credited and
 **no code was copied** — facts about how a car's bus behaves are not copyrightable,
 but source code is. Notable references: `td5keygen` (BSD-2, seed→key), Ekaitza_Itzali

@@ -1,0 +1,53 @@
+name: Car reading
+description: Output from a test on your car. Raw is fine, we interpret it.
+title: "Reading: <test or module> on <year> <engine>"
+labels: ["car reading"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Readings from other cars are what turn guesses into facts.
+        Tests and their procedures are in `references/test_plan.md`.
+  - type: input
+    id: car
+    attributes:
+      label: Car
+      description: Year, model, engine, gearbox, left- or right-hand drive, market if known.
+      placeholder: 2003 Discovery 2 Td5, manual, LHD, EU
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Cable and computer
+      placeholder: KKL 409.1 (FTDI), macOS 15 / Windows 11 / Raspberry Pi
+  - type: input
+    id: test
+    attributes:
+      label: Test
+      description: A T-number from the test plan, or describe what you did.
+      placeholder: T-30, or "verify_ecu.py slabs with the diff lock on"
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Paste the full output. It is shown as plain text.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: What you saw on the car
+      description: Lamps, gauges, what you pressed or moved, anything odd.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before posting
+      options:
+        - label: I removed the VIN from the output.
+          required: true
+        - label: The car was stationary.
+          required: true

@@ -1,11 +1,16 @@
 # muki01 / OBD2_K-line_Reader — reference
 
-Saved reference (via the Wayback Machine 2025-10) of **muki01/OBD2_K-line_Reader**,
-an OBD2 K-line library (ISO 9141 / ISO 14230 KWP2000, slow + fast init) for
-Arduino/ESP32. **License: MIT** (per the PlatformIO/Arduino registry). Author: muki01.
+A saved copy of `Basic_Code/` and `Schematics/` from
+[muki01/OBD2_K-line_Reader](https://github.com/muki01/OBD2_K-line_Reader), OBD2 K-line
+scan-tool firmware (ISO 9141 / ISO 14230 KWP2000, slow + fast init) for Arduino/ESP32 by Muksin
+Muksin (muki01).
 
-- PlatformIO: https://registry.platformio.org/libraries/muki01/OBD2%20K-Line
-- Archived source (the repo has been removed from GitHub): `web.archive.org/.../muki01/OBD2_K-line_Reader`
+- **Licence of this copy: MIT**, see [LICENSE](LICENSE). It is byte-identical to upstream
+  `a1946a7` (2025-09-24), apart from a trailing newline.
+- Upstream was MIT up to `91ae045` (2026-09-30) and has been GPL-3.0 since `aef63b4` (2026-10-02),
+  checked 2026-12-05. The repository is still on GitHub; an earlier version of this note said it
+  had been removed, which was wrong.
+- The PlatformIO library "muki01/OBD2 K-Line" is a different project.
 
 ## What we take from here (into the ESP32 port)
 

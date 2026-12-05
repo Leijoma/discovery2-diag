@@ -1,5 +1,38 @@
 # Third-party licenses and sources
 
+## This project before 2026-12-05 (MIT), and MIT contributions
+
+Up to and including commit `701a08e` (2026-12-05) this project was released under the MIT
+license below. Copies obtained under those terms keep them. From the next commit on, the code
+is AGPL-3.0-or-later ([LICENSE](LICENSE)) and the data and documentation are CC BY-SA 4.0
+([LICENSE-DATA](LICENSE-DATA)); see "License" in the README for which is which.
+
+Code contributed under MIT before the switch stays under MIT and keeps this notice. That
+includes Jake Hopkins' Windows support (PR #4, 2026-11-23) and James Wright's
+tolerant-reply fix (`d292e0b`, from openostler/ostler-pack-lr-d2 `d1d227e`, 2026-10-04):
+
+> MIT License
+>
+> Copyright (c) 2026 Leijoma and the discovery2-diag contributors
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.
+
 ## td5keygen — SecurityAccess seed→key
 
 `src/d2diag/td5/keygen.py` is a Python port of the algorithm in
@@ -52,18 +85,28 @@ Current. Only factual data (offset/bit → fault text) has been used.
 [k0sci3j/BinOwl_Td5Gauge](https://github.com/k0sci3j/BinOwl_Td5Gauge) — an ESP32 Td5
 gauge, **GPL-3.0**. Reviewed 2026-08-25 as a **reference for protocol facts only**
 (LID -> field offsets and scalings, frame lengths, init/keepalive sequence); see
-`references/td5_externa_fynd.md`. GPL-3.0 is incompatible with this project, so
-**no source code from there may be copied or ported** — only non-protectable facts
-about the ECU protocol, each of which is verified against our own captures before use.
+`references/td5_externa_fynd.md`. Under the earlier MIT license no code from there could be used. Since the switch to
+AGPL-3.0-or-later, GPL-3.0 code can be combined (GPL-3.0 §13 / AGPL-3.0 §13) with its notice
+kept. So far only non-protectable facts about the ECU protocol are used, each verified against
+our own captures.
 
-## muki01/OBD2_K-line_Reader — K-line reference (MIT)
+## muki01/OBD2_K-line_Reader — K-line reference (MIT snapshot; upstream now GPL-3.0)
 
-[muki01/OBD2_K-line_Reader](https://registry.platformio.org/libraries/muki01/OBD2%20K-Line)
-— OBD2 K-line library (ISO 9141 / ISO 14230) for Arduino/ESP32, **MIT license**.
-An archived copy (Basic_Code + Schematics) is in `references/muki01_OBD2_K-line_Reader/`
-as a reference for the ESP32 port (fast init timing, burst reading, L9637D interface). MIT
-allows reuse with the copyright and license notice retained; keep this
-attribution if code from there is ported in.
+[muki01/OBD2_K-line_Reader](https://github.com/muki01/OBD2_K-line_Reader) is OBD2 K-line
+scan-tool firmware (ISO 9141 / ISO 14230) for Arduino/ESP32 by Muksin Muksin. It was **MIT up to
+upstream `91ae045` (2026-09-30)** and has been **GPL-3.0 since `aef63b4` (2026-10-02)**,
+checked against the upstream history 2026-12-05. The copy in
+`references/muki01_OBD2_K-line_Reader/` (Basic_Code + Schematics) is byte-identical to upstream
+`a1946a7` (2025-09-24, MIT), apart from a trailing newline, and keeps that notice:
+
+> MIT License
+>
+> Copyright (c) 2023 Muksin Muksin
+
+(full MIT text: `references/muki01_OBD2_K-line_Reader/LICENSE`). Since this project is
+AGPL-3.0-or-later, newer GPL-3.0 upstream code may also be combined with it (GPL-3.0 §13 and
+AGPL-3.0 §13), under GPL-3.0's terms for those parts. The PlatformIO library "muki01/OBD2 K-Line"
+is a different project.
 
 ## Astryx — UI theme tokens (dashboard visual design)
 
