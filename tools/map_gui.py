@@ -28,7 +28,11 @@ from d2diag.signals import load_records, remove_field, upsert_field  # noqa: E40
 _SUGGESTIONS = {
     "bcu": ["passenger door", "driver door", "bonnet", "key lock", "key unlock", "CDL lock",
             "CDL unlock", "inertia switch", "ignition key inserted", "transfer box neutral",
-            "reverse switch", "ignition pos 1", "ignition pos 2", "ignition pos 3", "park/neutral"],
+            "reverse switch", "ignition pos 1", "ignition pos 2", "ignition pos 3", "park/neutral",
+            # Seen in 21 20..29 on 2026-11-29 (valeo_bcu_capabilities.md). The warning lamps are
+            # not here: they sit behind SecurityAccess in 21 D8..E9.
+            "left indicator switch", "right indicator switch", "engine running", "dipped beam",
+            "side lights"],
     "td5": ["brake", "clutch", "A/C request", "cruise"],
     "slabs": ["any door", "neutral", "low range", "diff lock", "reverse", "HDC", "shuttle"],
 }

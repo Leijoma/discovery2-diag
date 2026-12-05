@@ -26,7 +26,9 @@ from d2diag.transport import EspTransport, SerialTransport  # noqa: E402
 
 # Default input/switch LID sets per module (hex). Overridable with --lids.
 _DEFAULT_LIDS = {
-    "bcu": list(range(0x20, 0x2A)) + [0x2C, 0x2D] + list(range(0xD8, 0xEA)),  # inputs (valeo doc)
+    # 21 20..2A only: 21 2B and up (incl. the sniff's D8..E9) echo the previous reply without
+    # SecurityAccess, so they would map the echo (car 2026-11-29, valeo_bcu_capabilities.md).
+    "bcu": list(range(0x20, 0x2B)),
     "td5": [0x1E, 0x1F, 0x20, 0x36],                                          # switch bitfields
     "slabs": [0x56, 0x42, 0x48, 0x58],                                        # ABS/SLS switches
 }

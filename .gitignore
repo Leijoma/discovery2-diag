@@ -27,3 +27,9 @@ secrets.h
 # Private protocol-inventory source docs (contain EKA/VIN/ECU IDs, Swedish, tool names).
 # The public knowledge base lives in docs/**/*.md; these .docx sources must never publish.
 docs/*.docx
+
+# PlatformIO build output (esp32/platformio.ini)
+esp32/.pio/
+
+# Third-party manuals and datasheets kept locally for reference (copyright): never publish
+references/*.pdf

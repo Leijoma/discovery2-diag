@@ -1,0 +1,298 @@
+#!/usr/bin/env python3
+"""BCU car tests for T-27 — connection conditions and warning-lamp snapshots (read only).
+
+Three things in one tool, all from the Mac with the KKL cable on the OBD port:
+
+  conn    BCU only, a few rounds: 5-baud init → read the input LIDs → keepalive → release.
+          Times each step and counts how many LIDs answer. Answers "does the BCU talk in this
+          state?" (ignition off, position I, II). Pass the state with --state.
+  switch  Td5 → release → BCU → release → Td5, timed. Answers "can the node visit the BCU
+          between Td5 reads, and what does a visit cost?".
+  snap    One labelled snapshot of every input LID (read twice, to spot self-changing bytes),
+          saved as JSON. Take one per lamp state ("ign on", "door open", "key pos 1"),
+          then
+  diff    compare two snapshots offline and list exactly which bits moved.
+
+`snap`/`diff` are the fallback for tools/map_gui.py: no browser needed, and the files stay
+in logs/ for later. Only `21 xx` reads, `3E 01` keepalive and `82` StopCommunication are sent
+(plus the Td5's normal session + seed/key in `switch`). No writes, no BCU SecurityAccess.
+
+The node shares the K-line. With --node HOST the tool mutes it first (`/log?on=0`, which also
+sends `82`) and resumes it at the end. Without --node, silence it from its web page yourself.
+
+    PYTHONPATH=src python3 tools/bcu_car_test.py conn   auto --state "key on, engine off"
+    PYTHONPATH=src python3 tools/bcu_car_test.py switch auto --state "key on, engine off"
+    PYTHONPATH=src python3 tools/bcu_car_test.py snap   auto --label "handbrake on"
+    PYTHONPATH=src python3 tools/bcu_car_test.py diff   logs/bcu_snap_A.json logs/bcu_snap_B.json
+
+⚠️ **Engine OFF, car stationary.** On 2026-11-29 a BCU session with the engine running blanked
+the whole instrument pack except SRS for a couple of seconds and stopped a running indicator:
+the BCU pauses its own work while we talk to it. Never run this with the engine running or
+while driving. The tool asks before it touches the bus.
+Logs: logs/bcu_car_<time>.txt (+ .raw.log with every byte).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+import urllib.request
+from datetime import datetime
+
+_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, os.path.join(_ROOT, "src"))
+
+# The live LIDs. 21 2B and up, including the sniff's D8..E9, echo the previous reply without
+# SecurityAccess (car 2026-11-29), so reading them only adds echoes.
+BCU_INPUT_LIDS = list(range(0x20, 0x2B))
+LOG_DIR = os.path.join(_ROOT, "logs")
+
+
+# ---- pure helpers (tested in tests/test_bcu_car_test.py) ----------------------------- #
+def snapshot_record(label: str, state: str, pass1: "dict[str, bytes]",
+                    pass2: "dict[str, bytes]", drop_cs: bool = False) -> dict:
+    """Two reads of the same LIDs → a JSON-able record. A LID whose bytes differ between the
+    passes is marked unstable: it changes by itself, so a diff must not blame a stimulus.
+
+    ``drop_cs``: the tolerant KWP read hands back the data field *with* the frame checksum
+    as its last byte (`06 61 <lid> d0..d3 <cs>`, car 2026-11-29). The checksum follows the
+    data, so it would show up as "moved bits" in every diff; drop it."""
+    if drop_cs:
+        pass1 = {k: v[:-1] for k, v in pass1.items()}
+        pass2 = {k: v[:-1] for k, v in pass2.items()}
+    lids = {}
+    for lid in sorted(set(pass1) | set(pass2)):
+        a, b = pass1.get(lid), pass2.get(lid)
+        lids[lid] = {"hex": (a or b).hex(" ") if (a or b) is not None else None,
+                     "stable": a is not None and a == b}
+    return {"label": label, "state": state, "time": datetime.now().isoformat(timespec="seconds"),
+            "lids": lids}
+
+
+def echo_lids(order: "list[str]", reads: "dict[str, bytes]") -> "list[str]":
+    """LIDs whose reply equals the reply just before them in read order. A locked BCU LID
+    answers positively with the previous reply's data (car 2026-11-29), so such a LID carries
+    no data of its own. (A real LID can match its neighbour by chance; check those by hand.)"""
+    out, prev = [], None
+    for lid in order:
+        cur = reads.get(lid)
+        if cur is not None and prev is not None and cur == prev:
+            out.append(lid)
+        if cur is not None:
+            prev = cur
+    return out
+
+
+def diff_snapshots(a: dict, b: dict) -> "list[str]":
+    """Bits that differ between two snapshots, as `21 D8 b1.4 0→1` lines. LIDs that were
+    unstable in either snapshot are reported separately, so they are not read as a lamp."""
+    out = []
+    none = {"hex": None, "stable": False}
+    for lid in sorted(set(a["lids"]) | set(b["lids"])):
+        ra, rb = a["lids"].get(lid, none), b["lids"].get(lid, none)
+        if ra["hex"] is None or rb["hex"] is None:
+            if (ra["hex"] is None) != (rb["hex"] is None):
+                out.append(f"21 {lid.upper()}  answers in only one snapshot")
+            continue
+        ba, bb = bytes.fromhex(ra["hex"]), bytes.fromhex(rb["hex"])
+        noisy = "" if ra["stable"] and rb["stable"] else "  (unstable: changes by itself)"
+        if len(ba) != len(bb):
+            out.append(f"21 {lid.upper()}  length {len(ba)} → {len(bb)}{noisy}")
+            continue
+        for i, (x, y) in enumerate(zip(ba, bb)):
+            for bit in range(8):
+                if (x ^ y) >> bit & 1:
+                    out.append(f"21 {lid.upper()} b{i}.{bit}  {x >> bit & 1}→{y >> bit & 1}{noisy}")
+    return out
+
+
+# ---- I/O ------------------------------------------------------------------------------ #
+class Run:
+    def __init__(self, port: str, mode: str, state: str) -> None:
+        os.makedirs(LOG_DIR, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        self.stamp = stamp
+        self.port = port
+        self.raw = os.path.join(LOG_DIR, f"bcu_car_{stamp}.raw.log")
+        self.log = open(os.path.join(LOG_DIR, f"bcu_car_{stamp}.txt"), "w", encoding="utf-8")
+        self.say(f"bcu_car_test {mode}  port={port}  state={state!r}  {stamp}")
+
+    def say(self, msg: str = "") -> None:
+        print(msg)
+        self.log.write(msg + "\n")
+        self.log.flush()
+
+    def _transport(self):
+        from d2diag.transport import LoggingTransport, SerialTransport
+        return LoggingTransport(SerialTransport(self.port, timeout=1.0), self.raw)
+
+    def bcu(self):
+        from d2diag.bcu import BCU_ADDRESS, Bcu
+        from d2diag.kline import KLine
+        from d2diag.kwp2000 import KWP2000
+        return Bcu(KWP2000(KLine(self._transport(), target=BCU_ADDRESS), tolerant=True))
+
+    def td5(self):
+        from d2diag.kline import KLine
+        from d2diag.kwp2000 import KWP2000
+        from d2diag.td5 import Td5
+        return Td5(KWP2000(KLine(self._transport()), tolerant=True))
+
+    def timed(self, what: str, fn):
+        t0 = time.monotonic()
+        try:
+            r = fn()
+            dt = time.monotonic() - t0
+            self.say(f"  {what:<28} OK    {dt:5.1f} s")
+            return r, dt
+        except Exception as exc:  # noqa: BLE001 — a failed step is a result, not a crash
+            dt = time.monotonic() - t0
+            self.say(f"  {what:<28} FAIL  {dt:5.1f} s  {type(exc).__name__}: {exc}")
+            return None, None
+
+
+def _node(host: "str | None", on: bool, run: Run) -> None:
+    if not host:
+        return
+    url = f"http://{host}/log?on={1 if on else 0}"
+    try:
+        with urllib.request.urlopen(url, timeout=4) as r:
+            run.say(f"node {'resumed' if on else 'muted'}: {r.read().decode().strip()}")
+        if not on:
+            time.sleep(2.0)  # let the node's 82 land and the bus go quiet
+    except Exception as exc:  # noqa: BLE001
+        run.say(f"node {url} not reachable ({exc}).")
+        if not on:
+            input("Silence the node from its web page (Silence bus), then press Enter… ")
+
+
+def do_conn(run: Run, rounds: int) -> None:
+    ok = 0
+    for i in range(rounds):
+        run.say(f"\nround {i + 1}/{rounds}")
+        s = run.bcu()
+        try:
+            s.open()
+            kw, _ = run.timed("BCU 5-baud init", lambda: s.establish(attempts=1))
+            if kw is None:
+                continue
+            block, _ = run.timed(f"read {len(BCU_INPUT_LIDS)} input LIDs",
+                                 lambda: s.read_block(BCU_INPUT_LIDS))
+            run.timed("keepalive 3E 01", s.tester_present)
+            n = len(block or {})
+            run.say(f"  {n}/{len(BCU_INPUT_LIDS)} LIDs answered: "
+                    + " ".join(k.upper() for k in sorted(block or {})))
+            ok += n > 0
+        finally:
+            run.timed("release (82)", s.release)
+        time.sleep(3.0)
+    run.say(f"\nRESULT conn: {ok}/{rounds} rounds connected and read data")
+
+
+def do_switch(run: Run, rounds: int) -> None:
+    from d2diag.td5 import LIDS as TD5_LIDS
+    for i in range(rounds):
+        run.say(f"\nround {i + 1}/{rounds}")
+        t = run.td5()
+        t.open()
+        r, _ = run.timed("Td5 establish", t.establish)
+        if r is None:
+            run.timed("Td5 release", t.release)
+            continue
+        run.timed("Td5 read", lambda: t.read_block(TD5_LIDS[:3]))
+        gap0 = time.monotonic()
+        run.timed("Td5 release (20 + 82)", t.release)
+        # Car 2026-11-29: a BCU slow init straight after the Td5's 82 failed on the first
+        # attempt every time (7.7 s = 2.9 + 2 + 2.9). Let the bus rest first.
+        time.sleep(3.0)
+        b = run.bcu()
+        b.open()
+        try:
+            kw, _ = run.timed("BCU 5-baud init", lambda: b.establish(attempts=2))
+            if kw is not None:
+                # 21 20..28 hold the live data; 21 29 and up all return one identical
+                # block (car 2026-11-29), so they are not worth a read.
+                blk, _ = run.timed("BCU read 20..28", lambda: b.read_block(range(0x20, 0x29)))
+                run.say(f"  {len(blk or {})} BCU LIDs answered")
+        finally:
+            run.timed("BCU release (82)", b.release)
+        t = run.td5()
+        t.open()
+        r, _ = run.timed("Td5 re-establish", t.establish)
+        gap = time.monotonic() - gap0
+        run.say(f"  GAP Td5 → BCU → Td5: {gap:.1f} s ({'Td5 back' if r is not None else 'Td5 NOT back'})")
+        run.timed("Td5 release", t.release)
+        time.sleep(3.0)
+
+
+def do_snap(run: Run, label: str, state: str) -> None:
+    s = run.bcu()
+    s.open()
+    try:
+        kw, _ = run.timed("BCU 5-baud init", s.establish)
+        if kw is None:
+            return
+        p1, _ = run.timed("pass 1", lambda: s.read_block(BCU_INPUT_LIDS))
+        p2, _ = run.timed("pass 2", lambda: s.read_block(BCU_INPUT_LIDS))
+    finally:
+        run.timed("release (82)", s.release)
+    rec = snapshot_record(label, state, p1 or {}, p2 or {}, drop_cs=True)
+    safe = "".join(c if c.isalnum() else "_" for c in label)[:40]
+    path = os.path.join(LOG_DIR, f"bcu_snap_{run.stamp}_{safe}.json")
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(rec, fh, indent=1)
+    order = [f"{lid:02x}" for lid in BCU_INPUT_LIDS]
+    rec["echo"] = echo_lids(order, {k: v[:-1] for k, v in (p1 or {}).items()})
+    if rec["echo"]:
+        run.say(f"echo of the previous reply (no own data): {' '.join(x.upper() for x in rec['echo'])}")
+    unstable = [k.upper() for k, v in rec["lids"].items() if v["hex"] and not v["stable"]]
+    run.say(f"\n{sum(1 for v in rec['lids'].values() if v['hex'])} LIDs answered; "
+            f"unstable: {' '.join(unstable) or 'none'}")
+    run.say(f"saved {path}")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="BCU car tests for T-27 (read only)")
+    ap.add_argument("mode", choices=["conn", "switch", "snap", "diff"])
+    ap.add_argument("args", nargs="*", help="serial port ('auto'), or two snapshot files for diff")
+    ap.add_argument("--state", default="", help="car state, e.g. 'key on, engine off' (logged)")
+    ap.add_argument("--label", default="snap", help="snapshot label, e.g. 'handbrake off'")
+    ap.add_argument("--rounds", type=int, default=3)
+    ap.add_argument("--node", help="node host to mute first, e.g. 10.9.0.9 or its Discopi IP")
+    a = ap.parse_args()
+
+    if a.mode == "diff":
+        if len(a.args) != 2:
+            ap.error("diff needs two snapshot files")
+        sa, sb = (json.load(open(p, encoding="utf-8")) for p in a.args)
+        print(f"A: {sa['label']} ({sa['time']})\nB: {sb['label']} ({sb['time']})")
+        lines = diff_snapshots(sa, sb)
+        print("\n".join(lines) if lines else "no bits differ")
+        return 0
+
+    from d2diag.ports import resolve_serial_port
+    port = resolve_serial_port(a.args[0] if a.args else "auto")
+    if input("Engine OFF and car stationary? Talking to the BCU can blank the cluster and stop "
+             "the indicators for a few seconds. [y/N] ").strip().lower() != "y":
+        return 1
+    run = Run(port, a.mode, a.state)
+    _node(a.node, False, run)
+    try:
+        if a.mode == "conn":
+            do_conn(run, a.rounds)
+        elif a.mode == "switch":
+            do_switch(run, max(1, min(a.rounds, 3)))
+        else:
+            do_snap(run, a.label, a.state)
+    except KeyboardInterrupt:
+        run.say("\ninterrupted")
+    finally:
+        _node(a.node, True, run)
+        run.log.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

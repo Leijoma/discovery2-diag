@@ -188,9 +188,63 @@ Fill in after the next session:
 
 | LID(s) | Role | Bucket (no auth) | Moves on stimulus? | Conclusion |
 |---|---|---|---|---|
-| `21 D8..E9` | inputs (switch/door/lighting) | ? | ? | ? |
-| `21 2C`, `21 2D` | inputs | ? | ? | ? |
-| `21 C6..EB` | settings | ? | ? | ? |
-| `21 CC` | EKA | SEED-DECOY (known) | n/a | gated, decoy = seed |
+| `21 00..1F` | — | NRC `7F 21 81` | n/a | not supported |
+| `21 20..29` | live inputs + supply voltages | DATA | **yes** (door, key position, engine running, indicator) | readable without auth (2026-11-29) |
+| `21 2A` | ? | DATA (`84/85 86 FF FF`) | not seen | real, constant so far |
+| `21 2B..BF` | — | ECHO | n/a | echo of the previous reply (see below) |
+| `21 C0..D3` | settings / identity | DATA | not tested | real values, distinct per LID |
+| `21 D4..FF` incl. **`21 D8..E9`** | inputs per the sniff | **ECHO** | n/a | **locked**: echoes the previous reply |
+| `21 CC` | EKA | ECHO | n/a | the "seed decoy" was this echo (it followed `27 01`) |
 | `1A 80..9B` | identity | DATA (known, fixed) | n/a | `11 99 07 01 01 01 01 0a eb` |
 
+
+## Car test 2026-11-29 — what reads without auth, and a BCU that stops working (T-27)
+
+Mac + KKL, `tools/bcu_car_test.py`, new battery, the node off the bus. Raw logs:
+`logs/bcu_car_20261129-*.raw.log`, snapshots `logs/bcu_snap_20261129-*.json`.
+
+**Connection.** `0x40` 5-baud init (`55 E5 8F`, `~KW2 70`, `~addr BF`) worked with the ignition
+**off**, in position I, in II and with the **engine running**, with no ignition transition. Init
+2.9 s, one `21 xx` read ~0.13 s. Twice the init succeeded and then nothing answered (not even
+`82`) for ~1–1.5 min. Both times came right after a stimulus (driver door opened; HDC off).
+
+**Locked LIDs echo the previous reply.** A `21 xx` the BCU won't give out still gets a
+*positive* frame, `06 61 <lid> …`, carrying the data of **the previous response**:
+`21 20 → 01 11 20 00`, then `21 D8 → 01 11 20 00`; `21 C3 → e1 00 05 01`, then
+`21 D8 → e1 00 05 01`. That is true for `21 D8..E9` (the reference tool's input sweep, which it
+only does after SecurityAccess) and `21 CC` (the "seed decoy" of 2026-08-20 was this echo of
+the `27 01` reply). So `D8..E9` is **locked**, it only *looks* readable, and the reference
+tool's Instruments page (the warning-lamp states) is almost certainly there. Any reader must
+treat "same bytes as the previous LID" as no data. The old `bcu.json` fields on `21 D8` came
+from this echo and have been removed.
+
+**The tolerant read keeps the checksum.** `read_local` returns `d0..d3 <cs>`, so the last byte
+is the checksum, not data. The `21 21 b4.x` "driver door" fields were checksum bits (removed).
+
+**`21 20..29` (4 data bytes each), seen moving:**
+
+| Bit / byte | Follows | Evidence |
+|---|---|---|
+| `21 21` b0.0 | **driver door** (1 = open) | both directions, one session → kandidat |
+| `21 20` b0.5, `21 24` b0.6, b0.7 | **left indicator switch on** | steady over both passes, so the stalk, not the flashing lamp |
+| `21 21` b1.0, b2.1, b2.2; `21 22` b2.1, b3.5, b3.7; `21 23` b0.0, b0.6, b2.0; `21 24` b1.0, b3.7; `21 25` b1.3 | **key position II vs I** (all 12 reversible) | II → I → II |
+| `21 24` b0.4, `21 25` b0.3, b0.4, `21 26` b3.4 | **engine running** (set, none cleared) | engine start; oil-pressure / D+ / engine-running candidates |
+| `21 21` b0.7 | ? one read during the HDC press | not repeated |
+| `21 27` b0, `21 29` b0 | supply, always fed | ~0x6F at rest → 0x83 running (+18 %) |
+| `21 27` b2 | supply, always fed, other scale | 0x3F → 0x4A running |
+| `21 28` b1, `21 29` b2 | supply fed in **position II only** | 0x66 → **0x04/0x01** in I → 0x7B/0x7F running |
+
+At ~12.5 V for 0x70 the scale would be ~0.11 V/count (the reference tool's Power Distribution
+page shows "IDM battery", "BCU switch power" and "BCU relay power"). Calibrate with a meter
+before calling them volts. Handbrake, seat belt and HDC moved nothing in `21 20..29`.
+
+**⚠️ A diagnostic connection disturbs the BCU's normal work.** With the engine running, during
+a snapshot (init + ~8 s of reads) the **whole instrument pack except the SRS lamp went dark for
+a couple of seconds** and the rev counter dropped to 0; a running **indicator stopped flashing**
+and then started again. The engine kept running. It happened several times, not on every read.
+The indicators and the cluster are BCU functions, and the SRS lamp is driven by the airbag ECU,
+so the BCU itself pauses (enters a diagnostic mode, or resets) when we talk to it. That is
+probably why the reference tool asks for an ignition transition. **Rule: no BCU diagnostics
+with the engine running, and never while driving** (indicators, lights, wipers and the
+immobiliser are BCU functions). Not yet known: whether it happens with the engine off, and
+whether it is the 5-baud init or the reads that trigger it.

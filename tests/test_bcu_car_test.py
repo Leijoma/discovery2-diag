@@ -1,0 +1,70 @@
+"""Pure helpers of tools/bcu_car_test.py and tools/node_check.py (no car, no network)."""
+import importlib.util
+import os
+
+_TOOLS = os.path.join(os.path.dirname(__file__), "..", "tools")
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(_TOOLS, f"{name}.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+bt = _load("bcu_car_test")
+nc = _load("node_check")
+
+
+def test_snapshot_marks_self_changing_lid_unstable():
+    rec = bt.snapshot_record("ign on", "key on", {"d8": b"\x00\x10", "d9": b"\x05"},
+                             {"d8": b"\x00\x10", "d9": b"\x06"})
+    assert rec["lids"]["d8"] == {"hex": "00 10", "stable": True}
+    assert rec["lids"]["d9"]["stable"] is False
+
+
+def test_snapshot_lid_missing_in_one_pass():
+    rec = bt.snapshot_record("x", "", {"d8": b"\x01"}, {})
+    assert rec["lids"]["d8"] == {"hex": "01", "stable": False}
+
+
+def test_diff_lists_exact_bits():
+    a = bt.snapshot_record("A", "", {"d8": b"\x00\x10"}, {"d8": b"\x00\x10"})
+    b = bt.snapshot_record("B", "", {"d8": b"\x00\x30"}, {"d8": b"\x00\x30"})
+    assert bt.diff_snapshots(a, b) == ["21 D8 b1.5  0→1"]
+
+
+def test_diff_flags_unstable_and_missing():
+    a = bt.snapshot_record("A", "", {"d9": b"\x01", "da": b"\x00"}, {"d9": b"\x02", "da": b"\x00"})
+    b = bt.snapshot_record("B", "", {"d9": b"\x03"}, {"d9": b"\x03"})
+    out = bt.diff_snapshots(a, b)
+    assert "21 DA  answers in only one snapshot" in out
+    assert all("unstable" in line for line in out if line.startswith("21 D9"))
+
+
+def test_diff_identical_is_empty():
+    a = bt.snapshot_record("A", "", {"d8": b"\xff"}, {"d8": b"\xff"})
+    assert bt.diff_snapshots(a, a) == []
+
+
+def test_node_verdicts_flag_muted_and_old_firmware():
+    status = {"ssid": "Discopi", "rssi": -60, "wg": 1, "last_post": 204, "spill": 0,
+              "spill_dropped": 0, "uptime_s": 100, "estab_fails": 0}
+    data = {"logging": 0, "bridge": 0, "demo": 0, "session": 0, "age_ms": 0, "ign_cycle": 0}
+    rows = {item: v for item, _, v in nc.verdicts(status, data)}
+    assert rows["logging (not muted)"] == "WARN"
+    assert rows["WireGuard"] == "OK"
+    assert [val for item, val, _ in nc.verdicts(status, data)
+            if item == "aux firmware"] == ["absent (older firmware)"]
+
+
+def test_snapshot_drops_trailing_checksum():
+    rec = bt.snapshot_record("x", "", {"20": b"\x01\x11\x20\x00\xb9"},
+                             {"20": b"\x01\x11\x20\x00\xb9"}, drop_cs=True)
+    assert rec["lids"]["20"]["hex"] == "01 11 20 00"
+
+
+def test_echo_lids_flags_reply_equal_to_previous():
+    reads = {"20": b"\x01\x11", "21": b"\x00\x01", "d8": b"\x00\x01", "c3": b"\xe1\x00",
+             "d9": b"\xe1\x00"}
+    assert bt.echo_lids(["20", "21", "d8", "c3", "d9"], reads) == ["d8", "d9"]
