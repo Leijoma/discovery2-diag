@@ -16,9 +16,9 @@ customer-configured Valeo unit — much of its behaviour is driven by market/bui
 
 | Property | Value | Confidence |
 |---|---|---|
-| Diagnostic address | `0x40` | 🟢 Proven — RDL 016, 2026-08-20 |
-| Init | 5-baud **slow** init (ISO 9141 style) | 🟢 Proven — RDL 016, 2026-08-20 |
-| Key bytes (KWP2000) | `E5 8F` (complement address `0xBF`) | 🟢 Proven — RDL 016, 2026-08-20 |
+| Diagnostic address | `0x40` | 🟢 Proven — reference car, 2026-08-20 |
+| Init | 5-baud **slow** init (ISO 9141 style) | 🟢 Proven — reference car, 2026-08-20 |
+| Key bytes (KWP2000) | `E5 8F` (complement address `0xBF`) | 🟢 Proven — reference car, 2026-08-20 |
 | Session framing | Unaddressed length-prefixed `<len> <SID> <data…> <cs>` | 🟢 Proven — sniff 2026-08-09 |
 | Keepalive | `3E 01` **with sub-byte** (on the wire `02 3E 01 41`) | 🟢 Proven — sniff 2026-08-09 |
 | Diagnostic-mode entry | Requires an **ignition transition** (off → key → on) | 🟡 Assumed (factory-tool procedure; connects reliably after it) |
@@ -31,7 +31,7 @@ The BCU is **permanently powered**, so it will often answer a slow init with the
 ignition off. But it only enters diagnostic mode reliably after an **ignition
 transition** — the factory-tool procedure is: ignition off, press a key, ignition
 on. Following that sequence, our slow init to `0x40` connected **first try** on the
-car (RDL 016, 2026-08-20).
+car (reference car, 2026-08-20).
 
 - **5-baud slow init**, address `0x40`. The address byte itself is bit-banged at
   5 baud and does not appear in the normal UART stream; the post-init session runs
@@ -61,7 +61,7 @@ returned the **same fixed identity/status block**:
 1A xx → 11 99 07 01 01 01 01 0a eb   (identical for every option)
 ```
 
-🟢 Proven (RDL 016, 2026-08-20) that this block is constant and does **not** vary
+🟢 Proven (reference car, 2026-08-20) that this block is constant and does **not** vary
 by option. It is a fixed identity/status readout, not decoded further yet
 (🔴 field meanings open).
 
@@ -72,7 +72,7 @@ immobiliser via the driver-door emergency procedure if the remote fob fails.
 Reading it is a pure read operation — but on the BCU it is **locked behind
 KWP2000 SecurityAccess**, and the Valeo seed→key algorithm is **unknown**.
 
-**What the car proved (RDL 016, 2026-08-20):**
+**What the car proved (reference car, 2026-08-20):**
 
 - The EKA read service is `21 CC`. It is a **valid, checksum-clean frame** — not
   noise — but **without an unlock it does not return the EKA code**.
@@ -128,7 +128,7 @@ dead end with our tooling.
 
 ### The EKA code itself
 
-For **RDL 016 the EKA code is known to be `XXXX`** — but that was read with a
+For **the reference car the EKA code is known to be `XXXX`** — but that was read with a
 borrowed **reference tool** (a tool that *does* implement the algorithm) and is stored in
 the sister maintenance project. It was **not** obtained by this tool. A reference
 tool sniff separately captured a write frame `3B CC XX XX XX XX` corresponding to

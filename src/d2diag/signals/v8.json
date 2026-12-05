@@ -1,0 +1,242 @@
+[
+  {
+    "name": "rpm",
+    "lid": "0C",
+    "offset": 0,
+    "kind": "u16",
+    "scale": 0.25,
+    "bias": 0.0,
+    "unit": "rpm",
+    "confidence": "belagt",
+    "limits": [
+      0,
+      5500
+    ],
+    "source": "01 0C (A·256+B)/4; 0 engine off, 740 at idle, seen on the tester's D2 V8 2026-12-03 (T-26)"
+  },
+  {
+    "name": "coolant_temp",
+    "lid": "05",
+    "offset": 0,
+    "kind": "u8",
+    "scale": 1.0,
+    "bias": -40.0,
+    "unit": "°C",
+    "confidence": "belagt",
+    "limits": [
+      -40,
+      110
+    ],
+    "source": "01 05 A−40; 65/64/80 °C, seen on the tester's D2 V8 2026-12-03 (T-26)"
+  },
+  {
+    "name": "maf",
+    "lid": "10",
+    "offset": 0,
+    "kind": "u16",
+    "scale": 0.01,
+    "bias": 0.0,
+    "unit": "g/s",
+    "confidence": "belagt",
+    "limits": [
+      0,
+      250
+    ],
+    "source": "01 10 (A·256+B)/100; 6.59 g/s at idle, fixed 5.55 with the engine stopped, seen on the tester's D2 V8 2026-12-03 (T-26)"
+  },
+  {
+    "name": "speed",
+    "lid": "0D",
+    "offset": 0,
+    "kind": "u8",
+    "scale": 1.0,
+    "bias": 0.0,
+    "unit": "km/h",
+    "confidence": "kandidat",
+    "limits": [
+      0,
+      200
+    ],
+    "source": "01 0D A; SAE J1979 standard scaling; PID in ECU 0x12's 01 00 bitmap (tester's D2 V8, 2026-12-03)"
+  },
+  {
+    "name": "air_temp",
+    "lid": "0F",
+    "offset": 0,
+    "kind": "u8",
+    "scale": 1.0,
+    "bias": -40.0,
+    "unit": "°C",
+    "confidence": "kandidat",
+    "limits": [
+      -30,
+      80
+    ],
+    "source": "01 0F A−40; SAE J1979 standard scaling; PID in ECU 0x12's 01 00 bitmap (tester's D2 V8, 2026-12-03)"
+  },
+  {
+    "name": "throttle",
+    "lid": "11",
+    "offset": 0,
+    "kind": "u8",
+    "scale": 0.39215686274509803,
+    "bias": 0.0,
+    "unit": "%",
+    "confidence": "kandidat",
+    "limits": [
+      0,
+      100
+    ],
+    "source": "01 11 A·100/255; SAE J1979 standard scaling; PID in ECU 0x12's 01 00 bitmap (tester's D2 V8, 2026-12-03)"
+  },
+  {
+    "name": "load",
+    "lid": "04",
+    "offset": 0,
+    "kind": "u8",
+    "scale": 0.39215686274509803,
+    "bias": 0.0,
+    "unit": "%",
+    "confidence": "kandidat",
+    "limits": [
+      0,
+      100
+    ],
+    "source": "01 04 A·100/255; SAE J1979 standard scaling; PID in ECU 0x12's 01 00 bitmap (tester's D2 V8, 2026-12-03)"
+  },
+  {
+    "name": "timing_advance",
+    "lid": "0E",
+    "offset": 0,
+    "kind": "u8",
+    "scale": 0.5,
+    "bias": -64.0,
+    "unit": "°",
+    "confidence": "kandidat",
+    "limits": [
+      -20,
+      60
+    ],
+    "source": "01 0E A/2−64; SAE J1979 standard scaling; PID in ECU 0x12's 01 00 bitmap (tester's D2 V8, 2026-12-03)"
+  },
+  {
+    "name": "stft_b1",
+    "lid": "06",
+    "offset": 0,
+    "kind": "u8",
+    "scale": 0.78125,
+    "bias": -100.0,
+    "unit": "%",
+    "confidence": "kandidat",
+    "limits": [
+      -25,
+      25
+    ],
+    "source": "01 06 (A−128)·100/128; SAE J1979 standard scaling; PID in ECU 0x12's 01 00 bitmap (tester's D2 V8, 2026-12-03)"
+  },
+  {
+    "name": "ltft_b1",
+    "lid": "07",
+    "offset": 0,
+    "kind": "u8",
+    "scale": 0.78125,
+    "bias": -100.0,
+    "unit": "%",
+    "confidence": "kandidat",
+    "limits": [
+      -25,
+      25
+    ],
+    "source": "01 07; SAE J1979 standard scaling; PID in ECU 0x12's 01 00 bitmap (tester's D2 V8, 2026-12-03)"
+  },
+  {
+    "name": "stft_b2",
+    "lid": "08",
+    "offset": 0,
+    "kind": "u8",
+    "scale": 0.78125,
+    "bias": -100.0,
+    "unit": "%",
+    "confidence": "kandidat",
+    "limits": [
+      -25,
+      25
+    ],
+    "source": "01 08; SAE J1979 standard scaling; PID in ECU 0x12's 01 00 bitmap (tester's D2 V8, 2026-12-03)"
+  },
+  {
+    "name": "ltft_b2",
+    "lid": "09",
+    "offset": 0,
+    "kind": "u8",
+    "scale": 0.78125,
+    "bias": -100.0,
+    "unit": "%",
+    "confidence": "kandidat",
+    "limits": [
+      -25,
+      25
+    ],
+    "source": "01 09; SAE J1979 standard scaling; PID in ECU 0x12's 01 00 bitmap (tester's D2 V8, 2026-12-03)"
+  },
+  {
+    "name": "o2_b1s1",
+    "lid": "14",
+    "offset": 0,
+    "kind": "u8",
+    "scale": 0.005,
+    "bias": 0.0,
+    "unit": "V",
+    "confidence": "kandidat",
+    "limits": [
+      0,
+      1.1
+    ],
+    "source": "01 14 A/200; SAE J1979 standard scaling; PID in ECU 0x12's 01 00 bitmap (tester's D2 V8, 2026-12-03)"
+  },
+  {
+    "name": "o2_b1s2",
+    "lid": "15",
+    "offset": 0,
+    "kind": "u8",
+    "scale": 0.005,
+    "bias": 0.0,
+    "unit": "V",
+    "confidence": "kandidat",
+    "limits": [
+      0,
+      1.1
+    ],
+    "source": "01 15 A/200; SAE J1979 standard scaling; PID in ECU 0x12's 01 00 bitmap (tester's D2 V8, 2026-12-03)"
+  },
+  {
+    "name": "o2_b2s1",
+    "lid": "18",
+    "offset": 0,
+    "kind": "u8",
+    "scale": 0.005,
+    "bias": 0.0,
+    "unit": "V",
+    "confidence": "kandidat",
+    "limits": [
+      0,
+      1.1
+    ],
+    "source": "01 18 A/200; SAE J1979 standard scaling; PID in ECU 0x12's 01 00 bitmap (tester's D2 V8, 2026-12-03)"
+  },
+  {
+    "name": "o2_b2s2",
+    "lid": "19",
+    "offset": 0,
+    "kind": "u8",
+    "scale": 0.005,
+    "bias": 0.0,
+    "unit": "V",
+    "confidence": "kandidat",
+    "limits": [
+      0,
+      1.1
+    ],
+    "source": "01 19 A/200; SAE J1979 standard scaling; PID in ECU 0x12's 01 00 bitmap (tester's D2 V8, 2026-12-03)"
+  }
+]

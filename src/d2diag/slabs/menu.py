@@ -18,7 +18,7 @@ SLABS_MENU = [
         {"name": "Clear faults", "status": "ok", "ref": "14 FF FF → 54"},
     ]},
     {"cat": "Settings", "items": [
-        # 4 settings LIDs with STABLE raw bytes (RDL 016). ⚠️ Which LID = which
+        # 4 settings LIDs with STABLE raw bytes (reference car). ⚠️ Which LID = which
         # setting (test status / transport / ECU calibrated / suspension) is NOT solved:
         # two order-based labellings (2026-08-08 vs -09) contradict each other —
         # the card order is not stable. Solution = DIFFERENTIAL: toggle ONE setting in

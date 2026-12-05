@@ -12,7 +12,7 @@
       0,
       4800
     ],
-    "source": "fuelling verified against the car (RDL 016)"
+    "source": "fuelling verified against the car (reference car)"
   },
   {
     "name": "speed",
@@ -87,7 +87,7 @@
       -40,
       50
     ],
-    "source": "21 1A@8; external temperature sensor. The sensor is NOT present on the Td5 ECU (RDL016) → constant 0x1088 = 150.0 °C, a phantom reading. Confirmed in the car 2026-08-21: actual outside temp ~17 °C (the car's own cluster sensor via BCU), so 150 = false. Limits [-40,50] set so 150 is flagged suspect/struck-through. The value means nothing."
+    "source": "21 1A@8; external temperature sensor. The sensor is NOT present on the Td5 ECU (reference car) → constant 0x1088 = 150.0 °C, a phantom reading. Confirmed in the car 2026-08-21: actual outside temp ~17 °C (the car's own cluster sensor via BCU), so 150 = false. Limits [-40,50] set so 150 is flagged suspect/struck-through. The value means nothing."
   },
   {
     "name": "fuel_temp",
@@ -162,7 +162,11 @@
       4.9,
       5.1
     ],
-    "source": "21 1B@6 u16/1000 V (5V reference). Should sit rock-solid at 5.0 V ±0.1; a dip = short in the pedal wiring. Verified 5.01 V."
+    "source": "21 1B u16/1000 V (5V reference). Should sit rock-solid at 5.0 V ±0.1; a dip = short in the pedal wiring. Verified 5.01 V on our NNN, whose answer is 8 data bytes with supply @6 (capture 20260808: 02 86 11 21 00 00 13 92). A 1999 Defender (early MSB, EU2) answers 10 data bytes, 03 63 10 50 13 88 00 00 13 A3, supply @8 = 5.03 V and @6 = 0 (openhood, GitHub tuffjocke/openhood issue #1; td5-carplay-gauge agrees) — hence offset_by_len. The 10-byte form is kandidat for us.",
+    "offset_by_len": {
+      "8": 6,
+      "10": 8
+    }
   },
   {
     "name": "manifold_press",
@@ -312,7 +316,7 @@
       0,
       90
     ],
-    "source": "21 1D@6 u16 x0.01 mg/stroke = INJECTION QUANTITY. PROVEN (field) via car test 2026-08-21 with deliberate overrun lifts: idle 11.1, load 23.9, OVERRUN 4.7 mg/stroke (falls below idle = fuel cut) = unambiguous fuelling signature. Gives a plausible live economy ~7.6 L/100km. Ekaitza calls 21 1D 'fuel-usage'. NOTE: the exact SCALE (x0.01) is matched against the SimonRafferty reference, not cross-checked against a factory tool on RDL016 — plausible but fine-tunable. Drives the trip computer (fuel_rate/economy, candidate)."
+    "source": "21 1D@6 u16 x0.01 mg/stroke = INJECTION QUANTITY. PROVEN (field) via car test 2026-08-21 with deliberate overrun lifts: idle 11.1, load 23.9, OVERRUN 4.7 mg/stroke (falls below idle = fuel cut) = unambiguous fuelling signature. Gives a plausible live economy ~7.6 L/100km. Ekaitza calls 21 1D 'fuel-usage'. NOTE: the exact SCALE (x0.01) is matched against the SimonRafferty reference, not cross-checked against a factory tool on the reference car — plausible but fine-tunable. Drives the trip computer (fuel_rate/economy, candidate)."
   },
   {
     "name": "egr_modulator",
@@ -357,7 +361,7 @@
       0,
       700
     ],
-    "source": "21 1D u16@4 (big-endian) = the ECU's air-mass value. FIELD proven (r=+0.95 vs rpm*MAP over a full WOT pull, raw log 2026-08-21). BUT this is almost certainly a MODELLED (speed-density) air mass, NOT the physical MAF sensor: RDL016 has 'air flow circuit (Current)' as a live fault and the MEASURED MAF (1C@4) reads 0 = dead sensor. The high rpm*MAP correlation is exactly what a modelled substitute looks like. So a plausible value here (idle ~53 kg/h) is NOT evidence the sensor is healthy - the dashboard shows a modelled value under a 'maf' name. scale/bias = provisional 2-point fit (idle ~60, 2000 rpm ~190 kg/h), never solid. T-01 in references/test_plan.md confirms 1C@4=measured on a healthy MAF and will then rename this field to a modelled air mass."
+    "source": "21 1D u16@4 (big-endian) = the ECU's air-mass value. FIELD proven (r=+0.95 vs rpm*MAP over a full WOT pull, raw log 2026-08-21). BUT this is almost certainly a MODELLED (speed-density) air mass, NOT the physical MAF sensor: the reference car has 'air flow circuit (Current)' as a live fault and the MEASURED MAF (1C@4) reads 0 = dead sensor. The high rpm*MAP correlation is exactly what a modelled substitute looks like. So a plausible value here (idle ~53 kg/h) is NOT evidence the sensor is healthy - the dashboard shows a modelled value under a 'maf' name. scale/bias = provisional 2-point fit (idle ~60, 2000 rpm ~190 kg/h), never solid. T-01 in references/test_plan.md confirms 1C@4=measured on a healthy MAF and will then rename this field to a modelled air mass."
   },
   {
     "name": "maf_sensor",
@@ -368,6 +372,6 @@
     "bias": 0.0,
     "unit": "raw",
     "confidence": "kandidat",
-    "source": "21 1C@4 = PHYSICAL MAF sensor (hot-film, 3-wire). Faulted on RDL016 (reads 0/stuck) — logged RAW to confirm whether it EVER responds to airflow, vs the 1D@4 MODELLED air mass. Separate upstream IAT feeds the model. 2026-08-29."
+    "source": "21 1C@4 = PHYSICAL MAF sensor (hot-film, 3-wire). Faulted on the reference car (reads 0/stuck) — logged RAW to confirm whether it EVER responds to airflow, vs the 1D@4 MODELLED air mass. Separate upstream IAT feeds the model. 2026-08-29."
   }
 ]

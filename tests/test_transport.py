@@ -1,6 +1,8 @@
 """Tests for the transport layer. Runs without hardware via pyserial's ``loop://``."""
 import time
 
+import pytest
+
 from d2diag.transport import LoggingTransport, SerialTransport
 
 
@@ -103,6 +105,34 @@ def test_serial_fast_init_low_waits_out_the_byte_on_windows(monkeypatch):
         assert t.receive(1, timeout=0.05) == b""
     assert elapsed >= 10 / 360           # at least the whole 0x00 frame at ~360 baud
     assert already_high == st._WIN_PULSE_MARGIN
+
+
+def test_serial_fast_init_low_windows_never_takes_the_macos_break_fallback(monkeypatch):
+    # The macOS short-pulse check must not fire on Windows, where the wait above is the fix.
+    import d2diag.transport.serial_transport as st
+    monkeypatch.setattr(st.sys, "platform", "win32")
+    with SerialTransport(url="loop://", baudrate=10400, timeout=0.3) as t:
+        t._check_pulse = True
+        monkeypatch.setattr(t, "send_break", lambda d=0.025: pytest.fail("break on Windows"))
+        assert t.fast_init_low(0.025) == st._WIN_PULSE_MARGIN
+        assert t._baud_pulse_bad is False
+
+
+def test_serial_fast_init_low_falls_back_to_break_when_pulse_too_short(monkeypatch):
+    # A tester's FTDI cable on macOS returned from the 360-baud write in 3-6 ms (2026-12-03):
+    # no 25 ms low. The transport must notice and use the break, now and from then on.
+    import d2diag.transport.serial_transport as st
+    monkeypatch.setattr(st.sys, "platform", "darwin")
+    monkeypatch.setattr(st.time, "sleep", lambda s: None)
+    calls = []
+    with SerialTransport(url="loop://", baudrate=10400, timeout=0.3) as t:
+        t._check_pulse = True              # loop:// flushes instantly = "too short"
+        monkeypatch.setattr(t, "send_break", lambda d=0.025: calls.append(d))
+        assert t.fast_init_low(0.025) == 0.0
+        assert calls == [0.025]
+        assert t.fast_init_low(0.025) == 0.0   # second time: straight to the break
+        assert calls == [0.025, 0.025]
+        assert t.baudrate == 10400
 
 
 def test_logging_transport_delegates_serial_hooks():

@@ -5,7 +5,7 @@ its modules talk over a single shared **K-line** wire (ISO 9141-2 / ISO 14230
 KWP2000) at 10 400 baud. A cheap KKL 409.1 USB cable can read all of them. This
 section documents each module — proven facts, working assumptions, and open
 questions — reverse-engineered from sniffed traffic and verified on the reference
-car **RDL 016**.
+reference car.
 
 Confidence tags: 🟢 Proven · 🟡 Assumed · 🔴 Unknown ([legend](../README.md)).
 
@@ -42,7 +42,7 @@ Each module answers at its own address and init style:
 Every module's fault memory is readable. The catch: the numbers a factory tool
 *displays* differ from the raw K-line bit indices, and even between reference lists —
 so raw ↔ display must be sniff-mapped, not assumed. See
-[fault-codes.md](fault-codes.md), including the confirmed RDL 016 fault baseline.
+[fault-codes.md](fault-codes.md), including the confirmed reference-car fault baseline.
 
 ## Verification backlog
 

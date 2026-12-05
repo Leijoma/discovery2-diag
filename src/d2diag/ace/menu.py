@@ -13,7 +13,7 @@ calibrates/bleeds oil — only run stationary and read live first.
 ACE_MENU = [
     {"cat": "Fault codes", "items": [
         {"name": "Read faults (Faults - Read)", "status": "maybe",
-         "ref": "dictionary 0001–0048; 04-02/04/05 + 06-01 seen RDL 016 via reference tool; raw not sniffed"},
+         "ref": "dictionary 0001–0048; 04-02/04/05 + 06-01 seen on the reference car via reference tool; raw not sniffed"},
         {"name": "Clear faults (Faults - Clear)", "status": "todo", "ref": "sniff separately from Read"},
     ]},
     {"cat": "Inputs — live", "items": [

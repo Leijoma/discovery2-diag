@@ -1,7 +1,7 @@
 # Handoff — Discovery 2 diagnostics: protocol state (for parallel work)
 
 This document summarizes what is **proven** vs **candidate** vs **open**, so a second
-analyst can build on it without re-deriving. The car: RDL 016, Td5 ES,
+analyst can build on it without re-deriving. The car: a Td5 ES,
 ZF4HP22/24. Sniff = passive ESP32 (RX-only) on K-line pin 7, while the reference tool runs.
 
 ## Log files (raw data)
@@ -38,7 +38,7 @@ ZF4HP22/24. Sniff = passive ESP32 (RX-only) on K-line pin 7, while the reference
   36 constant `00 0D`). Settings fetched in **bulk** (`21 3D 20 0E 32 24`, one-off). Needs
   differential (change a switch/setting → see the bit).
 - **OPEN (BinOwl leads, 2026-08-25):** `21 1C` is an **8-byte** block — @2 = MAP raw,
-  **@4 = MAF (u16/10 kg/h)**, @6 = constant 0x009C. RDL 016 reads @4 = 0 with
+  **@4 = MAF (u16/10 kg/h)**, @6 = constant 0x009C. The reference car reads @4 = 0 with
   `air flow circuit (Current)` live, i.e. plausibly a dead sensor, not a wrong offset —
   which would make our `1D`@4 `maf` a *modelled* air mass instead. Also unread:
   **`21 38` = wastegate modulator (u16/1000 %)**, `21 1D`@0 = driver fuel demand,
@@ -46,7 +46,7 @@ ZF4HP22/24. Sniff = passive ESP32 (RX-only) on K-line pin 7, while the reference
 
 ## SLABS (Wabco) — KWP2000, base protocol solved
 - **Fast init addr `0x29`** → `C1 57 8F`. Faults: `21 11`=logged / `21 47`=current (bit block),
-  clear `14 FF FF`→`54`. Decoded. RDL 016: `020-05` RF sensor + `027-05` shuttle valve (logged).
+  clear `14 FF FF`→`54`. Decoded. The reference car: `020-05` RF sensor + `027-05` shuttle valve (logged).
 - **Screen fingerprints:** SLS inputs `21 53/54/55`; ABS inputs `21 43/44/49/50/57`;
   switches `21 42/48/56/58`; settings `21 45/46/49/59`.
 - **Proven:** `21 54` = live height L/R (byte0/1). `21 43` = wheel speed, stationary `7c 00 ×4`

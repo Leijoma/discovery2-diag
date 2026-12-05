@@ -1,6 +1,6 @@
 # Full data coverage + the MAF find (Td5)
 
-Written 2026-08-21. The principle, method and concrete findings from the MAF hunt on RDL016.
+Written 2026-08-21. The principle, method and concrete findings from the MAF hunt on the reference car.
 
 ## Principle: capture ALL received data, not just mapped fields
 
@@ -19,7 +19,7 @@ where unmapped signals hide. Two parts:
 (`tools/lid_sweep.py --seconds 75`, idle→2000→2500), then **byte-level binning
 against rpm** — not just u16. MAF turned out to be **ONE byte**, not u16.
 
-Car test 2026-08-21 (RDL016, engine running):
+Car test 2026-08-21 (reference car, engine running):
 
 | rpm | 1D byte5 |
 |---|---|

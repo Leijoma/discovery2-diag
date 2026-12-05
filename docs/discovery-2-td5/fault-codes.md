@@ -8,7 +8,7 @@ line up versus where they still have to be sniff-mapped rather than assumed.
 Confidence tags follow [`../README.md`](../README.md): 🟢 Proven (sent the bytes,
 confirmed against a real vehicle), 🟡 Assumed (derived/transcribed, not yet
 confirmed on our car), 🔴 Unknown (open question). The reference car throughout is
-a Discovery 2 Td5, reg. **RDL 016**.
+a Discovery 2 Td5 (the reference car).
 
 > **The one rule that matters on this page:** a factory tool's fault *number* is a
 > display index, not the raw storage location, and the two do **not** trivially
@@ -46,14 +46,14 @@ follow the positive response `61 3B`.
 between two independent reference sources (Ekaitza_Itzali's `get_faults` /
 `fault_code_text`, and an independent reference tool v1.12); both give the same name
 at the same offset/bit. No code was copied (facts about a bus are not copyrightable;
-see `THIRD_PARTY_LICENSES.md`). The block itself was also read live on RDL 016
+see `THIRD_PARTY_LICENSES.md`). The block itself was also read live on the reference car
 (2026-08-08).
 
 ### Clearing Td5 faults 🟢
 
 Faults are cleared with StartRoutine `0xDD` followed by **18 zero bytes**.
 
-> Observed on RDL 016: the `54` acknowledgement to the clear routine came back
+> Observed on the reference car: the `54` acknowledgement to the clear routine came back
 > **delayed by ~300 ms** rather than immediately. Read logic must wait for it; a
 > tight timeout will miss the ack and wrongly report the clear as failed.
 
@@ -94,7 +94,7 @@ dictionary holds the `X-Y` side; the bridge between them is an open item.
 > 🔴 **`28-7` / topside switch failed pre-injection** (offset 27 bit 6 Logged;
 > offset 29 bit 6 Current) is the forum's strongest lead for *engine stops dead /
 > tool won't connect* — the topside switch is a solenoid **inside the ECU** that
-> fails, especially after moisture ingress. Not seen on RDL 016.
+> fails, especially after moisture ingress. Not seen on the reference car.
 
 ---
 
@@ -121,7 +121,7 @@ Faults are cleared with `14 FF FF`.
 ### CRITICAL: reference tool fault numbers differ from the rsw-list numbers 🟢
 
 This is the whole reason the raw ↔ number ↔ text mapping cannot be assumed. On
-RDL 016 (reference tool, 2026-08-07) the two real SLABS faults were displayed as **020** and
+the reference car (reference tool, 2026-08-07) the two real SLABS faults were displayed as **020** and
 **027**. In the published rsw ABS-code list the *same physical faults* — RF
 wheel-speed sensor output-low and shuttle-valve-switch electrical failure — are
 numbered **044** and **114**. The display number depends on which tool you read
@@ -154,7 +154,7 @@ individual bits.
 
 ---
 
-## Known real faults on RDL 016 (baseline)
+## Known real faults on the reference car (baseline)
 
 Read on the actual car with a borrowed reference tool (2026-08-07), across the K-line
 modules. All 🟢 — these are faults an established factory tool displayed on the real
@@ -175,7 +175,7 @@ Notes:
   counter), consistent with a long-standing intermittent condition rather than a
   hard current fault.
 - ACE was the only module with **active** (current) faults at the baseline read.
-- A separate Td5 raw-sniff on RDL 016 (2026-08-08) additionally decoded, under warm
+- A separate Td5 raw-sniff on the reference car (2026-08-08) additionally decoded, under warm
   idle/load: air flow circuit (Current + Logged Low), inlet air temp (Logged High),
   can tx/rx error (Logged), and driver-demand problems — plus two to treat with
   suspicion: an "inj. 6 peak charge long" (the engine is 5-cylinder) and an
@@ -190,7 +190,7 @@ Notes:
   cross-validated against our `offset.bit` mapping. Needs a labelled capture (raw
   `21 3B` block + displayed code, simultaneously).
 - **Td5 unmapped bits.** Several set bits have no text in the source table (decoded
-  as `byte<off>.bit<n>`); `byte18.bit6` seen on RDL 016 is one concrete example.
+  as `byte<off>.bit<n>`); `byte18.bit6` seen on the reference car is one concrete example.
 - **SLABS raw ↔ number mapping is 2 of ~47 bits.** Only (3,4)→020 and (10,4)→027
   are anchored. The rest of the 16-byte block (and which identifier band maps to
   which fault family) is unmapped; the regular rsw numbering is a hint, not a proof.

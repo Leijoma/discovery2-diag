@@ -6,7 +6,7 @@ After the session, route each result to its permanent home (table below), then m
 item down to **Resolved** with the date and the outcome. Nothing else in the repo is a
 to-do list for car work — `TODO.md` covers code and infrastructure only.
 
-Updated 2026-08-25.
+Updated 2026-11-12.
 
 ## How to use it
 
@@ -48,7 +48,7 @@ Updated 2026-08-25.
 `bba77a9` moved `maf` to `1D`@4 with a provisional 2-point calibration.
 BinOwl_Td5Gauge names `1C`@4 as MAF, u16/10 kg/h. In our logs `1C`@4 is zero in
 502/503 samples (rare junk blips up to 51080) across idle, load and >2500 rpm — but
-RDL 016 has `air flow circuit (Current)` live, so a dead sensor reading zero with
+the reference car has `air flow circuit (Current)` live, so a dead sensor reading zero with
 occasional garbage is exactly what we would expect. That would make `1D`@4 a
 *modelled* air mass shown under a measured name. Background:
 `references/td5_externa_fynd.md`.
@@ -165,6 +165,211 @@ handbrake, engine running, SLABS connected), spin it by hand, see which field mo
 Repeat for a second wheel → then the byte order is proven. Without jacking, it stays a
 candidate — do not promote it on plausibility.
 
+**Update 2026-11-25.** `21 50` (sensor voltage) is settled by a sensor-unplug test on a D2 V8
+(GitHub issue #3): FR, RL, FL, RR, with RL by elimination. The store now assumes the same index
+for `21 43`, so this test now only checks `21 43`.
+- **Decision rule.** The spun wheel's field moves, and it is the one the store names → `21 43`
+  is proven. Any other field moves → the two LIDs use different orders; fix `21 43` alone.
+- **RL check done (2026-11-26, issue #3).** RL alone unplugged → `21 50` = `72 00 72 72` and
+  bit 5.5 current. `21 50`@1 = RL is measured now, not inferred. `21 43` still needs the jack test.
+
+#### T-23 `[idle]` `[drive]` — SLABS hold: does a held session survive driving? (fault onset order)
+**Why.** The owner's "four amigos" (ABS/TC/HDC + red brake lamp) light intermittently on most
+drives and clear at the next ignition cycle. The logged block `21 11` has read `020` + `027` on
+every one of 296 reads since 2026-08-31 (Influx `slabs.flog`) and `21 47` (current) has **never**
+been non-zero. That is because we only reach SLABS after an ignition cycle at a standstill, when
+the lamps have already cleared. The 2026-08-29 finding (Resolved) used **excursions**, which open
+a *new* StartCommunication every time. It proves SLABS refuses new connections once the car has
+moved. It does **not** test whether a session opened at a standstill and kept alive survives.
+What we want is the **order** the SLABS faults appear in (does `020` trigger `027`, or the
+reverse, or are they independent?).
+
+**Procedure.** There are two ways to run it. Both use the same loop and cadence, one request/s:
+`21 47` every 2 s, bare `3E` and `21 43` every 4 s, `21 11` about every 32 s. Neither logs engine
+data during the run.
+- **Mac (no flashing needed, preferred for the first run):**
+  `PYTHONPATH=src python3 tools/slabs_hold.py auto` with the KKL cable. The ESP node must be
+  muted or unplugged first. Or use `... /dev/cu.<esp> --esp` through the node's USB port, where
+  the node yields the bus on its own. Prints edges live, writes `logs/slabs_hold-*.csv`, and
+  **Enter** stamps a lamp mark (type e.g. `4 braking` first). The loop is
+  `d2diag.slabs.hold`, unit-tested in `tests/test_slabs_hold.py`.
+- **ESP node:** Settings → **SLABS hold: ON** (`/slabshold?on=1`). It logs to Influx. The setting
+  is persisted, so every drive is a run until it is switched off. The firmware has **not been
+  compiled yet** (no toolchain on the dev Mac 2026-11-12), so compile and OTA it before relying
+  on it.
+1. Ignition cycle, standstill, engine running. Wait for "SLABS held".
+2. **Stand still for 2 min first.** If the session dies here, the cadence is the problem, not the
+   speed. Stop and fix that before driving.
+3. Drive normally. Note the time and the situation (braking, bump, creeping) when the amigos light,
+   and whether it is 3 or 4 lamps.
+4. Read back, either from the Mac CSV (`kind`=up/down/edge/status/mark, the same fields) or from
+   Influx: `slabs_hold` (`alive`, `up_s`, raw `w43`) and `slabs_fault` (`block`=cur/log, `bit`,
+   `state`, `seq` orders edges within one second, `base`=1 means the bit was already set at
+   connect).
+
+**Decision rule (set before the test).**
+- **Session dies when the car starts to move** (`alive=0` with `up_s` matching the moment you
+  pulled away): proven that SLABS also closes an open session in motion. Then the onset order is
+  out of reach over K-line. Fall back to clear-and-drive (B-011 in `../Discovery 2/02-backlog.md`:
+  `14 FF FF` at a standstill, drive, ignition cycle, read `21 11`). That gives which codes per
+  drive, not their order.
+- **Session survives and `21 47` gets bits when the lamps light:** current faults captured live.
+  The `slabs_fault` `cur` edges, ordered by `seq`, give the onset order. Check it against the
+  lamp count (3 = `020` alone, 4 = `027` involved). Bits other than `3.4`/`10.4` are new anchor
+  points for `src/d2diag/slabs/faultmap.json`.
+- **Session survives but `21 47` stays zero while the lamps are lit:** `21 47` is not where the
+  lamp-driving faults live. Keep the raw capture and look at the other SLABS LIDs before
+  concluding anything.
+- **Bonus, any surviving run:** `w43` in motion gives the first moving wheel-speed data (scale +
+  wheel order, T-14) and shows whether the FR wheel drops out at a `020` onset.
+
+**Run log, Mac + KKL, 2026-11-12 (still open: no fault was provoked while driving).**
+`logs/slabs_hold-20261112-*.csv`, five starts.
+- **The held session lights the lamps.** The owner saw a "many lamps" combination come on when
+  the session opened and go off a few seconds after pulling away. So it is our diagnostic session
+  that lights them, not a fault: `21 47` read all-zero on every poll while they were lit. Don't
+  take lamps seen during a hold run as fault onsets.
+- **The session dies in motion.** 15:05:34: alive at 47.5 s with the wheels turning (`21 43`
+  `eb 01 d1 01 ea 01 cc 01`, against `7c 00` ×4 at a standstill), then 3 empty `21` replies, down
+  at 55.5 s. 15:08:51: last standstill read at 23.4 s, down at 34.5 s, consistent with pulling
+  away. Lamps off and session dead come together, which fits SLABS ending the diagnostic session
+  above a speed threshold. That is the first decision-rule branch, so far unconfirmed on a drive
+  where the amigos actually lit. Two later starts (15:08:18, 15:08:41) got no connection at all
+  (moved without an ignition cycle, as expected).
+- **Next:** one more run where the amigos light *during* the drive. If the session is already
+  dead by then, close T-23 on branch 1 and rely on read-and-clear per start.
+
+#### T-24 `[drive]` — Which SLABS code latches per segment, and is Td5 bit 25.5 the amigos?
+**Question.** The amigos stay lit until the ignition is cycled, so the driver sees only the
+first onset per cycle. Two things are open:
+- Which SLABS code latches in each segment (020 = 3 lamps, 027 = 4).
+- Whether the unnamed Td5 fault bit `25.5` (byte 25 = road speed / cruise) has anything to do
+  with the lamps.
+
+On 2026-11-14, `25.5` came on at 15:36:30, the one onset with a known time. But it also came
+on 9 times over two drives, nearly always below ~25 km/h after slowing, and again after the
+ignition cycle at 15:41 without the lamps. It has toggled on almost every drive since
+September.
+
+`25.5` is not peculiar to this car. openhood (github.com/tuffjocke/openhood, issue #1,
+2026-11-24) found it **set on a 1999 Defender** with an early MSB ECU. The Defender also had
+`15.6` and `23.7` set, and no source names any of the three. So it is a normal state of the
+road-speed input on at least one other Td5, not a fault peculiar to this SLABS. That weakens
+"`25.5` is the amigos" but fits "`25.5` reacts to a weak or missing wheel-speed signal" equally
+well. The Defender's ABS layout differs, so this doesn't change the decision rule. A
+Nanocom/Testbook reading that names the bit would settle it.
+
+**Setup.** Node firmware from 2026-11-15:
+- SLABS read ~12 s after boot, before TD5.
+- Read-and-clear stored even without an uplink (flash spill).
+- `slabs_rd` in the heartbeat.
+- **Amigos** button: `mark,src=node|pi` with `lamps`.
+
+SLABS clear at start must be ON.
+
+**Procedure.**
+1. Normal driving. When the amigos light, press **Amigos** with the lamp count.
+2. At the next stop, cycle the ignition and stand still until `slabs_rd` ≥ 1 (~15 s).
+3. Repeat for at least 5 marked onsets.
+
+**Decision rule (written 2026-11-15, before the data).**
+- **Per segment.** Each `slabs_clear.flog_before` belongs to the segment that ended at that
+  ignition cycle.
+  - 020 alone + 3-lamp mark → the lamp count is the code, as B-011 assumes.
+  - 027 in a segment marked 3 → that assumption is wrong.
+  - A code set again in a segment with no mark → it recurred while the lamps were already lit.
+- **Td5 25.5.**
+  - It is linked to the lamps if ≥ 4 of 5 marks fall within 10 s after a `25.5` ON edge.
+  - It is not linked if fewer than 2 of 5 do.
+  - Anything in between is inconclusive.
+  - Account for the base rate: `25.5` is ON a large share of low-speed time, so compare
+    against random timestamps in the same drives.
+
+**Progress 2026-11-17 (evening; local CET = UTC+1, driver's times ±1 min).** Two onsets of
+4 lamps, no button marks (times from the driver's log).
+- **Segment 19:39–~19:48** (onset 19:44, 4 lamps). Read-and-clear at the 19:39 key-on found
+  the log empty. The read at the ~19:48 key-on (5 min idle) found **020 alone**. That
+  record was spilled without a clock and reached Influx stamped on arrival at 20:03:16. So
+  this was 4 lamps with 020 alone, against B-011's "020 alone = 3".
+  - Td5 `25.5` went ON at 19:44:14 while slowing 40 → 23 km/h. That is 2 of 2 known
+    onsets so far, but it also went ON at 20:05 and 20:06 with no lamps reported.
+- **Segment ~19:48–20:03** (onset 19:57, 4 lamps). The read at the 20:03 key-on found the
+  log **empty**, so no SLABS code latched for this onset. Either the lamps came from a
+  non-latching condition, or from another module.
+  - Td5 data for 19:46–20:03 never reached Influx: the node was on `Discopi` without a
+    clock. **The relay's quarantine has it** (read-only read on 2026-11-22), but only in Pi-clock
+    time, which runs from a restored, unsynced clock. Anchoring on the arrival stop (last row,
+    speed 3) against the 20:03 key-on after the 4-min stop puts real time at about Pi-clock
+    + 2 min (±1 min).
+    - One node boot (poweron, `slabs_rd=2`) stood ~10 min, with SLABS reads every 60 s, all
+      zero after the clear. It then drove ~3 min.
+    - `25.5` went ON at Pi 18:54:38, about 19:56:40 local, shortly after moving off. That fits
+      the 19:57 onset within the ±1 min anchor.
+    - `5.0` + `17.2` went ON at about 19:58:40. `nfaults` moves with these bits.
+- Cranking after the 4-min stop gave a `wdt` reset at 20:04:47, as on 2026-11-14.
+  (Re-read after 2026-11-21: this could also have been the loose charger, see below.)
+
+**Progress 2026-11-21 (first drive, local 18:55–19:21).** The driver saw 4 lamps twice. Each
+time they stopped soon after and cycled the ignition. Influx has no exact times, and the Pi
+marks are stuck in the relay's quarantine (no Pi clock).
+- The engine was off at 19:00:45–19:02:26. The read at the 19:02:33 key-on found **020
+  alone**. The log was last cleared empty at 17:51:45.
+- The next key-on was probably the 19:03:53 boot. SLABS was silent there (old firmware). The
+  read at 19:44:22 found **020 alone** again, latched during the rest of drive 1.
+- So **3 of 3** four-lamp onsets with a SLABS code have 020 alone, and one (11-17 19:57) had
+  none. Per the decision rule, the "020 = 3 lamps, 027 = 4" assumption is wrong; the lamp count
+  does not identify the code.
+- Td5 `25.5` went ON at 19:03:26 (~23 km/h, slowing), shortly before the second stop. Without
+  marks this cannot be scored.
+- **Caveat on ignition cycles.** On 2026-11-21 the node rebooted five times while driving (drive
+  2, 20–75 km/h): the USB charger feeding it had a loose contact. Before that was fixed, a node
+  boot is not proof of an ignition cycle. Here the 19:00:45 engine-off and the driver's account
+  carry the segmentation.
+
+**Data point 2026-11-29 (amigos, 4 lamps, ~12:09 local).** Td5 bit 25.5 went 0→1 at
+11:08:30Z, as the car came to a stop (43 → 0 km/h). The driver saw the lamps within ~30 s.
+25.5 then dropped at 11:10:14Z (38 km/h) and set again at 11:10:28Z (braking, 23 km/h), while the
+lamps stay lit until the next ignition cycle. So 25.5 follows a *current* signal, not the
+latched lamp, but its first onset lines up with the lamp onset. SLABS was unreachable all day
+(T-25), so the latched code is unknown. Battery is new (14.0 V at idle). Logged in the sister
+backlog (B-011 table).
+
+**Not via the BCU (decided 2026-11-29).** The lamp states sit behind SecurityAccess in
+`21 D8..E9`, and a BCU session blanks the cluster with the engine running (Resolved,
+2026-11-29). Lamp onset keeps coming from the driver's Amigos mark. If an automatic onset is
+wanted, the next option is an opto input on the ABS warning-lamp wire at the cluster
+(`hardware/aux-inputs.md`, din2).
+
+#### T-25 `[key-on]` — SLABS silent since 2026-11-12: the node or the module?
+**Question.** SLABS has not answered a single StartCommunication since 2026-11-12 13:54Z.
+That covers 3 drive days and every attempt, including 2026-11-17 at 10, 20 and 31 s after
+key-on with the car standing still. The `sb` field shows only our own echo `81 29 F7 81 22`,
+so TX and the bus are fine and TD5 answers as usual. Before 11-12, SLABS answered at most
+standstill samples (69 on 2026-10-29).
+
+The node's init code (`klineFastInit`, `slabsEstablish`) has not changed since 2026-08-29.
+What changed since 11-12:
+- Firmware: WiFi roaming with async scans, the Pi relay, the read-and-clear (it never ran),
+  and the early SLABS sample.
+- Car side: the T-23 held session on 11-12, and more amigos onsets.
+
+SLABS has a narrower fast-init window than TD5 (`slabs_init_problem_brief.md`: TiniH must be
+25 ± 1 ms). The node's TiniH is `delay(25)` + `Serial2.begin()` + write latency, and has never
+been measured.
+
+**Procedure.** Key-on, engine off, car never moved this cycle.
+1. Node muted (Settings → Mute).
+2. `PYTHONPATH=src python3 tools/verify_ecu.py slabs auto` with the KKL cable. Do 3 attempts.
+3. If KKL fails too, cycle the ignition and try once more.
+
+**Decision rule (written 2026-11-17, before the test).**
+- KKL connects (C1 57 8F) → the module is fine and the node is the problem. Next: measure the
+  node's TiniH on a scope or logic analyser, and make the pulse exact (busy-wait, keep the UART
+  attached).
+- KKL is silent as well → SLABS (car side) has stopped answering diagnostics. Route it to B-011
+  in the car journal, with the amigos history.
+- KKL connects only on a second ignition cycle → inconclusive; repeat on another day.
+
 #### T-15 `[idle]` — ABS bleed commands, first live run
 ⚠️ **Brake system. Only during an actual brake bleed.** `abs_power_bleed(True/False)` and
 `abs_module_bleed()` are proven from the sniff but have never been run from our code.
@@ -173,44 +378,104 @@ on→off, confirm the ack, and do **not** run the full module sequence.
 
 ### P4 — Other modules
 
-#### T-16 `[key-on]` — BCU: map the read-only auth boundary
-**Question.** How much of the BCU is legible **without** SecurityAccess? First contact,
-address `0x40`, keybytes `E5 8F`, EKA-behind-SA and the rolling seed are all already
-settled (see Resolved and `references/valeo_bcu_capabilities.md`) — the seed→key is
-unknown and we have stopped chasing EKA. What we have **never** tested is whether the
-BCU's live inputs (doors, key-in, locking, indicators, `21 D8..E9/2C/2D`) and settings
-(`21 C6..EB`) actually *require* auth, or whether only EKA does. The reference tool did
-SA before every read out of habit, so the 2026-08-09 sniff cannot answer it. If the
-inputs read unauthenticated, we get live BCU body data for the dashboard for free.
+#### T-26 `[key-on]` — V8 engine ECU (Bosch Motronic M5.2.1): which bus and protocol?
+**Question.** The Discovery 2 V8 and the Range Rover P38 4.0/4.6 (1999–2002) use a Bosch
+Motronic M5.2.1. No open source gives its address, init or services
+(`docs/rover-v8/README.md`). Dealer-type tools (Nanocom/Blackbox, Lynx, Faultmate) read it,
+and owners report mixed results with ELM327 generic OBD. Which of the standard ways does it
+answer, and does anything open a Land Rover-specific channel? A tester with a V8 and an FTDI
+KKL cable is available. SLABS, the airbag module and the BCU are the same modules as on our
+Td5, so the existing `verify_ecu.py` covers those on his car.
 
-**Setup.** Read only — no writes, no key, no actuators. Ignition cycle (off → fob key →
-on) to put the BCU in diagnostic mode. New tool:
-```
-PYTHONPATH=src python3 tools/bcu_scan.py --serial auto
-PYTHONPATH=src python3 tools/bcu_scan.py --serial auto --stimulus "open the driver door"
-PYTHONPATH=src python3 tools/bcu_scan.py --serial auto --full     # optional: sweep 21 00..FF
-```
-It sweeps each LID **twice in shuffled order**, fetches a seed up front to flag the
-`21 CC` decoy, and classifies every response: **DATA** (positive, plausibly real),
-**SEED-DECOY** (positive but just the current seed), **DENIED** (`7F..33`
-securityAccessDenied), **NRC** (other negative, e.g. `31` = no such LID), **NO-RESPONSE**,
-or **INCONSISTENT** (disagreed between passes = comms-flaky, not gating). `--stimulus`
-does a baseline → change one input → re-read and prints which LIDs' bytes **moved**.
+**Procedure.** Ignition ON (position II), engine off, car stationary, nothing else on the OBD
+port.
+1. `PYTHONPATH=src python3 tools/verify_ecu.py airbag auto`. This proves that the cable and the
+   bus work on that car.
+2. `PYTHONPATH=src python3 tools/v8_probe.py auto` (~1.5 min, read only). Send back
+   `logs/v8_probe_<time>.txt`.
+3. If step 2 finds nothing at all, cycle the ignition, wait 30 s and run it once more.
 
-**Decision rule.**
-- A LID in **DATA**, stable across both passes, whose bytes **move** under `--stimulus`
-  = real live data readable without auth → add it to the BCU source (`web/sources.py`)
-  and map the field as `kandidat`. This is the win condition.
-- **DATA** but constant even under stimulus = a static/placeholder positive; record the
-  bytes, do not map a live field yet.
-- **DENIED** = genuinely auth-gated; note it and move on (we cannot unlock).
-- **NRC 0x31** = LID not supported on this module (expected for most of a `--full` sweep).
-- **INCONSISTENT / NO-RESPONSE on both passes** = do not conclude; the BCU init is flaky
-  (~1 in 4). Re-run before calling anything gated. **Mix the order, never read a block
-  as one time-ordered sweep** — the tool shuffles for exactly this reason.
+**Decision rule (written 2026-11-25, before the test).**
+- **5-baud 0x33 gives `08 08` / `94 94`** → generic OBD is ISO 9141-2. Positive `01 00` → a
+  generic OBD source (PIDs + `03` codes) can be built straight away. Check the `48 6B <ecu>`
+  source byte: that is the ECU's physical address, and the first one to try for an LR channel.
+  A positive `06 00` matches Land Rover's document (Mode $06 is supported), and `07` lists any
+  pending code that hasn't matured to a MIL yet.
+- **5-baud 0x33 gives `xx 8F`, or the functional fast init `C1 33` answers** → generic OBD is
+  ISO 14230. The same applies, and the physical address comes from the reply header.
+- **A physical fast init answers C1** (0x10/0x11/0x12/0x01) → our KWP2000 stack carries over
+  directly. Positive `21 01` → start a LID sweep like the Td5's. `7F 21 33` → reads need
+  SecurityAccess, and we need a sniff of a dealer-type tool. `7F 21 12/11` → no `21` service
+  there; try `18`/`1A` next.
+- **Only DS2 answers (`12 xx A0 …`)** → it is BMW DS2, and openhood's `bmw-ds2` profile shows
+  the frame format.
+- **Airbag answers but the probe finds nothing** → Land Rover's own OBD document (§2.2, see
+  `docs/rover-v8/README.md`) puts the M5.2.1 on K-line, so suspect our init, address or
+  timing before the bus. Next: ask the tester to borrow a Nanocom/Lynx and passively sniff a session (a second
+  cable as listener).
+- **Airbag is silent too** → it is the cable or the connection, not the ECU. Repeat T-25's checks.
 
-**Route results** to `references/valeo_bcu_capabilities.md` (the auth-boundary table) and,
-for any live field found, the signal store + a BCU `DataSource`. Never the EKA code.
+**First result (2026-12-03, tester's D2 V8, probe as committed in 9c7a19f: no `07`/`06 00` yet).**
+- 5-baud 0x33 → `55 08 08`: **generic OBD is ISO 9141-2**.
+- `01 00` is answered by **two** sources: `48 6B 12 …` and `48 6B 18 …`. 0x12 supports PIDs 01,
+  03–09, 0C–11, 13–15, 18, 19 (fuel system, load, ECT, both banks' trims, rpm, speed, timing,
+  IAT, MAF, TPS, four O2 sensors): the **engine ECU at 0x12**. 0x18 supports 01, 04, 0C, 0D, 11:
+  the gearbox's OBD address. Per LR's M5.2.1 document the TCM's OBD data goes through the ECM,
+  so 0x18 may be the ECM answering for the TCM (kandidat).
+- `01 01`: 0x12 → `80 07 65 88`: **MIL on, 0 stored codes**; monitors supported: catalyst,
+  evap, O2 sensor, O2 heater, all complete. 0x18 → `00 04 00 00`: MIL off, 0 codes.
+- `03` → silent (both). Some ECUs don't answer mode 03 when they hold no codes. That fits
+  "0 codes".
+- The MIL bit is explained: the tester confirms the engine lamp is lit with the ignition on and
+  the engine off. That is the normal bulb check, and the ECU reports it as "MIL on". Check: with
+  the engine running, the lamp goes out and `01 01` byte A should read `00`.
+- Fast init (0x33 functional, 0x10/0x11/0x12/0x01 physical) and DS2 at 0x12 → silent.
+  Consistent with an ISO 9141-only ECU.
+**Second run (2026-12-03 21:05, current probe, ignition on, engine off).**
+- `07` silent like `03`. `02 02 00` → `42 02 00 00 00` from both 0x12 and 0x18: **no
+  freeze-frame DTC**. So no stored or pending fault: the MIL bit is only the bulb check.
+- `06 00` → `46 00 FF 88 00 00 00`: Mode $06 supported, as LR's document says. Reading the
+  bitmap as TIDs 01–08, 09, 0D is kandidat.
+- `01 05` → `69`: coolant **65 °C**. `01 0C` → `00 00` (engine off, from both sources).
+- `01 10` → `02 2B` = **5.55 g/s MAF with the engine stopped**. A hot-film MAF should read ≈0
+  with no airflow. Either the ECU reports a substitute value at standstill, or the sensor
+  offset is high. Compare at idle (a healthy 4.0 V8 is roughly 4–7 g/s warm).
+- **Tool bug: every fast init was invalid on this cable.** `low_ms` was 2.7–5.9 ms (ours ~40):
+  his FTDI on macOS returns from the 360-baud pulse byte at once, so the line was never held
+  low for 25 ms. Fixed in `SerialTransport.fast_init_low` (falls back to the break when the
+  write returns in under 60 % of the pulse). The fast init and SLABS results from his car
+  before this fix are inconclusive.
+**Third run (2026-12-03 21:08, engine idling).** MIL bit now `00` (bulb check confirmed). Still no
+codes, pending codes or freeze frame. Coolant `68` = 64 °C. rpm: 0x12 `0B 90` = **740**, 0x18
+`0B 78` = 734 (two sources, same engine speed). MAF `02 93` = **6.59 g/s at 740 rpm**, plausible
+for a part-warm 4.0 V8. The 5.55 g/s at standstill is then most likely a substitute or offset
+value, not a fault (kandidat). Fast init still used the short pulse (fix not yet on his side).
+**Fourth run (2026-12-03 21:13, with the pulse fix 5d7f456, engine off).** The fallback works:
+`low_ms` 26.7–31.8 (the first, 337 ms, is the failed 360-baud try + W5 + break). **Every fast
+init is still silent** with a valid pulse: functional 0x33, physical 0x10/0x11/0x12/0x01 (F1)
+and 0x10 (F7). So the M5.2.1 doesn't answer KWP2000 fast init at these addresses. Its OBD side
+is ISO 9141-2 only. MAF again `02 2B` = 5.55 g/s at standstill, identical to before: a fixed
+substitute value, not a reading. Coolant `78` = 80 °C. A Land Rover channel, if there is one,
+is more likely a 5-baud init to a physical address (e.g. 0x10/0x12/0x16) than fast init: next
+probe step.
+**Second car (GitHub issue #3, kiwi6068, 2000 D2 V8, probe run 2026-11-26, Linux FTDI).** An
+independent M5.2.1 that agrees on every protocol point:
+- 5-baud 0x33 → `55 08 08`, sources 0x12 and 0x18 again. The 0x12 `01 00` bitmap is
+  `BF 9F F9 91`, not `BF 9F B9 80`: this ECU also supports PIDs 12 (secondary air), 1C (OBD
+  standard) and 20 (next PID range). So the software differs between the two cars, and the
+  PID set must be read from `01 00`, not assumed.
+- `01 01` 0x12 → `01 07 6D 00`: MIL off, **1 stored code**; monitors include secondary air.
+- **First real mode 03 reply:** `48 6B 12 43 15 90 00 00 00 00 AD` → **P1590** (ABS rough road
+  signal), from 0x12 only. That proves `03` answers when a code is stored, so silence on the
+  first car means "no codes" (belagt), and it proves the DTC decoding. The P1590 is most likely
+  a side effect of his SLABS wheel-sensor unplug tests (SLABS supplies the rough road signal).
+- Fast init with a valid pulse (26 ms low, 25 ms high, Linux break path): functional 0x33 and
+  physical 0x10/0x11/0x12/0x01 (F1), 0x10 (F7) all silent. DS2 0x12 silent. An ELM327 also
+  fails ATSP5 (`BUS INIT: ERROR`) and auto (ATSP0), but works with ATSP3/ATSP4.
+- His own earlier test: **a 5-baud init straight to 0x18 answers alone with `08 08`**; 0x12
+  gives no valid sync. So the physical 5-baud route is partly open. Next probe step: 5-baud
+  to 0x18, then 0x10/0x12/0x16, and on 0x18 try `01 00` plus a KWP `21 01`/`1A 80` (read only).
+**Fast init is now settled across two cars:** the M5.2.1 does not answer it.
 
 #### T-17 `[idle]` — Autobox (EAT) read faults
 The one module we have never got fault codes out of. Engine **running**, selector in
@@ -222,6 +487,82 @@ not interpret it as a fault count yet. Note verbatim what comes back.
 Implemented, addressed framing at `0x5B`, read-only by construction, **never verified
 against the car**. A single successful establish + read-faults is all that is needed.
 ⚠️ Read only. No outputs.
+
+#### T-28 `[key-on]` — Webasto FBH (Thermo Top Z): does it answer W-Bus on OBD pin 13?
+**Question.** The FBH's diagnostic wire goes to OBD **pin 13**, not the shared K-line, and it
+speaks Webasto W-Bus (2400 8E1), not KWP2000 (`references/webasto_fbh.md`). Does it answer, and
+what are its identity, operating hours and stored faults? It has never been read: the reference
+tool can't.
+
+**Procedure.** Read only.
+1. Multimeter: continuity OBD pin 13 ↔ C0925 pin 2 (heater connector), red 0.5 mm² wire.
+2. OBD breakout: KKL cable pin 7 → car pin 13 **only**, car pin 7 open; ground 4/5 and +12 V 16
+   straight through. Never bridge 7 and 13.
+3. Ignition off or on, engine off. `PYTHONPATH=src python3 tools/wbus_probe.py auto`. Send back
+   `logs/wbus_probe_<time>.txt`.
+   **Or through the node** (the user's route, 2026-12-02): move the node's L9637D K pin from
+   OBD 7 to OBD 13 on its board, then `/fbh?mode=1` (persisted; stops all Td5/SLABS traffic)
+   and `/fbh?read=1`. The reply is the same read as the probe, as text; every read also goes to
+   Influx as `fbh` (raw replies in `raw`). `/fbh?mode=0` before moving the wire back to pin 7.
+
+**Decision rule (written 2026-12-02, before the test).**
+- `51 0A`/`51 0B` answer (ack, checksum OK) → W-Bus confirmed on pin 13. Record version, name,
+  capabilities (`51 0C`), hours/starts (`50 06`) and the error list; route faults to the sister
+  repo. Field meanings from the 2011 notes stay kandidat until a value is checked (e.g. `50 05`
+  supply voltage against a meter).
+- Only our echo comes back → no heater on that pin with this wake-up. Check step 1; then try
+  with the ignition on and the engine running below 5 °C (alternator feed live), in case the
+  control unit sleeps without it.
+- Bytes come back but every checksum fails → wrong serial format: check 8E1 and try 9600 baud
+  (newer W-Bus) before concluding anything.
+- No continuity in step 1 → the wire is cut or not fitted; diagnose at C0925 directly.
+
+**Result so far (2026-12-02, through the node, outside temperature ~11 °C).** 0/14 answered
+in all three states: ignition off, ignition on, engine running. Every request heard its own
+5-byte echo cleanly (`/fbh` now prints `heard N B, echo 0/1`), so the node's TX and RX work on
+pin 13 at 2400 8E1. Nothing at all followed the echo: no reply, no NAK, no garbage. That rules
+out a wrong serial format (that would give bytes with bad checksums). Still open: is the wire
+fitted (step 1, not done yet), and does this unit speak W-Bus at all? The heater only *burns*
+below ~5 °C, but its control unit should answer diagnostics regardless, so the 11 °C isn't
+expected to explain the silence. Next: step 1 with a meter, plus the voltage on pin 13 to
+ground (node unplugged, ignition on).
+
+**Hypothesis (2026-12-03, unverified).** Some owner documents say the FBH diagnostic wire is
+not run to the OBD socket at all on production cars, despite the circuit diagram. That fits a
+clean echo with total silence. Check first: is there a terminal in OBD cavity 13? An empty
+cavity settles it (wire not fitted → record in `references/webasto_fbh.md`). If so, reach the
+heater at C0925 pin 2 (often a taped-back lead near the heater) with the node's K pin or a
+second L9637D, or with the KKL cable and `tools/wbus_probe.py`. Firmware and tools are
+unchanged either way.
+
+**Socket checked (2026-12-03, photo of the back of the car's OBD socket).** Five wires are
+fitted: purple and red in the bottom row, pink and black (×2) in the top row. Seen from the back
+the numbering is mirrored. Read that way, purple sits at 16 (LR purple = battery feed), red
+three cavities in at **13** (the FBH's red 0.5 mm² wire), pink at 7 (K-line) and black at 4/5.
+So on this car a wire *is* fitted at pin 13 (reading the cavity from a photo: confirm with the
+meter). That doesn't prove it reaches the heater, and the node's echo doesn't prove contact
+either: the L9637D echoes its own TX even with K floating. Next: the voltage on pin 13 to ground
+with the node out and the ignition on (an idle W-Bus line should sit near battery voltage,
+pulled up by the heater), then continuity to C0925 pin 2.
+
+**Measured (2026-12-03).** 12 V between pin 5 and pin 13 (ignition on) in the car's socket with
+the node unplugged: the wire is live. The 0/14 silence was then either the node not actually
+reaching pin 13 (check continuity: node plug pin 13 ↔ the L9637D K pin on its board) or a
+protocol mismatch (wake-up, address, or an older pre-W-Bus diagnostic on this unit).
+
+**Partly answered (2026-12-03).** Not W-Bus: the heater speaks **KWP2000 at address 0x51** on
+pin 13 (fast init; StartCommunication answers with keybytes C2 46). Every read service is
+refused with NRC 12. Details in `references/webasto_fbh.md`. Still open: which request format
+or service set it accepts. Next: try `3E 01`, `27 01` (seed request only), and other
+`10` session types; better still, sniff a Testbook/T4 or Webasto Thermo Test session on pin 13.
+**Lead (2026-12-03, web).** Webasto's Thermo Test manual lists the D2 heater as "TT-Z BMW"
+over K-line, and BMW's SGBD for that heater generation (ZUHEIZ) is **DS2**. Next car test,
+read only: DS2 9600 8E1 IDENT to 0x6B (`6B 04 00 6F`). If that is silent, sweep the IDENT over
+all addresses. Decision rule: any XOR-valid DS2 reply → DS2 confirmed, then try FS_LESEN (`04`).
+All silent → back to the KWP 0x51 wall (sniff a real tool). Details in `references/webasto_fbh.md`.
+**Result (2026-12-03):** DS2 silent on all 256 addresses. KWP 0x51: `10 xx` for all xx and `3E`
+from all tester addresses → NRC 12. Remaining route: sniff Webasto Thermo Test ("TT-Z BMW",
+Windows + KKL cable) on pin 13.
 
 ### P5 — Needs a borrowed reference tool `[tool]`
 
@@ -260,6 +601,25 @@ rows with a `comms_glitch` marker and classify in the analysis. Detail in `TODO.
 Move items here with the date and what actually settled them — including the ones that
 came back inconclusive, so we do not re-run them blind.
 
+- **2026-11-29 — T-16 + T-27: what the BCU gives without auth, and why the lamps are out of
+  reach.** Mac + KKL, `tools/bcu_car_test.py`, node off the bus. The BCU (`0x40`, 5-baud) answered
+  with the ignition off, in I, in II and with the engine running, without an ignition transition.
+  `21 20..29` is live and readable without SecurityAccess: driver door (`21 21` b0.0, kandidat in
+  `signals/bcu.json`), the left indicator switch, 12 bits that follow key position I/II, 4 bits set
+  with the engine running, and five supply-voltage bytes that rise ~18 % when the alternator
+  charges. Handbrake, seat belt and HDC moved nothing. **`21 D8..E9` (and `21 CC`, and
+  everything from `21 D4` up) is locked**: the BCU sends a positive frame carrying *the previous
+  reply's data*, so it only looks readable. The warning-lamp states (the reference tool's
+  Instruments page) are almost certainly there, so **lamp logging from the BCU is blocked** with
+  the unknown seed→key, like EKA. The old `21 D8` and `21 21` b4.x mappings were that echo and the
+  frame checksum, and have been removed. **Safety finding:** with the engine running, a session
+  sometimes blanked the whole cluster except SRS for a couple of seconds (rev counter to 0) and
+  stopped a running indicator. The BCU pauses its own work when we talk to it. **Rule: no BCU
+  diagnostics with the engine running, never while driving, and no BCU reads in the node.** Not
+  known yet: whether it also happens with the engine off, and whether the init or the reads cause
+  it. Twice the BCU went silent for ~1 min right after a stimulus. Details and the bit table:
+  `references/valeo_bcu_capabilities.md` ("Car test 2026-11-29").
+
 - **2026-11-23 — Windows (FT232R, COM4): Td5 fast init failed every attempt.** Probe at the
   car: the baud-drop pulse measured `low_ms 6.2` and never got `C1` — on Windows `flush()`
   returns before the byte leaves the FTDI, so restoring the baud cut the pulse short. Waiting
@@ -272,6 +632,7 @@ came back inconclusive, so we do not re-run them blind.
   (`c1 57 8f`) and read faults + live LIDs, so the Windows pulse is inside the stricter
   Wabco window too. On this second car Td5 `33 C0` and SLABS `1A` both answered
   `7F xx 10`; `verify_ecu.py` now treats those info reads as optional.
+
 - **2026-08-29 — SLABS diagnostics are STANDSTILL-ONLY (does it really die at speed?).** The ESP
   node sampled SLABS while driving 0–71 km/h, logging whether `81 29 F7 81` got a reply. SLABS
   answered `C1` at a standstill right after an ignition cycle, then went **silent the instant the

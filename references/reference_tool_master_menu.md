@@ -2116,7 +2116,7 @@ repo, transcribed 2026-08-08). Menu order preserved exactly. Drives the TD5 map
 `td5/faults.py` (`21 3B`).
 
 > ⚠️ **The display values below (ABNFE, svtnp006, ENABLED/DISABLED, ROBUST, 12.6 V …)
-> are the transcription's screenshot baseline — NOT read off RDL 016.**
+> are the transcription's screenshot baseline — NOT read off the reference car.**
 > Faults/Inputs for TD5 had NO screenshots in the .docx;
 > our fault decoding comes instead from Ekaitza + reference tool v1.12 (confirmed).
 

@@ -3,7 +3,7 @@
 The Td5's engine management is a **Lucas (Motorola-based) ECU** on the K-line at
 **diagnostic address 0x13**. It is the best-understood module on the car: live
 data, fault codes, immobiliser status and output/actuator tests are all working and
-verified on the reference car (RDL 016).
+verified on the reference car.
 
 Confidence tags follow [the hub legend](../README.md): 🟢 Proven (verified on the
 car), 🟡 Assumed (derived/matched, unverified), 🔴 Unknown (open).
@@ -30,7 +30,7 @@ Read-only status of the immobiliser handshake, equivalent to the factory tool's
 | Start routine | `31 C0` | start the security-status routine |
 | Read result | `33 C0` → `… <status>` | **status byte `0x03` = not immobilised** |
 
-Proven on RDL 016 (status = 0x03). We deliberately do **not** implement "learn
+Proven on the reference car (status = 0x03). We deliberately do **not** implement "learn
 security code" — that is a state-changing routine and out of scope for a read-only
 tool.
 
@@ -67,12 +67,12 @@ The real mass-air-flow reading is **a single byte** at `21 1D` byte 5, in **kg/h
 directly**. Found 2026-08-21 by logging a rev sweep and binning every byte against
 rpm: `1D` byte 5 read **69 at idle → 184 at ~2000 rpm** (2.7×), matching the
 published Td5 reference tool ranges (idle 55–65, 2000 rpm 185–200, high load 3000 rpm
-550–600, overboost cut ~618–650). The sensor on RDL 016 is **healthy** (12 V feed
+550–600, overboost cut ~618–650). The sensor on the reference car is **healthy** (12 V feed
 on pin 3, pin1–2 = 17 kΩ, live signal tracks load). Ekaitza_Itzali's sniff logs
 independently label the `21 1D` block "fuel-usage params", corroborating the block.
 
 > ⚠️ Attribution: the scale (raw = kg/hr) is matched to *published forum ranges*,
-> not a reference tool reading on RDL 016 itself. Identification is strong; the scale may
+> not a reference tool reading on the reference car itself. Identification is strong; the scale may
 > want fine-tuning against a live factory-tool value.
 
 `maf_raw` (`1C@4`) is **not** airflow — it reads a constant ~48 key-on and 0 while
@@ -112,7 +112,7 @@ cylinders 1–5, response `0x71`. 🟢 (implemented as `injector_pulse`).
 
 Read with `21 3B` — **210 raw-mapped bits**, indexed `byte×8 + bit`. Clear with
 StartRoutine `0xDD` + 18×`00` (expect a delayed ~300 ms `54` ack). See
-[fault-codes.md](fault-codes.md) for the table and the RDL 016 baseline (the real
+[fault-codes.md](fault-codes.md) for the table and the reference car's baseline (the real
 faults were `001-07` EGR vacuum module and `004-01` inlet-air-temp circuit).
 
 ## Full-coverage polling
@@ -128,7 +128,7 @@ an ordinary drive log with `tools/raw_analyze.py`.
 | Item | What we know | Needed |
 |---|---|---|
 | ~~Injection quantity~~ **(resolved 🟢)** | `21 1D@6` u16 ÷100 → mg/stroke, **proven** by deliberate overrun lift-offs (2026-08-21): 11 idle / 24 load / **4.7 overrun** (fuel cut). Drives a live **fuel computer** (fuel_rate L/h, momentary/trip/lifetime economy); validated ~7.6 L/100 km. Only the ×0.01 *scale* stays 🟡 (forum-matched, not factory-cross-read). | — |
-| ~~EGR / wastegate position 37/38~~ **(resolved 🔴)** | `21 37 / 21 38` do **not** respond on RDL 016 — SimonRafferty's LIDs don't apply here. `21 20` is a constant too (not injection, contra SimonRafferty). | — |
+| ~~EGR / wastegate position 37/38~~ **(resolved 🔴)** | `21 37 / 21 38` do **not** respond on the reference car — SimonRafferty's LIDs don't apply here. `21 20` is a constant too (not injection, contra SimonRafferty). | — |
 | Digital inputs / switches **(partial 🟡)** | `21 1E` confirmed to carry switch bits; **`1E` byte0 bit0 = brake pedal** (proven — activated at every stop, 2026-08-21). `21 36` now polled too (second switch block per Ekaitza). A/C / handbrake / clutch not yet pinned. | A **dedicated stationary capture** (one switch at a time, no driving) to map each remaining bit cleanly. |
 | VIN / ECU identity | `1A 87` VIN, `1A 9A` ECU type (from Ekaitza). | Add the read; confirm the format. |
 | Other `1D` / `1E` / `1F` / `20` bytes | Respond and some move with rpm. | Map against known values. |

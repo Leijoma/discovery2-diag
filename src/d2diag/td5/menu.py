@@ -10,7 +10,7 @@ it: session+unlock and 210 raw-mapped fault bits (`21 3B`) plus the fuelling sig
 we decode = ok; switches, settings, outputs and security utilities = todo.
 
 ⚠️ Display values in the .docx (ABNFE, svtnp006, ENABLED/DISABLED, ROBUST …) are
-the transcription's **screenshot baseline — NOT read off RDL 016**.
+the transcription's **screenshot baseline — NOT read off the reference car**.
 """
 
 TD5_MENU = [
@@ -64,11 +64,11 @@ TD5_MENU = [
         {"name": "12. AC Fan Drive", "status": "todo", "ref": "", "lid": "1e 36"},
     ]},
     {"cat": "Settings — injector codes (6)", "items": [
-        {"name": "Injector 1–5 (5-character code)", "status": "todo", "ref": "docx baseline 'ABNFE' (not RDL 016)"},
+        {"name": "Injector 1–5 (5-character code)", "status": "todo", "ref": "docx baseline 'ABNFE' (not the reference car)"},
         {"name": "INJ. TYPE (read/identify)", "status": "todo", "ref": "UI action, separate from the code fields"},
     ]},
     {"cat": "Settings — read-only ID (5)", "items": [
-        {"name": "Config Tune ID", "status": "todo", "ref": "docx: 'svtnp006' (not RDL 016)"},
+        {"name": "Config Tune ID", "status": "todo", "ref": "docx: 'svtnp006' (not the reference car)"},
         {"name": "Fuel Tune ID", "status": "todo", "ref": "docx: 'svdhg003'"},
         {"name": "ECU Part Number", "status": "todo", "ref": "docx: 'NNN000120'"},
         {"name": "Homologation", "status": "todo", "ref": "docx: '4213'"},

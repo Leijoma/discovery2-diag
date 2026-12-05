@@ -34,7 +34,7 @@ just need a normal drive plus `tools/raw_analyze.py <raw-log>` afterward.
 
 `21 1D@5` is confirmed as MAF in kg/hr (69 idle → 184 @2000). To promote the *scale*
 from forum-matched to car-proven: **cross-read a reference tool** "MAF" value at idle and
-2000 rpm on RDL 016 and compare to our raw byte. Adjust scale/bias if needed.
+2000 rpm on the reference car and compare to our raw byte. Adjust scale/bias if needed.
 
 ## 3. EGR / wastegate position — `21 37 / 21 38` 🟡 → 🟢
 
@@ -43,7 +43,7 @@ tracks behaviour:
 - **EGR (`37`):** should move with the EGR modulator; blip throttle / vary load.
 - **Wastegate (`38`):** should move with boost/load.
 - If they track, map as `egr_position` / `wastegate_position` (÷100 → %). Relevant to
-  RDL 016's EGR fault `001-07`.
+  the reference car's EGR fault `001-07`.
 
 ## 4. Digital inputs / switches — `21 1E` (and `21 36`) 🔴 → 🟢
 
@@ -79,4 +79,4 @@ wastegate (engine off, listen/observe), behind explicit confirmation.
 Run a test, note the car (reg/variant/year), the raw values, and how you confirmed
 them, and open a PR/issue updating the relevant row here and in `engine-td5.md`. A
 result on a *different* Td5 is especially valuable — it tells us what is
-model-general vs RDL 016-specific.
+model-general vs specific to the reference car.

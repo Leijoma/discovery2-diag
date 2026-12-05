@@ -4,7 +4,7 @@
 No clear, no outputs, no SecurityAccess — deliberately not implemented.
 
 Protocol (derived from ONE sniffed sequence, `faultread-20260809.log` line 1121–1122,
-RDL 016 2026-08-10) — differs from Td5/SLABS:
+the reference car 2026-08-10) — differs from Td5/SLABS:
   - **Address 0x5B, 5-baud SLOW init** (`55` sync), then **ADDRESSED framing per
     message** (`82 5b f7 …`), not unaddressed session frames.
   - **StartDiagnosticSession `10 81`** → `50 81` (session 0x81, not the Td5's 0xA0).

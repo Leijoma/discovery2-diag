@@ -112,7 +112,7 @@ def test_establish_full_flow_including_keygen():
 
 
 def test_read_real_recorded_lid_1a_decodes_temps():
-    # Real 21 1A response frame from the car (RDL 016, 2026-08-03, engine off):
+    # Real 21 1A response frame from the car (reference car, 2026-08-03, engine off):
     #   12 61 1a | 0c fc 04 f1 0c b1 05 eb 10 88 00 04 0c 95 06 51 | cb
     # coolant = offset 0 u16 = 0x0cfc = 3324 → 332.4 − 273.2 = 59.2 °C
     resp = bytes.fromhex("12611a0cfc04f10cb105eb108800040c950651cb")

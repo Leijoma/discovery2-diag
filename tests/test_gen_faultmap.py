@@ -49,7 +49,7 @@ def test_td5_json_decode_matches_python():
 
 
 def test_slabs_json_decode_matches_python():
-    # The exact RDL016 logged block: byte3.bit4 (020) + byte10.bit4 (027).
+    # The exact the reference car logged block: byte3.bit4 (020) + byte10.bit4 (027).
     block = bytes.fromhex("00000010000000000000100000000000")
     doc = json.loads(g.build_slabs())
     js = _decode_via_json(doc, block)

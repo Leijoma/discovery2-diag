@@ -153,7 +153,7 @@ BCU_MENU = [
         {"name": "Volumetric sensor", "status": "todo", "ref": ""},
         {"name": "Market", "status": "todo", "ref": "★ enum; market code not mapped (controls DRL etc.)"},
         {"name": "EKA option", "status": "todo", "ref": "★ en/dis; linked to the EKA code utility"},
-        {"name": "EKA code (read/write)", "status": "maybe", "ref": "PROVEN: read 21 CC, write 3B CC <4B>. RDL 016 = XXXX (3b cc XX XX XX XX). ⚠️ never write blindly"},
+        {"name": "EKA code (read/write)", "status": "maybe", "ref": "PROVEN: read 21 CC, write 3B CC <4B>. Reference car = XXXX (3b cc XX XX XX XX). ⚠️ never write blindly"},
         {"name": "BCU settings IDs", "status": "maybe", "ref": "auto-extracted: 21 C6/C7/CA/CB/D3/D4-D7/EB (match against settings groups)"},
         {"name": "Cruise control", "status": "todo", "ref": ""},
         {"name": "Air conditioning", "status": "todo", "ref": ""},

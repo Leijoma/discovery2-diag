@@ -40,7 +40,7 @@ def read_all(mode: str, port: str = "auto",
 
 
 def _mock_report() -> "list[dict]":
-    """The RDL 016 baseline (proven) as demo data without a car."""
+    """The reference car's baseline (proven) as demo data without a car."""
     return [
         _row("TD5", []),
         _row("SLABS", ["020: front right wheel speed sensor — output too low (Logged)",

@@ -13,8 +13,8 @@ from . import capture
 KNOWN: "dict" = {
     "td5_settings": {
         "note": "TD5 settings ID strings are ASCII-decodable (proven)",
-        "21 0e": "Config Tune ID, every-other-byte-doubled → 'sutdp008' (RDL 016)",
-        "21 32": "Config+Fuel Tune ID, straight ASCII → 'sutdp008' + 'suhde0244145' (RDL 016)",
+        "21 0e": "Config Tune ID, every-other-byte-doubled → 'sutdp008' (reference car)",
+        "21 32": "Config+Fuel Tune ID, straight ASCII → 'sutdp008' + 'suhde0244145' (reference car)",
         "21 3d": "feature/config-block, 20 bytes packed (docx: 21 flags) — requires differential",
     },
     "autobox": {
@@ -65,7 +65,7 @@ KNOWN: "dict" = {
         "protocol": "valeo",
         "eka_read": "21 cc",
         "eka_write": "3b cc <4 byte>",
-        "eka_rdl016": "XXXX (3b cc XX XX XX XX)",
+        "eka_reference_car": "XXXX (3b cc XX XX XX XX)",
         "settings_ids": ["c7", "ca", "cb", "d3", "eb", "c6", "ce", "d4", "d5", "d6", "d7"],
         "connect": "ignition cycling: off→key→on→key",
         "security": {

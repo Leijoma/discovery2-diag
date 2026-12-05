@@ -19,7 +19,7 @@ real traffic**, not guessed.
 - **Keepalive:** `01 3E` → `7E` (TesterPresent), ~1 s. **NOTE: bare `3E` without
   sub-byte** (frame `01 3e 3f`). `3E 01` gets no response and tears down the session.
 - Requires **ignition ON** (ignition-fed module). Comms die >8–20 km/h.
-- **⭐ Diagnostics are STANDSTILL-ONLY — proven RDL016 2026-08-29.** The ESP node sampled SLABS
+- **⭐ Diagnostics are STANDSTILL-ONLY — proven on the reference car 2026-08-29.** The ESP node sampled SLABS
   every ~30 s while driving 0–71 km/h and logged whether `81 29 F7 81` got a reply: SLABS answered
   (`C1`) at a **standstill right after an ignition cycle**, then went **silent the moment the car
   moved** (StartComm just echoes back — `sb=81 29 F7 81 22`, no `C1`, no `7F 81 10`) and **did not
@@ -28,6 +28,16 @@ real traffic**, not guessed.
   the ABS is active, not our polling or a stale link. **Consequence:** live ABS-sensor data *while
   driving* is unreachable over K-line — only an analog tap on the sensor wires can get that. The
   node's SLABS excursion is therefore gated to `speed < 5 km/h`.
+  **Scope of that proof (2026-11-12):** every sample was a *new* StartCommunication. That shows
+  SLABS rejects new connections in motion, but **not** that it drops a session that was opened
+  at a standstill and kept alive. That is open as `test_plan.md` T-23 (the node's **SLABS hold**
+  mode). Until it has been run, "live data while driving is unreachable" means "no new
+  connection while driving".
+  **First hold runs (Mac, 2026-11-12, T-23):** a held session **lights a set of warning lamps**
+  while it is open (the owner saw them come on when the session opened, while `21 47` stayed
+  all-zero), and both the lamps and the session end a few seconds after pulling away (down
+  ~8–11 s after the last good read, wheels already turning). Lamps seen during a diagnostic
+  session are therefore not fault indications.
 
 ### ⚠️ SLABS must be polled LIGHTLY (proven 2026-08-07)
 The reference tool ran ~**1 Hz keepalive + occasional reads** — not continuous
@@ -305,7 +315,12 @@ logs raw TX/RX.
   in byte 3 (`0x10`) + byte 10 (`0x10`) = **two faults = baseline's `020` RF sensor +
   `027` shuttle valve**. After clear: all `00`. ⇒ `21 11` IS the logged-fault block.
 - **`21 47`** → 16-byte block = **CURRENT faults** (was `00` = none current now).
-- **`14 FF FF`** → `54` = **ClearFaults** (safe write; reset `21 11`).
+- **`14 FF FF`** → `54` = **ClearFaults** (safe write; reset `21 11`). The `54` comes ~300 ms
+  late (EEPROM write), so read with a wide window. Since 2026-11-12 the ESP node does
+  **read-and-clear once per ignition cycle** (`slabsClearFaults()`, Settings → "SLABS clear at
+  start"). It stores the block in Influx first (`slabs_clear.flog_before`, must get 204), then
+  clears, then re-reads (`flog_after`, `ack`). Each start then shows what the previous drive
+  latched.
 - Byte↔number mapping: 2 bits (byte3.bit4, byte10.bit4) = faults 020+027. More
   anchor points come from the "induce a known fault" technique.
 
@@ -319,6 +334,23 @@ Grouped by reference tool screen (values = examples):
   (**sensor voltages?**) · `21 57`=`06 0f 0f 0f` · `21 49`=`00 00 01`
 - **ABS-SLS switch:** `21 42`=`82` · `21 48`=`94 61` · `21 56`=`01 0f 0f 0f` ·
   `21 58`=`32 0f 0f 0f`
+
+### Second car: a tester's D2 V8 (2026-12-03, `verify_ecu.py slabs`)
+First SLABS read on another car, after the fast-init pulse fix (5d7f456). Before the fix, that
+FTDI cable on macOS produced a 3–6 ms pulse and SLABS never answered.
+- Fast init 0x29 → `C1 57 8F`: the same key bytes as ours. Versions `KRTE92C0, 00000000,
+  HDTE92B0, EBTE87A0, CDTE88A0, KWTE92B0` (VIN read fine, not recorded here).
+- Logged faults: **027** shuttle valve switch (also in our car's baseline), plus **byte 14 bits 0
+  and 3**, not in our table yet (`slabs_fault_codes.md`). Current: none.
+- Live data, ignition on, stationary. Our car's values for comparison are above.
+  - `21 54` heights `8D 9F` = 141/159
+  - `21 53` sensor supply `CF CF`
+  - `21 50` ABS sensor V `73 73 72 73`: all four even, ≈2.2 V
+  - `21 44` bytes 12/13 `B6 B4` ≈ 11.4/11.3 V (×1/16, same scale question as ours)
+  - `21 49` = `00 00 57`, where ours is always `00 00 01`: byte 2 differs on the V8
+    (CAN-derived, kandidat)
+  - `21 57` = `05 0F 0F 0F`
+  - `21 43` = `7C 00` ×4 at standstill
 
 ## Actuators / tests — StartRoutine `31 xx` → response `71 xx 20`
 **This is the write/control protocol.** All respond `71 <rid> 20`.
@@ -369,7 +401,7 @@ with targeted captures):
 | SLS inputs | `21 53`, `21 54`, `21 55` | L/R sensor value (**`21 54` b0/b1 decoded**), sensor supply, value (V), exhaust valve (V), compressor relay (V) |
 | ABS inputs | `21 43`, `21 44`, `21 49`, `21 50`, `21 57` | wheel speed (`21 43`), ABS sensor V (`21 50`), inlet/outlet valves, pump relay/monitor, battery, ECU supply, ground ref, HDC brake, engine speed/torque/throttle (via CAN) |
 | Switches | `21 42`, `21 48`, `21 56`, `21 58` | neutral, low range, diff lock, reverse, HDC, shuttle, **any-door (`21 56` byte0 bit0 — PROVEN: 00 closed/01 open)**, plip |
-| Settings | `21 45`, `21 46`, `21 49`, `21 59` | **Stable raw bytes proven (RDL 016):** `45`=`7f`, `46`=`78 76`, `49`=`00 00 01`, `59`=`00 0f 0f 0f`. ⚠️ **LID→setting UNSOLVED** — two order-based labelings contradict each other (card order unstable). Solve with DIFFERENTIAL: change ONE setting → see which raw byte changes. |
+| Settings | `21 45`, `21 46`, `21 49`, `21 59` | **Stable raw bytes proven (reference car):** `45`=`7f`, `46`=`78 76`, `49`=`00 00 01`, `59`=`00 0f 0f 0f`. ⚠️ **LID→setting UNSOLVED** — two order-based labelings contradict each other (card order unstable). Solve with DIFFERENTIAL: change ONE setting → see which raw byte changes. |
 
 ## Byte variance from session.log (`analyze_capture.py --variance`)
 Which bytes **moved** during the capture = ready-made differential candidates. Narrows

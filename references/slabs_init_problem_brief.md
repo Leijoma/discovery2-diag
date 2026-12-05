@@ -4,7 +4,7 @@ _Written 2026-08-19. Standalone — assumes no knowledge of our codebase._
 
 ## Setup
 
-- Car: Land Rover Discovery 2 Td5 (2000), reg RDL 016. Diagnostics over **K-line**
+- Car: Land Rover Discovery 2 Td5 (2000). Diagnostics over **K-line**
   (ISO 14230 / KWP2000) on OBD pin 7. No CAN.
 - Interface: generic **USB-KKL 409.1** (FTDI FT232), macOS, `/dev/cu.usbserial-*`,
   10400 baud 8N1. pyserial + our own protocol stack in Python.

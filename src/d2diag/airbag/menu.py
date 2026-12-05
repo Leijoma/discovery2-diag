@@ -12,7 +12,7 @@ firing circuit. Our sniffer is RX-only. Only clear faults once the fault is fixe
 AIRBAG_MENU = [
     {"cat": "Fault codes", "items": [
         {"name": "Read faults (Faults - Read)", "status": "maybe",
-         "ref": "dictionary: position=display code solved (1–65); 004 + 022 seen RDL 016 via reference tool; raw not sniffed"},
+         "ref": "dictionary: position=display code solved (1–65); 004 + 022 seen on the reference car via reference tool; raw not sniffed"},
         {"name": "Clear faults (Faults - Clear)", "status": "todo",
          "ref": "⚠️ only after repair; sniff separately from Read"},
     ]},

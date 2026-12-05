@@ -26,7 +26,7 @@ Module      td5 / slabs / bcu / airbag / ace / eat
 | 🟡 **Assumed** | Derived, transcribed, or matched to a published spec/range but not confirmed on our car. |
 | 🔴 **Unknown** | An open question we can see but cannot yet interpret. |
 
-The reference vehicle throughout is **RDL 016**, a Discovery 2 Td5 (ES, ZF4HP22/24).
+The reference vehicle throughout is a Discovery 2 Td5 (ES, ZF4HP22/24).
 "Sniff" means a passive RX-only ESP32 on K-line pin 7 recording while a factory-grade
 tool (a borrowed reference tool) drove the bus.
 
@@ -136,8 +136,8 @@ values say nothing about what a USB serial stack actually did.
 |---|---|---|
 | Request (addressed) | `81 13 F7 81 0C` — StartCommunication `0x81` to ECU `0x13` from tester `0xF7` | 🟢 |
 | Positive response | starts with **`0xC1`** (= `0x81 + 0x40`), followed by two key bytes | 🟢 |
-| Td5 response | `C1 57 8F` | 🟢 (RDL016) |
-| SLABS response | `C1 57 8F` | 🟢 (RDL016) |
+| Td5 response | `C1 57 8F` | 🟢 (reference car) |
+| SLABS response | `C1 57 8F` | 🟢 (reference car) |
 
 `0xC1` is the universal "communication started" marker — muki01 checks the same
 `resultBuffer[3] == 0xC1` on generic OBD-II, and we saw it against the Td5.
@@ -395,4 +395,4 @@ Protocol *facts* learned from other open projects are credited; no code was copi
 - **Ekaitza_Itzali** (EA2EGA): real Td5 sniff logs confirming the checksum rule, the
   fast-init timing, Td5 addressing (`0x13` / tester `0xF7`) and identifiers.
 - Timing measurements, the Linux/macOS platform split, the teardown behaviour and
-  every 🟢 tag here were verified against RDL 016 on the dates cited.
+  every 🟢 tag here were verified against the reference car on the dates cited.
