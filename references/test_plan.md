@@ -160,16 +160,30 @@ LIDs where LID→function is unsolved, the only method is differential: change *
 setting, see which raw byte moves.
 
 #### T-14 `[lift]` — Prove the wheel order
-`wheel_speed_fl/fr/rl/rr` is a **hypothesis**. Jack up ONE wheel safely (axle stands,
-handbrake, engine running, SLABS connected), spin it by hand, see which field moves.
-Repeat for a second wheel → then the byte order is proven. Without jacking, it stays a
-candidate — do not promote it on plausibility.
+`wheel_speed_fl/fr/rl/rr` is a **hypothesis**. Jack up ONE wheel, spin it by hand, see which
+field moves. Repeat for a second wheel → then the byte order is proven. Without jacking, it
+stays a candidate — do not promote it on plausibility.
+
+**Setup matters (corrected 2026-12-05).** The ABS sensors are passive and read speed, not
+direction. If the opposite wheel on the same axle turns too (backwards, through the axle diff),
+both fields show the same value and left/right can't be told apart. So:
+- **Only one wheel off the ground**, the other three on the ground and **chocked both ways**.
+  The opposite wheel is then held by the ground, and the diff carrier and propshaft turn
+  instead.
+- **Handbrake OFF.** The D2's handbrake is a transmission brake on the propshaft at the transfer
+  box. Applied, it locks the axle diff carrier, so the lifted wheel either won't turn or
+  drags the opposite wheel backwards. The earlier text here said "handbrake" — that was wrong.
+- **Gearbox in neutral** (auto: N, not P), **centre diff lock off**, **engine off**, ignition
+  in II (enough for SLABS). Axle stand under the lifted corner.
+- Read `21 43` with `verify_ecu.py slabs` or the dashboard while turning the wheel steadily.
 
 **Update 2026-11-25.** `21 50` (sensor voltage) is settled by a sensor-unplug test on a D2 V8
 (GitHub issue #3): FR, RL, FL, RR, with RL by elimination. The store now assumes the same index
 for `21 43`, so this test now only checks `21 43`.
-- **Decision rule.** The spun wheel's field moves, and it is the one the store names → `21 43`
-  is proven. Any other field moves → the two LIDs use different orders; fix `21 43` alone.
+- **Decision rule.** Only the spun wheel's field moves, and it is the one the store names →
+  `21 43` is proven. Any other field moves → the two LIDs use different orders; fix `21 43`
+  alone. **Two fields** move by the same amount → the opposite wheel turned too (check the
+  handbrake and the chocks). That result is not valid; redo it.
 - **RL check done (2026-11-26, issue #3).** RL alone unplugged → `21 50` = `72 00 72 72` and
   bit 5.5 current. `21 50`@1 = RL is measured now, not inferred. `21 43` still needs the jack test.
 
@@ -476,6 +490,39 @@ independent M5.2.1 that agrees on every protocol point:
   gives no valid sync. So the physical 5-baud route is partly open. Next probe step: 5-baud
   to 0x18, then 0x10/0x12/0x16, and on 0x18 try `01 00` plus a KWP `21 01`/`1A 80` (read only).
 **Fast init is now settled across two cars:** the M5.2.1 does not answer it.
+
+#### T-29 `[key-on]` — Defender Td5: does the engine side work as-is?
+**Question.** The Defender Td5 (1998–2006) has the same Lucas/Delphi Td5 engine ECU as the
+D2 Td5, so `Td5`, the seed→key in `td5/keygen.py` and the `21` LID mappings should carry over
+unchanged (`references/portabilitet_andra_bilar.md`, target 1). Evidence so far is indirect:
+openhood (github.com/tuffjocke/openhood, issue #1, 2026-11-24) read a 1999 Defender with an
+early MSB ECU (EU2) with the same services, and its `21 1B` came back in the 10-byte form
+(supply@8) that the signal store now handles by length. Our own tool has never run on a
+Defender. The rest of the car is different: no SLABS (no air suspension; a Wabco ABS with
+traction control on some cars, address unknown), no Valeo BCU, no ACE, no EAT, and on most
+cars no airbag. So only the engine is in scope.
+
+**Procedure.** Ignition ON (position II), engine off, car stationary, nothing else on the
+OBD port. Read only.
+1. `PYTHONPATH=src python3 tools/verify_ecu.py td5 auto`. Send back the full output, the
+   model year, EU2 or EU3 if known, and the ECU part number from its label (NNN…/MSB…).
+2. If step 1 passes: `PYTHONPATH=src python3 tools/dashboard.py --serial auto`, start the
+   engine, and compare rpm, coolant and boost against the cluster. A screenshot is enough.
+3. Do not run `verify_ecu.py slabs`/`bcu`/`airbag`. Those modules aren't on the car, and a
+   silent result says nothing.
+
+**Decision rule (written 2026-12-04, before the test).**
+- **Fast init 0x13 answers, security unlocks and `21` reads decode plausibly** → the engine
+  side works on the Defender. Note the ECU variant against the frame lengths (MSB/NNN, EU2/EU3)
+  in `td5_externa_fynd.md`, and mark fields that read plausibly on that car in their `source`.
+  A Defender profile is then only a different module list (README, dashboard).
+- **Fast init answers but SecurityAccess fails (`7F 27 35`/`36`)** → the seed→key differs on that
+  software. Record the seed/key bytes from the raw log and stop there.
+- **Session and security are fine but a field is off** (wrong length, absurd value) → the LID
+  layout differs on that variant. Record the raw frame, and handle it by frame length in the
+  signal store as `21 1B` already is. Don't change the D2 mapping.
+- **Fast init is silent** → check the cable, the port and the `low_ms` pulse in the raw log
+  first (T-25, and the macOS FTDI short-pulse bug fixed in 5d7f456). Only then suspect the ECU.
 
 #### T-17 `[idle]` — Autobox (EAT) read faults
 The one module we have never got fault codes out of. Engine **running**, selector in
