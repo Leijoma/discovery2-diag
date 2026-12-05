@@ -143,3 +143,33 @@ belongs in the denominator (kg/h → L/h is ÷0.832), so theirs reads ~45 % low.
 `web/sources.py::_FuelComputer` already divides. Their `21 10` voltage decode
 (`data[3] | data[2]<<8 | data[4]`) is also visibly wrong; ours (`10`@0 u16/1000) is
 verified against the car.
+
+## A second D2 Td5: "D2-JW" (openostler/ostler-pack-lr-d2, 2026-10-03/04)
+
+James Wright forked this repo on 2026-09-30 and tested on his own D2 Td5 (automatic, with ACE),
+which his fork calls **D2-JW**. His fork was relicensed to AGPL-3.0 on 2026-10-06. Everything
+below comes from his MIT-era commits (2026-10-03/04), so it may be used here with credit. Code
+from after the relicense is not copied into this repo. Facts about the car are re-entered by
+hand.
+
+Taken in (2026-12-05):
+- **Tolerant replies leaked the frame checksum** into `read_block` / `read_local_identifier`
+  data (commit `d1d227e`, applied with his authorship). `_extract_response` now trims the reply
+  to the length in its header. Undecoded `byte<off>.bit<n>` Td5 faults are shown, not hidden:
+  hiding them let a clear wipe faults nobody saw.
+- **Signal store** (each `source` names the commit): Td5 `21 1E` brake switches and cruise
+  master/SET/RESUME. Td5 `21 36` fuel pump relay. Td5 `21 1C`@4 MAF ×0.1 kg/h, live on his car
+  once its air-flow fault was cleared, and `21 1C`@6 MAF voltage (kandidat). SLABS `21 42`
+  neutral/low range/reverse/centre diff lock, where byte1 = byte0 − 0x5A is a redundancy byte.
+  SLABS `21 48`, an analogue brake signal.
+- **`21 1B` long form** (10 data bytes) on his car: @4 track 3, @6 **pedal percent** (×0.01),
+  @8 supply. He reads our short form's @4 ("way3, 0 → 2.23 V") as that percent. Added as
+  `accel_pedal_pct` kandidat. The reference tool labels it "Way 3 (V)", so it stays open until
+  a full-throttle read on the reference car settles it.
+
+Recorded only:
+- An address sweep on his car: only Td5, SLABS, BCU, airbag and **0x18** answer. 0x18 is a
+  generic OBD-II responder, likely the EAT. The same 0x18 answers on both D2 V8s (T-26).
+- The airbag reads without SecurityAccess. ACE is fitted but silent to the standard inits, so
+  it needs a non-standard one.
+- `21 36` does not reflect IOControl output tests (MIL, A/C, fan, gauges).

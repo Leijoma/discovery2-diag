@@ -368,10 +368,129 @@
     "lid": "1C",
     "offset": 4,
     "kind": "u16",
-    "scale": 1.0,
-    "bias": 0.0,
-    "unit": "raw",
+    "scale": 0.1,
+    "unit": "kg/h",
+    "confidence": "belagt",
+    "limits": [
+      0,
+      700
+    ],
+    "source": "21 1C@4 = PHYSICAL MAF sensor (hot-film), u16 x0.1 kg/h. Proven on a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit fe0f52a, 2026-10-04) once its 'air flow circuit' fault was cleared: idle 760 rpm -> 47.8, 1575 -> 114.3, 2600 -> 215.4 kg/h (stationary revs in P), and BinOwl_Td5Gauge names the same offset and scale. On the reference car the sensor is faulted and reads 0, so this car can't confirm it yet. 21 1C@4 = PHYSICAL MAF sensor (hot-film, 3-wire). Faulted on the reference car (reads 0/stuck) — logged RAW to confirm whether it EVER responds to airflow, vs the 1D@4 MODELLED air mass. Separate upstream IAT feeds the model. 2026-08-29."
+  },
+  {
+    "name": "brake_switch_2",
+    "lid": "1E",
+    "offset": 0,
+    "kind": "bit",
+    "bit": 0,
+    "unit": "",
+    "confidence": "belagt",
+    "states": {
+      "0": "released",
+      "1": "pressed"
+    },
+    "source": "21 1E byte0 bit0, active-high. Differential on a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit b41f082, 2026-10-03): 00 82 released / 01 02 pressed, 3x off 2x on, then re-read through the decoder. Second brake switch (flips with brake_main). Not yet re-read on the reference car."
+  },
+  {
+    "name": "brake_main",
+    "lid": "1E",
+    "offset": 1,
+    "kind": "bit",
+    "bit": 7,
+    "unit": "",
+    "confidence": "belagt",
+    "states": {
+      "0": "pressed",
+      "1": "released"
+    },
+    "source": "21 1E byte1 bit7, active-LOW (0 = pressed). Differential on a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit b41f082, 2026-10-03), re-read through the decoder; matches SimonRafferty's brake-main. Not yet re-read on the reference car."
+  },
+  {
+    "name": "cruise_master",
+    "lid": "1E",
+    "offset": 0,
+    "kind": "bit",
+    "bit": 2,
+    "unit": "",
+    "confidence": "belagt",
+    "states": {
+      "0": "off",
+      "1": "on"
+    },
+    "source": "21 1E byte0 bit2, active-high, cruise master switch (latching). Differential on a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit e9db631, 2026-10-04), engine off: master off 00 / on 04 / +SET 0C / +RESUME 14, each 3-4x, re-read through the decoder. Not yet re-read on the reference car."
+  },
+  {
+    "name": "cruise_set",
+    "lid": "1E",
+    "offset": 0,
+    "kind": "bit",
+    "bit": 3,
+    "unit": "",
+    "confidence": "belagt",
+    "states": {
+      "0": "released",
+      "1": "pressed"
+    },
+    "source": "21 1E byte0 bit3, active-high, cruise SET (momentary). Differential on a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit e9db631, 2026-10-04), engine off: master off 00 / on 04 / +SET 0C / +RESUME 14, each 3-4x, re-read through the decoder. Not yet re-read on the reference car."
+  },
+  {
+    "name": "cruise_resume",
+    "lid": "1E",
+    "offset": 0,
+    "kind": "bit",
+    "bit": 4,
+    "unit": "",
+    "confidence": "belagt",
+    "states": {
+      "0": "released",
+      "1": "pressed"
+    },
+    "source": "21 1E byte0 bit4, active-high, cruise RESUME (momentary). Differential on a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit e9db631, 2026-10-04), engine off: master off 00 / on 04 / +SET 0C / +RESUME 14, each 3-4x, re-read through the decoder. Not yet re-read on the reference car."
+  },
+  {
+    "name": "fuel_pump_relay",
+    "lid": "36",
+    "offset": 1,
+    "kind": "bit",
+    "bit": 2,
+    "unit": "",
+    "confidence": "belagt",
+    "states": {
+      "0": "off",
+      "1": "on"
+    },
+    "source": "21 36 byte1 bit2 = fuel pump relay as commanded (SimonRafferty's fuel-pump bit). On a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit d82562e, 2026-10-04): ign on 00 01, running 00 05, and the decoder went 1->0 as the owner heard the prime stop. 21 36 does NOT reflect IOControl output tests. Not yet re-read on the reference car."
+  },
+  {
+    "name": "maf_sensor_v",
+    "lid": "1C",
+    "offset": 6,
+    "kind": "u16",
+    "scale": 0.001,
+    "unit": "V",
     "confidence": "kandidat",
-    "source": "21 1C@4 = PHYSICAL MAF sensor (hot-film, 3-wire). Faulted on the reference car (reads 0/stuck) — logged RAW to confirm whether it EVER responds to airflow, vs the 1D@4 MODELLED air mass. Separate upstream IAT feeds the model. 2026-08-29."
+    "limits": [
+      0,
+      5
+    ],
+    "source": "21 1C@6 u16 mV = MAF signal voltage (kandidat). On a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit fe0f52a, 2026-10-04): idle 1.8, 1500 rpm 2.7, 2600 rpm 3.4 V, the curve of a hot-film output, tracking 1C@4. Reads a constant 0x009C while 'air flow circuit' is active (also seen on the reference car). Unit inferred from range and shape."
+  },
+  {
+    "name": "accel_pedal_pct",
+    "lid": "1B",
+    "offset": 6,
+    "kind": "u16",
+    "scale": 0.01,
+    "unit": "%",
+    "confidence": "kandidat",
+    "limits": [
+      0,
+      100
+    ],
+    "offset_by_len": {
+      "10": 6,
+      "8": 4
+    },
+    "source": "21 1B pedal position as computed by the ECU, u16 x0.01 %. Proven in the LONG form (10 data bytes, @6) on a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit ed4dd80, 2026-10-04): rest 0, half 45.9, full 100.0 %. That work claims the SHORT form's @4 (8 data bytes, our 'accel_way3', '0 -> 2.23 V') is this percent, not a voltage track. Kandidat on the short form until a full-throttle read on the reference car settles it (@4 = 10.000 'V' -> it is the percent)."
   }
 ]

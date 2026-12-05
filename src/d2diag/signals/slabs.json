@@ -177,5 +177,70 @@
       3.0
     ],
     "source": "21 50@3 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL unplugged alone → @1 = 00 (21 50 = 72 00 72 72) with fault bit 5.5 current (issue #3, 2026-11-26), so RL is measured, not inferred. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering."
+  },
+  {
+    "name": "neutral_gear",
+    "lid": "42",
+    "offset": 0,
+    "kind": "bit",
+    "bit": 0,
+    "unit": "",
+    "confidence": "belagt",
+    "states": {
+      "0": "not neutral",
+      "1": "neutral"
+    },
+    "source": "21 42 byte0 bit0. Differential on a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit 22ba6fb, 2026-10-04), engine off, ign on: P=82 / N=83 / R=8A, re-read through the decoder. Park also reads 0. byte1 = byte0 - 0x5A (a redundancy byte, not a field)."
+  },
+  {
+    "name": "transfer_low",
+    "lid": "42",
+    "offset": 0,
+    "kind": "bit",
+    "bit": 2,
+    "unit": "",
+    "confidence": "belagt",
+    "states": {
+      "0": "high or neutral",
+      "1": "low range"
+    },
+    "source": "21 42 byte0 bit2. On a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit e896d97, 2026-10-04): HIGH=82 / LOW=86, re-read through the decoder. Proven for low range only: transfer-box neutral also reads 0."
+  },
+  {
+    "name": "reverse_gear",
+    "lid": "42",
+    "offset": 0,
+    "kind": "bit",
+    "bit": 3,
+    "unit": "",
+    "confidence": "belagt",
+    "states": {
+      "0": "not reverse",
+      "1": "reverse"
+    },
+    "source": "21 42 byte0 bit3. Differential on a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit 114d1bd, 2026-10-04), engine off, ign on: P=82 28 / R=8A 30, 3x each, re-read through the decoder."
+  },
+  {
+    "name": "diff_lock",
+    "lid": "42",
+    "offset": 0,
+    "kind": "bit",
+    "bit": 4,
+    "unit": "",
+    "confidence": "belagt",
+    "states": {
+      "0": "disengaged",
+      "1": "engaged"
+    },
+    "source": "21 42 byte0 bit4, centre diff lock. Differential on a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit bd48651, 2026-10-04), stationary: OFF=82 28 / ON=92 38, OFF-ON-OFF-ON, re-read through the decoder. Identity rests on the control toggling the bit (dash frozen in diag mode)."
+  },
+  {
+    "name": "brake_analog",
+    "lid": "48",
+    "offset": 0,
+    "kind": "u16",
+    "unit": "raw",
+    "confidence": "belagt",
+    "source": "21 48 u16 raw = analogue brake signal, unscaled (pressure vs travel open). On a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit e4043d4, 2026-10-04), idling: released 0x96xx-0xA6xx, pressed firmly 0x3A3A-0x401F, back on release; re-read through the decoder. Selector position doesn't move it."
   }
 ]

@@ -26,7 +26,15 @@ _SPEC = [
     ("accel_way3", 0x1B, 4, "u16", 0.001, 0.0, "V"),
     ("accel_supply", 0x1B, 6, "u16", 0.001, 0.0, "V"),
     ("manifold_press", 0x1C, 0, "u16", 0.0001, 0.0, "bar"),
-    ("maf_sensor", 0x1C, 4, "u16", 1.0, 0.0, "raw"),
+    ("maf_sensor", 0x1C, 4, "u16", 0.1, 0.0, "kg/h"),      # D2-JW, 2026-10-04
+    ("maf_sensor_v", 0x1C, 6, "u16", 0.001, 0.0, "V"),
+    ("accel_pedal_pct", 0x1B, 6, "u16", 0.01, 0.0, "%"),
+    ("brake_switch_2", 0x1E, 0, "bit", 1.0, 0.0, ""),
+    ("brake_main", 0x1E, 1, "bit", 1.0, 0.0, ""),
+    ("cruise_master", 0x1E, 0, "bit", 1.0, 0.0, ""),
+    ("cruise_set", 0x1E, 0, "bit", 1.0, 0.0, ""),
+    ("cruise_resume", 0x1E, 0, "bit", 1.0, 0.0, ""),
+    ("fuel_pump_relay", 0x36, 1, "bit", 1.0, 0.0, ""),
     ("maf", 0x1D, 4, "u16", 0.1, -515.0, "kg/hr"),
     ("injection_qty", 0x1D, 6, "u16", 0.01, 0.0, "mg/stroke"),
     ("egr_modulator", 0x1D, 15, "u8", 100 / 255, 0.0, "%"),
@@ -42,6 +50,7 @@ _SPEC = [
 ]
 
 _SPEC_LIMITS = {
+    "maf_sensor": (0, 700), "maf_sensor_v": (0, 5), "accel_pedal_pct": (0, 100),
     "rpm": (0, 4800), "speed": (0, 200), "battery": (11.5, 15.5),
     "coolant_temp": (-40, 105), "air_temp": (-30, 80), "fuel_temp": (-30, 90),
     "ext_temp": (-40, 50),        # ghost: 150°C → suspect (sensor not fitted)

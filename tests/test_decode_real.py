@@ -76,4 +76,6 @@ def test_accel_1b_four_voltage_ways():
     assert round(v["accel_way2"], 3) == 4.380
     assert round(v["accel_way3"], 2) == 0.0     # reference tool "Way 3 (V)", foot off → 0 V
     assert round(v["accel_supply"], 2) == 5.01  # 5V reference
-    assert len(v) == 4  # exactly four fields (Way 1/2/3 + Supply)
+    # Way 1/2/3 + Supply, plus accel_pedal_pct (kandidat): the same bytes as way3 in this short
+    # form, per a second car's long-form reads (D2-JW, 2026-10-04). Which reading is right is open.
+    assert v["accel_pedal_pct"] == 0.0 and len(v) == 5   # foot off → 0 %

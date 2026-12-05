@@ -524,6 +524,24 @@ OBD port. Read only.
 - **Fast init is silent** → check the cable, the port and the `low_ms` pulse in the raw log
   first (T-25, and the macOS FTDI short-pulse bug fixed in 5d7f456). Only then suspect the ECU.
 
+#### T-30 `[key-on]` — Re-read the D2-JW mappings on the reference car (and settle `21 1B`@4)
+**Why.** A second D2 Td5 proved `21 1E` (brake, cruise), `21 36` (fuel pump relay), `21 42`
+(neutral, low range, reverse, centre diff lock) and `21 48` (analogue brake). See
+`td5_externa_fynd.md`, "A second D2 Td5". They are `belagt` on that car, not on ours. The
+same work says the short-form `21 1B`@4, our `accel_way3`, is the pedal **percent**, not a voltage.
+**Procedure.** Ignition ON, engine off, stationary. Dashboard admin view, or `verify_ecu.py td5`
+and `verify_ecu.py slabs` between steps. Press and release the brake, cruise master/SET/RESUME,
+selector P→N→R, low range, centre diff lock: each 2× on, 2× off. Then the accelerator: rest, half,
+**full** (3 reads each).
+**Decision rule (written 2026-12-05, before the test).**
+- A field flips with its control, and only it → add "re-read on the reference car" to its source.
+  It flips the other way, or a neighbour flips → the cars differ; record both, change nothing
+  until a third car settles it.
+- `21 1B`@4 at full pedal reads ~10.0 as "V" (10000 raw) → it is the percent: promote
+  `accel_pedal_pct`, retire `accel_way3` on the short form. It reads a track-like voltage
+  (≤ ~5 V and mirrors way1/way2) → keep `accel_way3`, and `accel_pedal_pct` applies to the long
+  form only.
+
 #### T-17 `[idle]` — Autobox (EAT) read faults
 The one module we have never got fault codes out of. Engine **running**, selector in
 **P/N**. Framing is solved (`72 <len> <data> <XOR-cs>`) and `72 05 04 00 73` →
