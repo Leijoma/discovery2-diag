@@ -19,15 +19,25 @@ one it records whether anything answers.
   4. **BMW DS2** (9600 baud 8E1, no init) to 0x12, the DME address on BMW's M5.2. This step
      is a long shot, tried because BMW owned Rover when the M5.2.1 was developed. It sends
      only `00` (identification).
+  5. **5-baud init to physical addresses** 0x18, 0x10, 0x12, 0x16. A tester's own test (GitHub
+     issue #3) found that a 5-baud init straight to 0x18 answers alone with `08 08`, so a Land
+     Rover channel, if there is one, is most likely here. Whatever answers gets a short generic
+     OBD set (`01 00`, `01 01`, `03`) and the KWP2000 reads above as addressed frames.
+
+Steps 2-4 were silent on two cars (T-26, 2026-12-03 and 2026-12-07), so the default run is now
+steps 1 and 5 only. `--only fast|phys|ds2` still runs the old steps.
+
+Step 1 also reads the freeze frame (`02 <pid> 00`) when a code is stored: fuel system status,
+load, coolant, rpm and speed at the moment the code was set.
 
 Nothing here writes, clears or actuates. There is no `14`/`31`/`2E`/`30`/`3B` and no
 SecurityAccess. The ECU identification that would carry the VIN (`1A 90`, mode 09) is left out
 on purpose, so the log can be shared as is.
 
-Ignition ON (position II), engine off, car stationary. The probe takes about 1.5 minutes.
+Ignition ON (position II), engine off, car stationary. The probe takes about 1 minute.
 
     PYTHONPATH=src python3 tools/v8_probe.py auto
-    PYTHONPATH=src python3 tools/v8_probe.py /dev/cu.usbserial-XXXX [--only slow|fast|phys|ds2]
+    PYTHONPATH=src python3 tools/v8_probe.py /dev/cu.usbserial-XXXX [--only slow|slow5|fast|phys|ds2]
 
 It writes a log to `logs/v8_probe_<time>.txt` in the repo. Send that file back.
 """
@@ -62,10 +72,23 @@ GENERIC_OBD = [(bytes([0x01, 0x00]), "01 00 supported PIDs"),
                # First car read (2026-12-03): ECU 0x12 reported MIL on with 0 stored codes and
                # stayed silent on 03. The freeze frame's DTC (02 02 00) names what set it.
                (bytes([0x02, 0x02, 0x00]), "02 02 00 freeze-frame DTC"),
+               # The freeze frame itself (frame 00). The second car (issue #3, 2026-12-07)
+               # stored one for P0304, so these say under what conditions it misfired.
+               (bytes([0x02, 0x03, 0x00]), "02 03 00 FF fuel system"),
+               (bytes([0x02, 0x04, 0x00]), "02 04 00 FF load"),
+               (bytes([0x02, 0x05, 0x00]), "02 05 00 FF coolant"),
+               (bytes([0x02, 0x0C, 0x00]), "02 0C 00 FF rpm"),
+               (bytes([0x02, 0x0D, 0x00]), "02 0D 00 FF speed"),
                # Live values, now that 0x12 is known to support them (01 00 bitmap).
                (bytes([0x01, 0x05]), "01 05 coolant temp"),
                (bytes([0x01, 0x0C]), "01 0C rpm"),
                (bytes([0x01, 0x10]), "01 10 MAF")]
+# 5-baud physical: 0x18 first (answered alone with 08 08 on the second car), then the engine
+# candidates. None of these is sourced for the M5.2.1; 0x16 is a common Bosch engine address.
+SLOW_PHYSICAL = [0x18, 0x10, 0x12, 0x16]
+SLOW_PHYSICAL_OBD = [(bytes([0x01, 0x00]), "01 00 supported PIDs"),
+                     (bytes([0x01, 0x01]), "01 01 MIL + DTC count"),
+                     (bytes([0x03]), "03 stored DTCs")]
 PHYSICAL_READS = [(bytes([0x10, 0x81]), "10 81 default session"),
                   (bytes([0x18, 0x00, 0xFF, 0x00]), "18 00 FF 00 DTCs by status"),
                   (bytes([0x21, 0x01]), "21 01 local identifier 01")]
@@ -190,6 +213,39 @@ class Probe:
             self.note(f"5-baud {label}", v)
             time.sleep(0.06)
 
+    # 5 -------------------------------------------------------------------------------- #
+    def slow_physical(self) -> None:
+        for i, target in enumerate(SLOW_PHYSICAL):
+            if i:
+                self.quiet()
+            self.say(f"\n[5] 5-baud init, physical 0x{target:02X}")
+            raw = self.t.slow_init(target)
+            kw = self.t.parse_slow_init(raw)
+            self.say(f"    raw {raw.hex(' ') or '-'}")
+            step = f"5-baud {target:02X}"
+            if kw is None:
+                self.say("    no 0x55 sync")
+                self.note(step, "silent")
+                continue
+            proto = interpret_keybytes(*kw)
+            self.say(f"    answered: {proto}")
+            self.note(step, proto)
+            time.sleep(0.06)
+            iso = kw[0] == kw[1] and kw[0] in (0x08, 0x94)
+            if iso:
+                # Does the same OBD data come back, and from which source byte (48 6B <src>)?
+                for data, label in SLOW_PHYSICAL_OBD:
+                    self.note(f"{step} {label}", self.ask(label, data, iso9141_frame(data)))
+                    time.sleep(0.06)
+            # A manufacturer channel would speak KWP2000 here: addressed frames to the target.
+            for data, label in PHYSICAL_READS:
+                v = self.ask(label, data, encode(data, target, TESTER_OBD, addressed=True))
+                self.note(f"{step} {label}", v)
+                time.sleep(0.06)
+            if not iso:
+                self.ask("82 StopCommunication", b"\x82",
+                         encode(b"\x82", target, TESTER_OBD, addressed=True))
+
     # 2 -------------------------------------------------------------------------------- #
     def _fast_init(self, target: int, source: int, functional: bool) -> "bytes | None":
         from d2diag.kline import KLine
@@ -258,12 +314,14 @@ class Probe:
     def run(self, only: "str | None") -> None:
         self.t.open()
         self.say(f"v8_probe {_dt.datetime.now().isoformat(timespec='seconds')} port {self.port}")
-        steps = [("slow", self.slow_init_33), ("fast", self.fast_functional_33),
-                 ("phys", self.fast_physical), ("ds2", self.ds2)]
+        steps = [("slow", self.slow_init_33), ("slow5", self.slow_physical),
+                 ("fast", self.fast_functional_33), ("phys", self.fast_physical),
+                 ("ds2", self.ds2)]
+        default = {"slow", "slow5"}  # fast init and DS2: silent on two cars (T-26)
         try:
             first = True
             for key, fn in steps:
-                if only and key != only:
+                if (only and key != only) or (not only and key not in default):
                     continue
                 if not first:
                     self.quiet()
@@ -284,7 +342,7 @@ class Probe:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("port", help="serial device, or 'auto' to detect the cable")
-    ap.add_argument("--only", choices=["slow", "fast", "phys", "ds2"], help="run one step only")
+    ap.add_argument("--only", choices=["slow", "slow5", "fast", "phys", "ds2"], help="run one step only")
     args = ap.parse_args()
     from d2diag.ports import resolve_serial_port
     port = resolve_serial_port(args.port)

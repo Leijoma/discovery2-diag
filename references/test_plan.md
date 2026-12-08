@@ -489,7 +489,33 @@ independent M5.2.1 that agrees on every protocol point:
 - His own earlier test: **a 5-baud init straight to 0x18 answers alone with `08 08`**; 0x12
   gives no valid sync. So the physical 5-baud route is partly open. Next probe step: 5-baud
   to 0x18, then 0x10/0x12/0x16, and on 0x18 try `01 00` plus a KWP `21 01`/`1A 80` (read only).
-**Fast init is now settled across two cars:** the M5.2.1 does not answer it.
+**Second car, second run (issue #3, 2026-12-07, probe 83d78d2, ignition on, engine off).**
+The owner reports Service Engine Soon and ABS/TC/HDC lamps lit.
+- `01 01` 0x12 → `82 07 6D 00`: **MIL on, 2 stored codes**. `03` → `43 15 90 03 04 00 00` →
+  **P1590 + P0304** (cylinder 4 misfire): the first multi-code reply, decoded correctly.
+  P0304 explains his engine lamp.
+- `02 02 00` 0x12 → `42 02 00 03 04`: **a freeze frame is stored, for P0304**. 0x18 → `00 00`.
+  The probe now reads the freeze frame PIDs (`02 03/04/05/0C/0D 00`).
+- `06 00` → `46 00 FF A8 80 00`. The first car gave `FF 88 00 00`, so the Mode $06 TID set
+  also differs between the two cars' software.
+- MAF `02 2B` = 5.55 g/s with the engine off: the **same value as the first car** at
+  standstill. That settles it as a fixed substitute value, not a reading (belagt across two
+  cars). Coolant `4D` = 37 °C, rpm `00 00` from both sources.
+- Fast init (functional and all physical) and DS2: silent again with a valid pulse.
+**Fast init is now settled across two cars:** the M5.2.1 does not answer it. `v8_probe.py` no
+longer runs fast init or DS2 by default. It runs 5-baud 0x33 plus the new **5-baud physical
+step** (0x18, 0x10, 0x12, 0x16): `--only slow5`. Decision rule for that step, written
+2026-12-08 before the test:
+- **0x18 answers `08 08` and `01 00` comes back from source 0x18 only** → 0x18 is a separate
+  OBD node (the EAT's generic responder), not the engine's LR channel. Record it and look
+  for the LR channel elsewhere.
+- **Any address answers `xx 8F`** (KWP2000 key bytes) → that is a manufacturer channel. A
+  positive `21 01`/`18 00 FF 00` there → start a LID sweep like the Td5's. `7F 21 33` → reads
+  need SecurityAccess, and we need a sniff of a dealer-type tool.
+- **`08 08` but a KWP read (`21 01`, `18`) is answered** → a manufacturer service on the
+  ISO 9141 link. Same next step as above.
+- **Nothing but 0x18 answers, and only with OBD** → 5-baud physical is closed too. The next
+  step is a passive sniff of a Nanocom/Lynx/Faultmate session.
 
 #### T-29 `[key-on]` — Defender Td5: does the engine side work as-is?
 **Question.** The Defender Td5 (1998–2006) has the same Lucas/Delphi Td5 engine ECU as the

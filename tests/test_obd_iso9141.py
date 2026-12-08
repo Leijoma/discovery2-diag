@@ -197,3 +197,13 @@ def test_mode03_reply_from_second_v8():
     o.connect()
     assert o.dtcs(0x03) == ["P1590"]
     assert o.dtcs(0x03, ecu=0x18) is None
+
+
+def test_two_stored_codes_and_freeze_frame_from_second_v8():
+    # Issue #3, the same car, 2026-12-07: MIL on with 2 codes, P1590 + P0304, and a freeze
+    # frame stored for P0304 (02 02 00 → 03 04).
+    o = _obd({b"\x03": _hx("48 6b 12 43 15 90 03 04 00 00 b4"),
+              b"\x01\x01": _hx("48 6b 12 41 01 82 07 6d 00 fd 48 6b 18 41 01 00 04 00 00 11")})
+    o.connect()
+    assert o.dtcs(0x03) == ["P1590", "P0304"]
+    assert o.pid(0x01) == _hx("82 07 6d 00")           # bit 7 MIL on, count 2

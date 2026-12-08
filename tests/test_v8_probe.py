@@ -92,3 +92,33 @@ def test_slow_init_path_end_to_end(tmp_path, monkeypatch):
     assert "ISO 9141-2" in got["5-baud 0x33"]
     assert got["5-baud 01 00 supported PIDs"] == "positive"
     assert got["5-baud 03 stored DTCs"] == "positive"
+
+
+class _Physical18Ecu(_Iso9141Ecu):
+    """Only 0x18 answers a 5-baud init (08 08), as on the second car (GitHub issue #3)."""
+    ANSWERS = {bytes.fromhex("686af10100c4"): bytes.fromhex("486b184100901880003a")}
+
+    def slow_init(self, address):
+        self.inits = getattr(self, "inits", []) + [address]
+        return bytes.fromhex("550808f7e7") if address == 0x18 else b""
+
+
+def test_slow_physical_tries_each_address_and_reads_only_what_answers(tmp_path, monkeypatch):
+    monkeypatch.setattr(p.time, "sleep", lambda s: None)
+    probe = p.Probe.__new__(p.Probe)
+    probe.port, probe.t, probe.results = "fake", _Physical18Ecu(), []
+    probe.log = open(tmp_path / "log.txt", "w", encoding="utf-8")
+    probe.slow_physical()
+    probe.log.close()
+    got = dict(probe.results)
+    assert probe.t.inits == p.SLOW_PHYSICAL
+    assert "ISO 9141-2" in got["5-baud 18"]
+    assert got["5-baud 18 01 00 supported PIDs"] == "positive"
+    assert got["5-baud 18 21 01 local identifier 01"] == "silent"
+    assert got["5-baud 10"] == got["5-baud 12"] == got["5-baud 16"] == "silent"
+    assert "5-baud 10 01 00 supported PIDs" not in got
+
+
+def test_every_new_request_passes_the_guard():
+    for data, _ in p.SLOW_PHYSICAL_OBD:
+        p._guard(data)
