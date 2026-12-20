@@ -59,6 +59,7 @@ docs/
 | Discovery 2 Td5 | ACE / EAT / Airbag | K-line | 🟡 Addresses known, decoding partial |
 | Discovery 2 V8 | Engine (Bosch M5.2.1) | ISO 9141-2, 5-baud 0x33, generic OBD only | 🟢 Live PIDs, stored/pending codes ([rover-v8](rover-v8/README.md)); LR channel 🔴 |
 | Discovery 2 V8 | SLABS / BCU / Airbag | Same modules as the Td5 | 🟢 SLABS proven on two V8s |
+| Defender Td5 | Engine (Td5 Lucas) + Wabco ABS | Same as the D2 Td5 (engine 0x13, ABS 0x29) | 🟡 Expected to work, not yet tested with this tool (T-29); ABS read at 0x29 by an owner's own script (issue #6) |
 | Rover V8 | 14CUX / GEMS | K-line / serial | 🔴 Roadmap only |
 
 ## Hardware

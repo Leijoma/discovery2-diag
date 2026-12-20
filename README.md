@@ -33,6 +33,13 @@ extend to the Rover V8 platforms over time. Start at
   it can never clear codes. Tested on two D2 V8s.
 - **Chassis and body modules are shared**: SLABS, airbag and BCU are the same on the
   Td5 and the V8, so those tools work on both (SLABS is proven on a V8 too).
+- **Defender Td5 (untested, likely to work):** the engine ECU is the same Td5 unit as
+  the D2's, and a Defender's Wabco ABS has been read at 0x29 with the same services as
+  the D2's SLABS ([issue #6](https://github.com/Leijoma/discovery2-diag/issues/6)). This
+  tool hasn't run on a Defender yet. If you have one, test T-29 in
+  [`references/test_plan.md`](references/test_plan.md) is a 5-minute read-only check,
+  and a [car reading issue](https://github.com/Leijoma/discovery2-diag/issues/new/choose)
+  with the result would settle it.
 - **Live engine data** from the TD5 ECU — rpm, coolant/air/fuel temperatures,
   manifold (boost) pressure, **mass air flow (MAF)**, battery, accelerator tracks,
   cylinder injector balance, immobiliser status, …
