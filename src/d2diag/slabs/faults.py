@@ -15,6 +15,9 @@ The full number→text list is in ``references/slabs_fault_codes.md``.
 from __future__ import annotations
 
 FAULT_BLOCK_LEN = 16
+# A Defender Td5 Wabco unit at 0x29 returns 12-byte 21 47 / 21 11 blocks (GitHub issue #6,
+# 2026-12-19), so anything shorter than that is a broken read, not a short block.
+MIN_FAULT_BLOCK_LEN = 12
 
 # Confirmed (byte offset, bit) → (reference tool number, text). Sniff 2026-08-07:
 # 21 11 = `00 00 00 10 00 00 00 00 00 00 10 00 00 00 00 00` = faults 020 + 027.

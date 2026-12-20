@@ -125,12 +125,12 @@ Everything the tool actually decodes today, straight from
 | `any_door` | `21 56` @0 bit 0 | bit (0 = closed, 1 = open) | — | 🟢 Proven | `21 56` byte0 bit0 = any-door; confirmed via differential 2026-08-08 (`00` closed / `01` open). |
 | `battery` | `21 44` @12 | u8 × 0.0625 | V | 🟢 Proven | `21 44` byte12. Confirmed in the car 2026-08-20: 13.5 V engine running (charging), 12.0 V engine off — tracks system voltage correctly. |
 | `ecu_supply` | `21 44` @13 | u8 × 0.0625 | V | 🟢 Proven | `21 44` byte13. Confirmed 2026-08-20: same as battery (13.5 V engine on, 12.0 V off). |
-| `wheel_speed_fr` | `21 43` @0 | u16le | — | 🟡 Assumed | `21 43`@0. Decoding confirmed in car 2026-08-20 (all four read 124 stationary, ≠ km/h). ⚠ **Wheel order** assumed to be the sensor index proven for `21 50` (FR, RL, FL, RR). Not tested on `21 43` itself; needs a spin-one-wheel test. |
-| `wheel_speed_rl` | `21 43` @2 | u16le | — | 🟡 Assumed | `21 43`@2. As above. |
-| `wheel_speed_fl` | `21 43` @4 | u16le | — | 🟡 Assumed | `21 43`@4. As above. |
-| `wheel_speed_rr` | `21 43` @6 | u16le | — | 🟡 Assumed | `21 43`@6. As above. |
+| `wheel_speed_fr` | `21 43` @0 | u16le | ~0.1 Hz/count | 🟡 Assumed | `21 43`@0. Decoding confirmed in car 2026-08-20 (all four read 124 stationary, ≠ km/h). **Axle order** measured on a Defender Td5 Wabco unit (issue #6): front pair @0/@2, rear pair @4/@6. Left/right within the pair assumed. Not yet confirmed on a D2. |
+| `wheel_speed_fl` | `21 43` @2 | u16le | ~0.1 Hz/count | 🟡 Assumed | `21 43`@2. As above. |
+| `wheel_speed_rr` | `21 43` @4 | u16le | ~0.1 Hz/count | 🟡 Assumed | `21 43`@4. As above. |
+| `wheel_speed_rl` | `21 43` @6 | u16le | ~0.1 Hz/count | 🟡 Assumed | `21 43`@6. As above. |
 | `abs_sensor_fr` | `21 50` @0 | u8 × 0.02 | V | 🟢 Proven | `21 50`@0. Unplugging the FR sensor drops this byte to `00` (issue #3, D2 V8). |
-| `abs_sensor_rl` | `21 50` @1 | u8 × 0.02 | V | 🟢 Proven | `21 50`@1. RL by elimination (the other three were isolated). |
+| `abs_sensor_rl` | `21 50` @1 | u8 × 0.02 | V | 🟢 Proven | `21 50`@1. Unplugging RL alone → `00`, fault bit 5.5 current (issue #3, 2026-11-26). |
 | `abs_sensor_fl` | `21 50` @2 | u8 × 0.02 | V | 🟢 Proven | `21 50`@2. Unplugging FL → `00`. |
 | `abs_sensor_rr` | `21 50` @3 | u8 × 0.02 | V | 🟢 Proven | `21 50`@3. Unplugging RR → `00`. |
 
@@ -153,8 +153,24 @@ RR electrical failure), and RSW Solutions' sensor code numbering (044–047 and 
 FL, RR). The **valves** use a different order: the `31 22` mask and RSW's valve codes run FR,
 FL, RR, RL.
 
-`21 43` (wheel speeds) is assumed to use the same sensor index, but standing still it can't be
-checked. It stays 🟡 until a spin-one-wheel test is done.
+RL was first inferred by elimination and then measured on its own (2026-11-26). A Defender
+Td5 with the same Wabco unit family agrees at axle level (issue #6): turning the front axle
+dips `@0`/`@2`, turning the rear axle dips `@1`/`@3`.
+
+### `21 43` uses a different order: front pair first
+
+`21 43` (wheel speeds) does **not** follow the sensor index. On a Defender Td5 (GitHub issue
+#6, 2026-12-19), one axle was lifted at a time and both wheels of it turned by hand: the front
+axle moved `@0`/`@2`, the rear axle `@4`/`@6`. Left/right within each pair can't be told apart
+that way, because an open diff turns both wheels of a lifted axle. The store assumes FR, FL, RR,
+RL, which is how the reference tool's screen labels `21 43` (`references/reference_tool_menu_map.md`)
+and how td5-launcher has it. It stays 🟡 until a D2 confirms the axle order and a one-wheel test
+settles left/right (T-14).
+
+The same test calibrated the scale against a scope on the sensors: about **0.100 Hz of sensor
+frequency per count** (24–83 Hz, ±10 %). km/h needs the number of teeth on the reluctor ring,
+which nobody has counted yet. At standstill each wheel reads 124 (`0x7C`) **or** 130 (`0x82`)
+on that car, so don't treat an exact `7C 00 ×4` as "still". There is no direction information.
 
 The same test confirms that SLABS is the same module on the V8 as on the Td5.
 
@@ -305,8 +321,8 @@ The web layer exposes these as actuator actions `bleed_power_on`,
 - 🔴 **`21 44` valve voltages** — the 8 inlet/outlet valve voltages and pump
   relay/monitor bytes in the rich analog block are not labelled (only battery @12
   and ECU supply @13 are proven).
-- 🟡 **Wheel order** for `21 43` (speeds): assumed to be the sensor index FR, RL, FL, RR,
-  which is proven for `21 50`. A spin-one-wheel test would confirm it.
+- 🟡 **Wheel order** for `21 43` (speeds): front pair first, measured at axle level on a
+  Defender (issue #6). Left/right within each axle, and the axle order on a D2, need T-14.
 - 🟡 **Settings pairing** — which of `21 45/46/49/59` is which setting (test
   status / transport / ECU calibrated / suspension type) is unsolved; solve by
   differential (toggle one, watch one byte).

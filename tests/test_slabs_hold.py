@@ -132,3 +132,11 @@ def test_logged_block_reread_every_log_every_aux_slots():
     ecu.sent.clear()
     _run(hold, t, len(PATTERN) * (LOG_EVERY + 1))
     assert ecu.sent.count(LOG_REQ) == 2                 # baseline + one periodic re-read
+
+
+def test_twelve_byte_blocks_from_a_defender_unit_give_edges():
+    # Defender Td5 Wabco unit (issue #6): 21 47 / 21 11 are 12 bytes, not 16.
+    ecu, hold, t = _hold([bytes(12), _block((5, 5))[:12]], logged=bytes(12))
+    hold.connect()
+    cur = [e for e in _run(hold, t, 4) if e.kind == "edge" and e.block == "cur"]
+    assert [(e.bit, e.state, e.base) for e in cur] == [("5.5", 1, False)]

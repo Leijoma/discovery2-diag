@@ -80,34 +80,10 @@
     "unit": "",
     "confidence": "kandidat",
     "limits": null,
-    "source": "21 43@0 u16le. Decoding PROVEN in the car 2026-08-20 (all four read 124 stationary, ≠ km/h). Wheel order ASSUMED to be the module's sensor index FR, RL, FL, RR, as proven for 21 50 (issue #3). Not tested on 21 43 itself; a spin-one-wheel test is still needed. CANDIDATE."
+    "source": "21 43@0 u16le. Decoding PROVEN in the car 2026-08-20 (all four read 124 stationary, ≠ km/h). AXLE ORDER measured on a Defender Td5 Wabco unit at 0x29 (GitHub issue #6, stoeppke, 2026-12-19): with one axle lifted and turned by hand, the front axle moved @0/@2 and the rear axle @4/@6. So 21 43 does NOT share 21 50's order (FR, RL, FL, RR). Left/right within each pair is ASSUMED (FR, FL, RR, RL: the reference tool's screen labels for 21 43, references/reference_tool_menu_map.md, and td5-launcher agree): an open diff turns both wheels of a lifted axle, so the one-wheel test (T-14) is still needed. Not yet confirmed on a D2. Scale on that unit: ~0.100 Hz of sensor frequency per count (single-shot scope frames, 24–83 Hz, ±10 %; a fit with offset, 0.093 × count + 4 Hz, fits equally well). km/h needs the reluctor tooth count (unknown). Standstill reads 124 (0x7C) or 130 (0x82) per wheel on that car, not always 124; no direction information. CANDIDATE."
   },
   {
     "name": "wheel_speed_rl",
-    "lid": "43",
-    "offset": 2,
-    "kind": "u16le",
-    "scale": 1.0,
-    "bias": 0.0,
-    "unit": "",
-    "confidence": "kandidat",
-    "limits": null,
-    "source": "21 43@2 u16le. Decoding PROVEN in the car 2026-08-20 (all four read 124 stationary, ≠ km/h). Wheel order ASSUMED to be the module's sensor index FR, RL, FL, RR, as proven for 21 50 (issue #3). Not tested on 21 43 itself; a spin-one-wheel test is still needed. CANDIDATE."
-  },
-  {
-    "name": "wheel_speed_fl",
-    "lid": "43",
-    "offset": 4,
-    "kind": "u16le",
-    "scale": 1.0,
-    "bias": 0.0,
-    "unit": "",
-    "confidence": "kandidat",
-    "limits": null,
-    "source": "21 43@4 u16le. Decoding PROVEN in the car 2026-08-20 (all four read 124 stationary, ≠ km/h). Wheel order ASSUMED to be the module's sensor index FR, RL, FL, RR, as proven for 21 50 (issue #3). Not tested on 21 43 itself; a spin-one-wheel test is still needed. CANDIDATE."
-  },
-  {
-    "name": "wheel_speed_rr",
     "lid": "43",
     "offset": 6,
     "kind": "u16le",
@@ -116,7 +92,31 @@
     "unit": "",
     "confidence": "kandidat",
     "limits": null,
-    "source": "21 43@6 u16le. Decoding PROVEN in the car 2026-08-20 (all four read 124 stationary, ≠ km/h). Wheel order ASSUMED to be the module's sensor index FR, RL, FL, RR, as proven for 21 50 (issue #3). Not tested on 21 43 itself; a spin-one-wheel test is still needed. CANDIDATE."
+    "source": "21 43@6 u16le. Decoding PROVEN in the car 2026-08-20 (all four read 124 stationary, ≠ km/h). AXLE ORDER measured on a Defender Td5 Wabco unit at 0x29 (GitHub issue #6, stoeppke, 2026-12-19): with one axle lifted and turned by hand, the front axle moved @0/@2 and the rear axle @4/@6. So 21 43 does NOT share 21 50's order (FR, RL, FL, RR). Left/right within each pair is ASSUMED (FR, FL, RR, RL: the reference tool's screen labels for 21 43, references/reference_tool_menu_map.md, and td5-launcher agree): an open diff turns both wheels of a lifted axle, so the one-wheel test (T-14) is still needed. Not yet confirmed on a D2. Scale on that unit: ~0.100 Hz of sensor frequency per count (single-shot scope frames, 24–83 Hz, ±10 %; a fit with offset, 0.093 × count + 4 Hz, fits equally well). km/h needs the reluctor tooth count (unknown). Standstill reads 124 (0x7C) or 130 (0x82) per wheel on that car, not always 124; no direction information. CANDIDATE."
+  },
+  {
+    "name": "wheel_speed_fl",
+    "lid": "43",
+    "offset": 2,
+    "kind": "u16le",
+    "scale": 1.0,
+    "bias": 0.0,
+    "unit": "",
+    "confidence": "kandidat",
+    "limits": null,
+    "source": "21 43@2 u16le. Decoding PROVEN in the car 2026-08-20 (all four read 124 stationary, ≠ km/h). AXLE ORDER measured on a Defender Td5 Wabco unit at 0x29 (GitHub issue #6, stoeppke, 2026-12-19): with one axle lifted and turned by hand, the front axle moved @0/@2 and the rear axle @4/@6. So 21 43 does NOT share 21 50's order (FR, RL, FL, RR). Left/right within each pair is ASSUMED (FR, FL, RR, RL: the reference tool's screen labels for 21 43, references/reference_tool_menu_map.md, and td5-launcher agree): an open diff turns both wheels of a lifted axle, so the one-wheel test (T-14) is still needed. Not yet confirmed on a D2. Scale on that unit: ~0.100 Hz of sensor frequency per count (single-shot scope frames, 24–83 Hz, ±10 %; a fit with offset, 0.093 × count + 4 Hz, fits equally well). km/h needs the reluctor tooth count (unknown). Standstill reads 124 (0x7C) or 130 (0x82) per wheel on that car, not always 124; no direction information. CANDIDATE."
+  },
+  {
+    "name": "wheel_speed_rr",
+    "lid": "43",
+    "offset": 4,
+    "kind": "u16le",
+    "scale": 1.0,
+    "bias": 0.0,
+    "unit": "",
+    "confidence": "kandidat",
+    "limits": null,
+    "source": "21 43@4 u16le. Decoding PROVEN in the car 2026-08-20 (all four read 124 stationary, ≠ km/h). AXLE ORDER measured on a Defender Td5 Wabco unit at 0x29 (GitHub issue #6, stoeppke, 2026-12-19): with one axle lifted and turned by hand, the front axle moved @0/@2 and the rear axle @4/@6. So 21 43 does NOT share 21 50's order (FR, RL, FL, RR). Left/right within each pair is ASSUMED (FR, FL, RR, RL: the reference tool's screen labels for 21 43, references/reference_tool_menu_map.md, and td5-launcher agree): an open diff turns both wheels of a lifted axle, so the one-wheel test (T-14) is still needed. Not yet confirmed on a D2. Scale on that unit: ~0.100 Hz of sensor frequency per count (single-shot scope frames, 24–83 Hz, ±10 %; a fit with offset, 0.093 × count + 4 Hz, fits equally well). km/h needs the reluctor tooth count (unknown). Standstill reads 124 (0x7C) or 130 (0x82) per wheel on that car, not always 124; no direction information. CANDIDATE."
   },
   {
     "name": "abs_sensor_fr",
@@ -131,7 +131,7 @@
       1.5,
       3.0
     ],
-    "source": "21 50@0 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL unplugged alone → @1 = 00 (21 50 = 72 00 72 72) with fault bit 5.5 current (issue #3, 2026-11-26), so RL is measured, not inferred. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering."
+    "source": "21 50@0 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL unplugged alone → @1 = 00 (21 50 = 72 00 72 72) with fault bit 5.5 current (issue #3, 2026-11-26), so RL is measured, not inferred. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering. A second car agrees at axle level: on a Defender Td5 (issue #6, 2026-12-19), turning the front axle dipped @0 and @2, turning the rear axle dipped @1 and @3 (rest 76 75 76 76)."
   },
   {
     "name": "abs_sensor_rl",
@@ -146,7 +146,7 @@
       1.5,
       3.0
     ],
-    "source": "21 50@1 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL unplugged alone → @1 = 00 (21 50 = 72 00 72 72) with fault bit 5.5 current (issue #3, 2026-11-26), so RL is measured, not inferred. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering."
+    "source": "21 50@1 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL unplugged alone → @1 = 00 (21 50 = 72 00 72 72) with fault bit 5.5 current (issue #3, 2026-11-26), so RL is measured, not inferred. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering. A second car agrees at axle level: on a Defender Td5 (issue #6, 2026-12-19), turning the front axle dipped @0 and @2, turning the rear axle dipped @1 and @3 (rest 76 75 76 76)."
   },
   {
     "name": "abs_sensor_fl",
@@ -161,7 +161,7 @@
       1.5,
       3.0
     ],
-    "source": "21 50@2 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL unplugged alone → @1 = 00 (21 50 = 72 00 72 72) with fault bit 5.5 current (issue #3, 2026-11-26), so RL is measured, not inferred. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering."
+    "source": "21 50@2 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL unplugged alone → @1 = 00 (21 50 = 72 00 72 72) with fault bit 5.5 current (issue #3, 2026-11-26), so RL is measured, not inferred. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering. A second car agrees at axle level: on a Defender Td5 (issue #6, 2026-12-19), turning the front axle dipped @0 and @2, turning the rear axle dipped @1 and @3 (rest 76 75 76 76)."
   },
   {
     "name": "abs_sensor_rr",
@@ -176,7 +176,7 @@
       1.5,
       3.0
     ],
-    "source": "21 50@3 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL unplugged alone → @1 = 00 (21 50 = 72 00 72 72) with fault bit 5.5 current (issue #3, 2026-11-26), so RL is measured, not inferred. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering."
+    "source": "21 50@3 u8×0.02 V. Decoding PROVEN 2026-08-20 (all ~2.3 V steady). Wheel order FR, RL, FL, RR, from a sensor-unplug test on a 1999/2000 D2 V8 (GitHub issue #3, kiwi6068, 2026-11-25). 21 50 baseline 72 72 71 72; FR unplugged → @0 = 00; FL → @2 = 00; RR → @3 = 00; RL unplugged alone → @1 = 00 (21 50 = 72 00 72 72) with fault bit 5.5 current (issue #3, 2026-11-26), so RL is measured, not inferred. It is the same index order as the sensor fault bits 5.4–5.7 (064–067) and RSW's sensor code numbering. A second car agrees at axle level: on a Defender Td5 (issue #6, 2026-12-19), turning the front axle dipped @0 and @2, turning the rear axle dipped @1 and @3 (rest 76 75 76 76)."
   },
   {
     "name": "neutral_gear",

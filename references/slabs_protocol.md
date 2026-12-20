@@ -352,6 +352,33 @@ FTDI cable on macOS produced a 3–6 ms pulse and SLABS never answered.
   - `21 57` = `05 0F 0F 0F`
   - `21 43` = `7C 00` ×4 at standstill
 
+### Third car: a Defender Td5 Wabco unit at 0x29 (GitHub issue #6, 2026-12-19)
+The owner (stoeppke) read the ABS unit of a Defender Td5 (Germany) at 0x29 with his own
+read-only script on a Pi Zero 2 W and an FT232 K-line interface (fast init 25/25 ms), with a
+2-channel scope on the wheel sensors on the same clock. So the Defender's ABS is a SLABS-family
+Wabco unit answering the same services, even without the air suspension side.
+- **Bus sharing:** the engine ECU's session had to be ended first (`20`, `82`, then ~12 s
+  silence), otherwise both ECUs answered and the replies collided. That matches our rule that
+  every module is ended with `82` before the next one.
+- **`1A 8A`:** `5a 8a 01 15 44 60 44 07 50 ff 33 10 00 67 61 ff 00 10 00 00 00 00 00 ff 00 00 71 00`.
+  td5-launcher's 1999 Defender: `5a 8a 00 37 44 60 44 07 50 ff 33 10 05 78 84 ff 08 08 …`.
+- **`21 47` / `21 11` are 12 bytes**, not 16 as on the D2. The decoder and the hold loop accept
+  12-byte blocks (`MIN_FAULT_BLOCK_LEN`). Stored on that car: bits 1.2, 7.4, 7.6, not decoded.
+  Bit 5.5 went current right after scope probes were clipped onto the rear-left sensor wires
+  and cleared by itself later. That fits 5.5 = RL (065) weakly.
+- **`21 43` order: front pair @0/@2, rear pair @4/@6** (one axle lifted at a time; left/right
+  open). u16le confirmed in motion (values above 255 carry into the high byte). Scale ≈ 0.100 Hz
+  of sensor frequency per count from 12 single-shot scope frames, 24–83 Hz, ±10 % (a fit with
+  offset, 0.093 × count + 4 Hz, fits equally well). Standstill per wheel is 124 or 130, never all
+  four at 124 in ~2,170 frames. Values just above 130 (131, 133) appeared with slow hand turning,
+  so ≤ 130 is "still" on that car.
+- **`21 50`** at rest `76 75 76 76` (≈2.25 V; the scope reads 2.2–2.6 V DC on each wire). Front
+  axle turning dips `@0`/`@2`, rear `@1`/`@3`: agrees with FR, RL, FL, RR at axle level.
+- **Sensor signal:** both wires sit at the ECU's bias and carry the same sine in antiphase, so
+  never ground one wire when scoping. On that car the front sensors give about a third of the
+  rear amplitude at the same frequency (likely air gap), with no fault logged. A session held
+  45 min without a drop at 1 Hz `21 43`, `21 50` every 5 s and `21 47` every 30 s.
+
 ## Actuators / tests — StartRoutine `31 xx` → response `71 xx 20`
 **This is the write/control protocol.** All respond `71 <rid> 20`.
 | Command | Function |

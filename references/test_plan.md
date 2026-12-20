@@ -186,6 +186,15 @@ for `21 43`, so this test now only checks `21 43`.
   handbrake and the chocks). That result is not valid; redo it.
 - **RL check done (2026-11-26, issue #3).** RL alone unplugged → `21 50` = `72 00 72 72` and
   bit 5.5 current. `21 50`@1 = RL is measured now, not inferred. `21 43` still needs the jack test.
+- **Axle-level result on a Defender (2026-12-19, issue #6, stoeppke).** One axle lifted at a time,
+  both wheels turned by hand: front → `21 43`@0/@2, rear → @4/@6. That is "any other field
+  moves", so per the rule above `21 43` was fixed alone: the store now has FR@0, FL@2, RR@4,
+  RL@6, still kandidat, with left/right inside each pair assumed (the reference tool's screen
+  labels and td5-launcher agree on FR, FL, RR, RL). `21 50` agreed with FR, RL, FL, RR at axle level.
+  **What is left, on a D2:** (1) lift one axle, turn it, and check that the same pair moves as on
+  the Defender. (2) The one-wheel setup above for left/right. Decision rule for (1), written
+  2026-12-20: front → @0/@2 and rear → @4/@6 → the axle order holds on the D2. Any other pair →
+  the D2 unit differs from the Defender's; record it and map the D2 on its own.
 
 #### T-23 `[idle]` `[drive]` — SLABS hold: does a held session survive driving? (fault onset order)
 **Why.** The owner's "four amigos" (ABS/TC/HDC + red brake lamp) light intermittently on most
@@ -524,9 +533,10 @@ unchanged (`references/portabilitet_andra_bilar.md`, target 1). Evidence so far 
 openhood (github.com/tuffjocke/openhood, issue #1, 2026-11-24) read a 1999 Defender with an
 early MSB ECU (EU2) with the same services, and its `21 1B` came back in the 10-byte form
 (supply@8) that the signal store now handles by length. Our own tool has never run on a
-Defender. The rest of the car is different: no SLABS (no air suspension; a Wabco ABS with
-traction control on some cars, address unknown), no Valeo BCU, no ACE, no EAT, and on most
-cars no airbag. So only the engine is in scope.
+Defender. The rest of the car is different: no air suspension, no Valeo BCU, no ACE, no EAT,
+and on most cars no airbag. So only the engine is in scope. (Update 2026-12-19, issue #6: the
+Defender's Wabco ABS answers at **0x29** with the same SLABS services, 12-byte fault blocks; see
+`slabs_protocol.md`, "Third car". So `verify_ecu.py slabs` is meaningful on a Defender with ABS.)
 
 **Procedure.** Ignition ON (position II), engine off, car stationary, nothing else on the
 OBD port. Read only.
@@ -534,8 +544,8 @@ OBD port. Read only.
    model year, EU2 or EU3 if known, and the ECU part number from its label (NNN…/MSB…).
 2. If step 1 passes: `PYTHONPATH=src python3 tools/dashboard.py --serial auto`, start the
    engine, and compare rpm, coolant and boost against the cluster. A screenshot is enough.
-3. Do not run `verify_ecu.py slabs`/`bcu`/`airbag`. Those modules aren't on the car, and a
-   silent result says nothing.
+3. Do not run `verify_ecu.py bcu`/`airbag`. Those modules aren't on the car, and a silent result
+   says nothing. `verify_ecu.py slabs` is fine on a car with ABS (issue #6).
 
 **Decision rule (written 2026-12-04, before the test).**
 - **Fast init 0x13 answers, security unlocks and `21` reads decode plausibly** → the engine

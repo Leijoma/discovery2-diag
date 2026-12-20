@@ -20,10 +20,10 @@ from typing import Callable
 
 from ..kline.kline import KLineError
 from ..kwp2000.kwp2000 import KWP2000Error
-from .faults import FAULT_BLOCK_LEN, SLABS_FAULT_BITS
+from .faults import FAULT_BLOCK_LEN, MIN_FAULT_BLOCK_LEN, SLABS_FAULT_BITS
 from .slabs import Slabs
 
-WHEEL_SPEEDS_LID = 0x43   # 21 43: four u16le, decoding belagt; scale + wheel order kandidat (T-14)
+WHEEL_SPEEDS_LID = 0x43   # 21 43: four u16le, decoding belagt; scale + wheel order kandidat (T-14, issue #6)
 
 CUR, KEEPALIVE, AUX = "cur", "3e", "aux"
 # At 1 Hz: current faults every 2 s, bare 3E and an AUX read every 4 s.
@@ -102,8 +102,10 @@ class SlabsHold:
 
         The first read of a session is the baseline: bits already set are reported with
         ``base=True`` so they are never mistaken for an onset that was observed live."""
-        if len(data) < FAULT_BLOCK_LEN:
-            return []  # a short read is noise, not a fault change (same rule as the ESP node)
+        if len(data) < MIN_FAULT_BLOCK_LEN:
+            # A short read is noise, not a fault change. 12 bytes is a real block on the
+            # Defender's unit (issue #6); the D2's is 16.
+            return []
         data = bytes(data[:FAULT_BLOCK_LEN])
         prev = self._prev.get(block)
         base = prev is None
