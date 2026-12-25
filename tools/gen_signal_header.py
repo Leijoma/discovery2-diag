@@ -37,8 +37,9 @@ _FIELDS = [
     ("fuel_c",        "fuel_temp"),
     ("throttle_v",    "accel_way1"),
     ("map_bar",       "manifold_press"),
-    ("maf",           "maf"),          # ECU MODELLED air mass (uses IAT)
-    ("maf_raw",       "maf_sensor"),   # PHYSICAL MAF sensor (1C@4) — is it ever alive? free: 1C already read
+    ("air_mass_model", "air_mass_model"),  # ECU air-mass value (1D@4), raw; not the sensor
+    ("maf_sensor",    "maf_sensor"),   # PHYSICAL MAF sensor (1C@4), kg/h, belagt (T-01). New names
+                                       # for both: Influx "maf" (= 1D@4) and "maf_raw" (= 1C@4) end 2026-12-25.
     ("inj_mg",        "injection_qty"),
     ("egr_pct",       "egr_modulator"),
     ("wastegate_pct", "wastegate_modulator"),

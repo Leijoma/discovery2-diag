@@ -37,7 +37,7 @@ TD5_MENU = [
         {"name": "9. Coolant Temp (°C)", "status": "ok", "ref": "21 1A@0", "lid": "1a", "sig": "coolant_temp"},
         {"name": "10. Fuel Temp (°C)", "status": "ok", "ref": "21 1A@12", "lid": "1a", "sig": "fuel_temp"},
         {"name": "11. Air Inlet Temp (°C)", "status": "ok", "ref": "21 1A@4 (scale not car-confirmed)", "lid": "1a", "sig": "air_temp"},
-        {"name": "12. Air Flow (kg/hr)", "status": "maybe", "ref": "21 1D u16@4 — MAF, field proven (r=0.95 vs rpm×MAP); scale candidate", "lid": "1d", "sig": "maf"},
+        {"name": "12. Air Flow (kg/hr)", "status": "ok", "ref": "21 1C u16@4 ×0.1 kg/h — MAF sensor, proven on the reference car (T-01, 2026-12-25)", "lid": "1c", "sig": "maf_sensor"},
         {"name": "13. Ambient Pressure (kPa)", "status": "ok", "ref": "21 23", "lid": "23", "sig": "ambient_press_1"},
         {"name": "14. Manifold Turbo Pressure (kPa)", "status": "ok", "ref": "21 1C@0 — CONFIRMED 2026-08-03", "lid": "1c", "sig": "manifold_press"},
         {"name": "15. EGR Modulator (%)", "status": "maybe", "ref": "21 1D@15 u8 (candidate)", "lid": "1d", "sig": "egr_modulator"},

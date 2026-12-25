@@ -349,19 +349,16 @@
     "source": "21 1D byte17 u8 x(100/255) = Wastegate Modulator % (boost-control duty). Confirmed across four drives 2026-08-21/22: rises with boost (r=0.85 vs MAP) but is NOT MAP itself (1D@4 is MAP, r=0.995). Baseline ~15 raw (~6%), tops 25-82 raw (~10-32%) scaling with drive intensity - matches the published band (0% idle, 20-40% boost, max ~40%). Position matches the Nanocom fuelling-page order. Candidate scaling (100/255)."
   },
   {
-    "name": "maf",
+    "name": "air_mass_model",
     "lid": "1D",
     "offset": 4,
     "kind": "u16",
-    "scale": 0.1,
-    "bias": -515.0,
-    "unit": "kg/hr",
+    "scale": 1.0,
+    "bias": 0.0,
+    "unit": "",
     "confidence": "kandidat",
-    "limits": [
-      0,
-      700
-    ],
-    "source": "21 1D u16@4 (big-endian) = the ECU's air-mass value. FIELD proven (r=+0.95 vs rpm*MAP over a full WOT pull, raw log 2026-08-21). BUT this is almost certainly a MODELLED (speed-density) air mass, NOT the physical MAF sensor: the reference car has 'air flow circuit (Current)' as a live fault and the MEASURED MAF (1C@4) reads 0 = dead sensor. The high rpm*MAP correlation is exactly what a modelled substitute looks like. So a plausible value here (idle ~53 kg/h) is NOT evidence the sensor is healthy - the dashboard shows a modelled value under a 'maf' name. scale/bias = provisional 2-point fit (idle ~60, 2000 rpm ~190 kg/h), never solid. T-01 in references/test_plan.md confirms 1C@4=measured on a healthy MAF and will then rename this field to a modelled air mass."
+    "limits": null,
+    "source": "21 1D u16@4 (big-endian), RAW. The ECU's own air-mass value, NOT the MAF sensor (that is maf_sensor, 21 1C@4, T-01 resolved 2026-12-25). Field proven: r=+0.95 vs rpm*MAP over a WOT pull (2026-08-21) and r=0.993 vs the new MAF sensor (2026-12-25). But it is not kg/h: raw ~6140 at idle (sensor 63.7 kg/h) and ~6780 at 2100 rpm (sensor 211 kg/h), far from proportional. Possibly a per-stroke or target air mass for EGR control (raw/10 is in the range of mg/stroke), unproven. The old 2-point kg/hr scale (x0.1, -515) was invented to make it look like a MAF and has been dropped. Was named 'maf' until 2026-12-25. CANDIDATE."
   },
   {
     "name": "maf_sensor",
@@ -375,7 +372,7 @@
       0,
       700
     ],
-    "source": "21 1C@4 = PHYSICAL MAF sensor (hot-film), u16 x0.1 kg/h. Proven on a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit fe0f52a, 2026-10-04) once its 'air flow circuit' fault was cleared: idle 760 rpm -> 47.8, 1575 -> 114.3, 2600 -> 215.4 kg/h (stationary revs in P), and BinOwl_Td5Gauge names the same offset and scale. On the reference car the sensor is faulted and reads 0, so this car can't confirm it yet. 21 1C@4 = PHYSICAL MAF sensor (hot-film, 3-wire). Faulted on the reference car (reads 0/stuck) — logged RAW to confirm whether it EVER responds to airflow, vs the 1D@4 MODELLED air mass. Separate upstream IAT feeds the model. 2026-08-29."
+    "source": "21 1C@4 = PHYSICAL MAF sensor (hot-film), u16 x0.1 kg/h. PROVEN on the reference car 2026-12-25 right after a new MAF was fitted (T-01): idle 775 rpm -> 63.7 kg/h (2.09 V), 2103 rpm -> 211 kg/h (3.43 V), r=0.999 vs rpm over 256 reads, cold engine, 7 °C air; the old sensor read 0 with 'air flow circuit' current. Also proven on a second D2 Td5 (D2-JW, automatic; James Wright, github.com/openostler/ostler-pack-lr-d2, MIT-era commit fe0f52a, 2026-10-04): idle 760 rpm -> 47.8, 1575 -> 114.3, 2600 -> 215.4 kg/h, and BinOwl_Td5Gauge names the same offset and scale."
   },
   {
     "name": "brake_switch_2",

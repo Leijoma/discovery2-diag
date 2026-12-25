@@ -43,33 +43,6 @@ Updated 2026-11-12.
 
 ### P1 — Td5 air/boost mapping (the biggest open question)
 
-#### T-01 `[idle]` `[drive]` — Is `21 1C`@4 the measured MAF?
-**Question.** `1C`@4 sat in the store as the unscaled `maf_raw` candidate until commit
-`bba77a9` moved `maf` to `1D`@4 with a provisional 2-point calibration.
-BinOwl_Td5Gauge names `1C`@4 as MAF, u16/10 kg/h. In our logs `1C`@4 is zero in
-502/503 samples (rare junk blips up to 51080) across idle, load and >2500 rpm — but
-the reference car has `air flow circuit (Current)` live, so a dead sensor reading zero with
-occasional garbage is exactly what we would expect. That would make `1D`@4 a
-*modelled* air mass shown under a measured name. Background:
-`references/td5_externa_fynd.md`.
-
-**Setup.** Td5 session, CSV logging + raw log on. Read the **whole** `21 1C` block
-(8 data bytes), not just @0 — and log `1D`@4 in the same cycle.
-
-**Procedure.** Idle 30 s → hold ~2000 rpm 30 s → one full-load pull if driving.
-Best case: do it on a Td5 with a healthy MAF, or after the air-flow fault is fixed.
-
-**Decision rule.**
-- `1C`@4 non-zero and roughly 55–65 kg/h at idle, ~185–200 at 2000 rpm →
-  `1C`@4 = **MAF (belagt)**; `1D`@4 gets renamed to a modelled air mass and its
-  invented scale/bias dropped.
-- `1C`@4 still zero-with-blips while `1D`@4 tracks load → consistent with the dead
-  sensor; **inconclusive**, both stay `kandidat`. Do not "fix" it by rescaling.
-- `1C`@4 moves but nowhere near kg/h → it is something else. Record the range and
-  stop guessing at a scale.
-- Fastest possible answer: **T-19** — one MAF reading off a reference tool screen
-  settles it without any of the above.
-
 #### T-02 `[drive]` — Cross-check the two wastegate mappings
 **Question.** We have `1D`@17 (u8 ×100/255 %, `kandidat`). BinOwl and SimonRafferty
 independently claim `21 38` = wastegate modulator (u16/1000 %). Our idle capture has
@@ -589,6 +562,22 @@ Implemented, addressed framing at `0x5B`, read-only by construction, **never ver
 against the car**. A single successful establish + read-faults is all that is needed.
 ⚠️ Read only. No outputs.
 
+**First attempt (2026-12-25, reference car, Mac + KKL, SRS lamp lit).** No answer at all on
+`0x5B`: 30 slow-init attempts, not even a `55` sync. Tried with the engine running (3 + 6
+attempts, 2 s and 20 s apart), with the ignition in II and the engine off (6 attempts, 20 s
+apart), and straight through an ignition off → on (12 attempts, 3 s apart). In the same session
+the BCU answered a 5-baud init to `0x40` at once (`E5 8F`), so the cable and our slow-init path
+worked. Inconclusive for our code: the module itself was silent. The reference tool reached it
+on 2026-08-09 (`logs/faultread-20260809.log`; it too needed 4–5 inits ~20 s apart), when it held
+004 + 022 "open circuit intermittent", cleared 2026-08-10. The lamp is lit again now.
+**Decision rule for the next try (written 2026-12-25):** first check the SRS fuse and, battery
+disconnected, the module connector.
+- **Fuse or connector at fault, fixed, and `0x5B` answers** → run the read. That verifies T-18,
+  and the faults tell what lit the lamp.
+- **Power fine but `0x5B` still silent** → the module or its K-line wire. Next is a reference
+  tool on the car: if it can't reach the module either, it's the car; if it can, sniff it and
+  compare its init timing with ours.
+
 #### T-28 `[key-on]` — Webasto FBH (Thermo Top Z): does it answer W-Bus on OBD pin 13?
 **Question.** The FBH's diagnostic wire goes to OBD **pin 13**, not the shared K-line, and it
 speaks Webasto W-Bus (2400 8E1), not KWP2000 (`references/webasto_fbh.md`). Does it answer, and
@@ -676,7 +665,7 @@ order**:
 - SLABS → SLS Inputs (L/R height, sensor supply, L/R volts, exhaust valve, compressor
   relay) → vs `21 53/54/55`
 - TD5 → Settings → Feature/config → solves T-09
-- TD5 → the MAF/air-flow live value → **settles T-01 directly**
+- TD5 → the MAF/air-flow live value (T-01 is resolved, 2026-12-25; a reference reading would only confirm the scale)
 
 #### T-20 — Fault read across all modules
 Per-module checklist with the exact wording to note down:
@@ -701,6 +690,17 @@ rows with a `comms_glitch` marker and classify in the analysis. Detail in `TODO.
 
 Move items here with the date and what actually settled them — including the ones that
 came back inconclusive, so we do not re-run them blind.
+
+- **2026-12-25 — T-01: `21 1C`@4 is the measured MAF.** A new MAF sensor was fitted on the
+  reference car. Mac + KKL, engine running from cold, 7 °C air, rpm + the whole `21 1C` block +
+  `21 1D` logged in the same cycle, 256 reads. Idle 775 rpm → **63.7 kg/h** (2.09 V), 2103 rpm →
+  **211 kg/h** (3.43 V, ≈200 at 2000), r = 0.999 against rpm. That is the decision rule's first
+  case: `maf_sensor` (`1C`@4) is belagt on this car too, and `1D`@4 was renamed `air_mass_model`
+  with the invented kg/hr scale dropped (raw ~6140 idle, ~6780 at 2100 rpm; r = 0.993 against the
+  sensor, unit unknown). Influx field names changed with it: the node now logs `maf_sensor` and
+  `air_mass_model`, so the old `maf` (= 1D@4) and `maf_raw` (= 1C@4) series end here. After the
+  test the engine faults were cleared (air flow circuit Logged Low, IAT Logged High, overboost
+  Logged, bits 15.2/15.6/15.7); only `byte25.bit5` stayed, so it is likely a status bit, not a fault.
 
 - **2026-11-29 — T-16 + T-27: what the BCU gives without auth, and why the lamps are out of
   reach.** Mac + KKL, `tools/bcu_car_test.py`, node off the bus. The BCU (`0x40`, 5-baud) answered

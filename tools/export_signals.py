@@ -29,7 +29,7 @@ ANNOT: "dict[str, tuple[str, str]]" = {
     "accel_way3":     ("kandidat", "21 1B@4; third voltage track, scale not confirmed (0 V in capture)"),
     "accel_supply":   ("belagt", "21 1B@6 u16/1000 V (5V reference)"),
     "manifold_press": ("belagt", "21 1C@0 u16/10000 bar; CONFIRMED 2026-08-03 (1.0→1.2 bar)"),
-    "maf":            ("kandidat", "21 1D u16@4; MAF field proven (r=0.95 vs rpm×MAP, WOT 2026-08-21); kg/hr scale candidate"),
+    "air_mass_model": ("kandidat", "21 1D u16@4 raw; ECU air-mass value, not the sensor and not kg/h (T-01, 2026-12-25)"),
     "injection_qty":  ("belagt", "21 1D@6 u16 ×0.01 mg/stroke"),
     "egr_modulator":  ("kandidat", "21 1D@15 u8 ×100/255 % duty"),
     "wastegate_modulator": ("kandidat", "21 1D@17 u8 ×100/255 % duty"),

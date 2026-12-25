@@ -53,30 +53,30 @@ Offsets are into the data field returned after the echoed identifier. Scale/bias
 | accel_way3 | 21 1B@4 | u16 ×0.001 | V | 🟢 | 0–5.1 (Euro 3 only) |
 | accel_supply | 21 1B@6 | u16 ×0.001 | V | 🟢 | 4.9–5.1 |
 | manifold_press (MAP/boost) | 21 1C@0 | u16 ×0.0001 | bar | 🟢 | 0.8–2.6 |
-| maf_raw | 21 1C@4 | u16 ×1.0 | — | 🟡 | status field, **not** airflow |
-| **maf (mass air flow)** | **21 1D@5** | **u8 ×1.0** | **kg/hr** | 🟢 | **55–65 idle → 185–200 @2000** |
+| **maf_sensor (mass air flow)** | **21 1C@4** | **u16 ×0.1** | **kg/h** | 🟢 | **55–65 idle → 185–200 @2000** |
+| maf_sensor_v | 21 1C@6 | u16 ×0.001 | V | 🟡 | ~2.1 idle → ~3.4 @2100 |
+| air_mass_model | 21 1D@4 | u16, raw | — | 🟡 | ECU air-mass value, not kg/h |
 | injection_qty | 21 1D@6 | u16 ×0.01 | mg/stroke | 🟢 | 11 idle · 24 load · 4.7 overrun (fuel cut) — scale ×0.01 🟡 |
 | rpm_error | 21 21@0 | s16 ×1.0 | rpm | 🟢 | −300–300 (idle only) |
 | ambient_press_1 | 21 23@0 | u16 ×0.0001 | bar | 🟢 | 0.8–1.1 |
 | ambient_press_2 | 21 23@2 | u16 ×0.0001 | bar | 🟢 | 0.8–1.1 |
 | balance_1…5 (cylinder) | 21 40@0,2,4,6,8 | s16 ×1.0 | — | 🟢 | −12–12 |
 
-### MAF — how it was found, and why it's Proven 🟢
+### MAF — the sensor is `21 1C`@4 (Proven 🟢, 2026-12-25)
 
-The real mass-air-flow reading is **a single byte** at `21 1D` byte 5, in **kg/hr
-directly**. Found 2026-08-21 by logging a rev sweep and binning every byte against
-rpm: `1D` byte 5 read **69 at idle → 184 at ~2000 rpm** (2.7×), matching the
-published Td5 reference tool ranges (idle 55–65, 2000 rpm 185–200, high load 3000 rpm
-550–600, overboost cut ~618–650). The sensor on the reference car is **healthy** (12 V feed
-on pin 3, pin1–2 = 17 kΩ, live signal tracks load). Ekaitza_Itzali's sniff logs
-independently label the `21 1D` block "fuel-usage params", corroborating the block.
+The hot-film MAF sensor reads at **`21 1C`@4, u16 ×0.1 kg/h**, with its signal voltage at
+`@6` (u16 mV, 🟡). Proven on the reference car right after a new sensor was fitted (test T-01):
+idle 775 rpm → **63.7 kg/h** (2.09 V), 2103 rpm → **211 kg/h** (3.43 V), r = 0.999 against rpm
+over 256 reads. That matches the published Td5 reference ranges (idle 55–65, 2000 rpm 185–200)
+and a second D2 Td5 (D2-JW: idle 47.8, 2600 rpm 215 kg/h). BinOwl_Td5Gauge names the same
+offset and scale.
 
-> ⚠️ Attribution: the scale (raw = kg/hr) is matched to *published forum ranges*,
-> not a reference tool reading on the reference car itself. Identification is strong; the scale may
-> want fine-tuning against a live factory-tool value.
-
-`maf_raw` (`1C@4`) is **not** airflow — it reads a constant ~48 key-on and 0 while
-running (the opposite of MAF); it is an unidentified status/mode field.
+**History, so nobody repeats it.** The old sensor on the reference car was dead: `1C`@4 read 0
+with "air flow circuit" current. With nothing at `1C`@4, an air-mass-like value in `21 1D` was
+taken for the MAF and given a scale fitted to forum ranges. That value (`21 1D`@4, now
+`air_mass_model`) is the ECU's own air-mass figure. It tracks load (r = 0.95 vs rpm×MAP,
+r = 0.993 vs the new sensor) but isn't kg/h: raw ~6140 at idle and ~6780 at 2100 rpm, while the
+sensor goes 64 → 211 kg/h. What its unit is stays open.
 
 ### ⚠️ ext_temp is a phantom 🟡→ghost
 
@@ -132,4 +132,4 @@ an ordinary drive log with `tools/raw_analyze.py`.
 | Digital inputs / switches **(partial 🟡)** | `21 1E` confirmed to carry switch bits; **`1E` byte0 bit0 = brake pedal** (proven — activated at every stop, 2026-08-21). `21 36` now polled too (second switch block per Ekaitza). A/C / handbrake / clutch not yet pinned. | A **dedicated stationary capture** (one switch at a time, no driving) to map each remaining bit cleanly. |
 | VIN / ECU identity | `1A 87` VIN, `1A 9A` ECU type (from Ekaitza). | Add the read; confirm the format. |
 | Other `1D` / `1E` / `1F` / `20` bytes | Respond and some move with rpm. | Map against known values. |
-| `maf_raw` (1C@4) meaning | Constant ~48 off / 0 running. | Identify what this status field actually is. |
+| `air_mass_model` (1D@4) unit | ECU air-mass value, tracks load, not kg/h. | Find its unit (per stroke? EGR target?). |

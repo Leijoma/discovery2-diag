@@ -137,6 +137,10 @@ once, and the dashboard is currently showing a modelled value under a measured n
 healthy MAF, or on the reference car once the air-flow fault is fixed) and T-02 (`21 38` vs
 `1D`@17 over a boost pull).
 
+**Settled 2026-12-25 (T-01):** with a new MAF fitted on the reference car, `1C`@4 reads 63.7 kg/h
+at idle and 211 kg/h at 2100 rpm. `1C`@4 is the measured MAF (belagt), and `1D`@4 is renamed
+`air_mass_model` (raw, unit unknown).
+
 ## Do NOT copy
 Their L/h formula is `mg/stroke × rpm × 2.5 × 60 / 1e6 × 0.83`. The density
 belongs in the denominator (kg/h → L/h is ÷0.832), so theirs reads ~45 % low.
