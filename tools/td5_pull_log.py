@@ -38,25 +38,38 @@ COLUMNS = ["t", "rpm", "manifold_press", "maf_sensor", "maf_sensor_v", "injectio
            "accel_pedal_pct", "speed", "coolant_temp", "air_temp"]
 
 CUT_DROP = 0.25      # injection falls by at least this fraction between two reads …
-PEDAL_HELD_V = 0.10  # … while accelerator track 1 moves less than this (pedal held)
-LOAD_MIN_MG = 20.0   # and the read before was a real load, not idle or overrun
+PEDAL_MIN_PCT = 50.0   # … with the pedal well down (a pull, not part-throttle modulation) …
+PEDAL_HELD_PCT = 5.0   # … and moving less than this over the two reads before the cut and at it
+LOAD_MIN_MG = 20.0     # and the read before was a real load, not idle or overrun
+RPM_MIN = 1000.0       # an engine stalling or being switched off is not a cut
+RPM_MAX = 6000.0       # single garbled rpm reads (63616 seen 2026-12-26) are dropped
+
+# Pedal and injection come from different LIDs, read ~0.5 s apart. On 2026-12-26 a lift-off
+# showed up as the pedal going 81 % → 8 % one read *before* injection fell, so comparing only
+# the two reads around the drop called it "pedal held". The pedal is now checked over three reads
+# (i-2, i-1, i) and must stay ≥ PEDAL_MIN_PCT throughout; accel_pedal_pct is used instead of the
+# raw track voltage because that is what the ECU acts on.
 
 
 # ---- pure helpers (tested in tests/test_td5_pull_log.py) ----------------------------- #
 def find_cuts(rows: "list[dict]") -> "list[dict]":
     """Fuel cuts under a held pedal: one event per read where injection_qty fell ≥CUT_DROP from
-    the previous read, the previous read was ≥LOAD_MIN_MG, and accel_way1 moved < PEDAL_HELD_V.
+    the previous read, the previous read was ≥LOAD_MIN_MG, rpm is RPM_MIN..RPM_MAX, and the pedal
+    stayed ≥PEDAL_MIN_PCT and within PEDAL_HELD_PCT over reads i-2..i.
     Each event carries the boost at the cut and the highest boost in the second before it, so an
     overboost cut (boost peaks, then fuel drops) stands out from a fuel-delivery problem."""
     out = []
-    for i in range(1, len(rows)):
+    for i in range(2, len(rows)):
         a, b = rows[i - 1], rows[i]
         try:
             qa, qb = float(a["injection_qty"]), float(b["injection_qty"])
-            held = abs(float(b["accel_way1"]) - float(a["accel_way1"])) < PEDAL_HELD_V
+            rpm = float(b["rpm"])
+            pedal = [float(r["accel_pedal_pct"]) for r in rows[i - 2:i + 1]]
         except (KeyError, TypeError, ValueError):
             continue
-        if qa >= LOAD_MIN_MG and held and qb <= qa * (1 - CUT_DROP):
+        held = min(pedal) >= PEDAL_MIN_PCT and max(pedal) - min(pedal) < PEDAL_HELD_PCT
+        if (qa >= LOAD_MIN_MG and held and RPM_MIN <= rpm <= RPM_MAX
+                and qb <= qa * (1 - CUT_DROP)):
             window = [r for r in rows[:i + 1]
                       if r.get("manifold_press") is not None and b["t"] - r["t"] <= 1.0]
             out.append({"t": b["t"], "rpm": b.get("rpm"), "inj_from": qa, "inj_to": qb,
@@ -71,6 +84,8 @@ def summarise(rows: "list[dict]") -> "list[str]":
         return ["no data"]
     def peak(k):
         vals = [float(r[k]) for r in rows if r.get(k) is not None]
+        if k == "rpm":
+            vals = [v for v in vals if v <= RPM_MAX]
         return max(vals) if vals else None
     dur = rows[-1]["t"] - rows[0]["t"]
     lines = [f"{len(rows)} cycles in {dur:.0f} s ({len(rows) / dur if dur else 0:.1f}/s)",
