@@ -43,6 +43,27 @@ Updated 2026-11-12.
 
 ### P1 — Td5 air/boost mapping (the biggest open question)
 
+#### T-31 `[drive]` — Does the replacement MAF run out of range at full load?
+**Found 2026-12-26** (`tools/td5_pull_log.py`, log `logs/td5_pull_20261226_124746.csv`, three
+full-throttle pulls in a high gear, warm engine). The Delphi AF10253-12B1 fitted 2026-12-25 tracks
+load smoothly up to ~3600 rpm, but its signal (`21 1C`@6) reaches **4.95–5.0 V** there. At that
+point the ECU drops `21 1C`@4 to **0 kg/h** and logs **"air flow circuit (Logged High)"**, which
+was not in the fault memory before the drive. Example: 3623 rpm, 2.17 bar abs → 4.92 V,
+669 kg/h; 3724 rpm, 2.21 bar → 4.96 V, 0 kg/h. Injection stayed ~41 mg/stroke on the substitute
+value, so the engine pulled normally and the driver noticed nothing. A rough speed-density
+estimate (2.5 l, VE ~0.9, 2.3 bar, ~40 °C charge) gives ~600 kg/h at 3500 rpm where the sensor
+says ~650, and idle sat at the top of the reference range (63.7 of 55–65 kg/h), so the sensor
+probably reads **5–10 % high** and hits the rail early. Not proven: we have no second sensor's
+full-load voltage to compare with.
+**Procedure.** Same pull with an OE-equivalent sensor (Siemens VDO 5WK9607Z / MHK100620), or the
+old sensor if it is still alive, logged with `tools/td5_pull_log.py`; note `maf_sensor_v` and
+`maf_sensor` at 3500 rpm full load and the fault memory after.
+**Decision rule.** OE sensor stays clearly under 4.9 V at 3500–4000 rpm full load and logs no
+"air flow circuit" → the Delphi part reads high; record the limit in the docs and treat
+"Logged High" after full-load pulls as a sensor-quality sign, not a wiring fault. OE sensor also
+reaches ~5 V → that is how the Td5 MAF behaves at full load, and "Logged High" there is normal.
+Either way, record the ECU's cut-off voltage (≈4.95 V seen so far).
+
 #### T-02 `[drive]` — Cross-check the two wastegate mappings
 **Question.** We have `1D`@17 (u8 ×100/255 %, `kandidat`). BinOwl and SimonRafferty
 independently claim `21 38` = wastegate modulator (u16/1000 %). Our idle capture has
@@ -691,6 +712,30 @@ rows with a `comms_glitch` marker and classify in the analysis. Detail in `TODO.
 Move items here with the date and what actually settled them — including the ones that
 came back inconclusive, so we do not re-run them blind.
 
+- **2026-12-27 — Pumping above 3000 rpm: a failing T-MAP sensor, fixed by replacing it.**
+  The second logged drive on 2026-12-26 (`logs/td5_pull_20261226_145522.csv`) caught the
+  pumping at 15:08:45. At full pedal above 2800 rpm the ECU's commanded injection jumped between
+  41–45 mg/stroke and a fixed **~21–24 mg** in 25 of 87 reads, each time with boost at
+  2.31–2.41 bar abs (mean 2.37) and the wastegate duty pulled down, i.e. the ECU's own boost
+  limit cutting in and releasing. Commanded fuel falling rules out fuel delivery. In the same
+  drive the combined MAP/IAT sensor (C0567) misbehaved badly: MAP read exactly 1.000 bar (the
+  substitute value) in 26 of 87 full-load reads and IAT sat at 119.9 °C in 88 % of all reads.
+  The decision rule written before the next test: no cuts and a clean sensor after the swap →
+  the sensor; a clean sensor but cuts at the same boost → real overboost.
+  **Result 2026-12-27** (new MAP/IAT part 35122, faults cleared first,
+  `logs/td5_pull_20261227_135644.csv`, 54 full-pedal reads above 2800 rpm, up to 4310 rpm):
+  **0 cuts**, MAP never at 1.000, IAT 11–49 °C with no rail reads, boost peaking at
+  **2.29 bar abs** (2.1–2.27 at full load) against 2.42 before. The only injection dip is at
+  4310 rpm, the rev limiter. So the old sensor read roughly 0.1 bar high and noisy, and that
+  tripped the boost limit; turbo and wastegate are fine. The fault memory after the drive was
+  not read (the USB cable came out first).
+- **2026-12-26 — Pumping above 3000 rpm: not overboost.** First run of `tools/td5_pull_log.py`
+  (15 min, 1.7 reads/s, three full-throttle pulls to 3500–4000 rpm). Boost peaked at 2.34 bar
+  abs and was steady, injection eased smoothly from ~45 to ~41 mg/stroke with rpm, no fuel cut
+  with the pedal held, and "turbocharger over boosting" did not return after the 2026-12-25
+  clear. The driver felt no pumping on this drive, so the symptom is intermittent and still
+  unexplained; the logger is the tool for the next occurrence. Side finding: the MAF reaches
+  the ECU's range limit at full load, see T-31.
 - **2026-12-25 — T-01: `21 1C`@4 is the measured MAF.** A new MAF sensor was fitted on the
   reference car. Mac + KKL, engine running from cold, 7 °C air, rpm + the whole `21 1C` block +
   `21 1D` logged in the same cycle, 256 reads. Idle 775 rpm → **63.7 kg/h** (2.09 V), 2103 rpm →

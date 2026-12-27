@@ -71,6 +71,13 @@ over 256 reads. That matches the published Td5 reference ranges (idle 55–65, 2
 and a second D2 Td5 (D2-JW: idle 47.8, 2600 rpm 215 kg/h). BinOwl_Td5Gauge names the same
 offset and scale.
 
+**Top of the range (2026-12-26, open as test T-31).** At full load above ~3600 rpm the
+replacement sensor on the reference car (Delphi AF10253-12B1) reaches **~4.95–5.0 V** on `@6`.
+From there the ECU reports **0 kg/h** on `@4` and logs *air flow circuit (Logged High)*, while
+injection carries on from a substitute value. So a `maf_sensor` of 0 together with a high
+`maf_sensor_v` under load means "out of range high", not a dead sensor. Whether an OE sensor
+also gets there, or the Delphi part reads high, is not settled yet.
+
 **History, so nobody repeats it.** The old sensor on the reference car was dead: `1C`@4 read 0
 with "air flow circuit" current. With nothing at `1C`@4, an air-mass-like value in `21 1D` was
 taken for the MAF and given a scale fitted to forum ranges. That value (`21 1D`@4, now

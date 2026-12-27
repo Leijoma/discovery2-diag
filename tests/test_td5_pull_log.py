@@ -50,3 +50,32 @@ def test_missing_values_are_skipped_and_summary_handles_empty():
     assert p.summarise([]) == ["no data"]
     lines = p.summarise([_row(0.0, 40), _row(0.5, 40), _row(1.0, 10)])
     assert any("fuel cuts with the pedal held: 1" in s for s in lines)
+
+
+def test_run_stops_when_the_link_dies_and_writes_no_stale_rows(monkeypatch, tmp_path):
+    # 2026-12-27: cable pulled mid-run; the loop used to keep writing the last good values.
+    import d2diag.kline, d2diag.kwp2000, d2diag.td5, d2diag.transport
+
+    class _Td5:
+        reads = 0
+        def __init__(self, *a, **k): pass
+        def open(self): pass
+        def establish(self): pass
+        def release(self): pass
+        def read_faults(self):
+            if _Td5.reads > 8:
+                raise OSError("Device not configured")
+            return []
+        def read_lid(self, lid):
+            _Td5.reads += 1
+            if _Td5.reads > 8:                      # two good cycles of four LIDs, then dead
+                raise OSError("Device not configured")
+            return {"rpm": 800.0, "injection_qty": 5.0, "accel_pedal_pct": 0.0, "manifold_press": 1.0}
+
+    for mod, name in ((d2diag.td5, "Td5"), (d2diag.kline, "KLine"),
+                      (d2diag.kwp2000, "KWP2000"), (d2diag.transport, "SerialTransport")):
+        monkeypatch.setattr(mod, name, _Td5 if name == "Td5" else (lambda *a, **k: None))
+    out = tmp_path / "log.csv"
+    assert p.run("dummy", 30, str(out)) == 0
+    lines = out.read_text().splitlines()
+    assert len(lines) == 1 + 2                       # header + the two good cycles only

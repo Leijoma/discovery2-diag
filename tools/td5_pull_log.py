@@ -43,6 +43,11 @@ PEDAL_HELD_PCT = 5.0   # … and moving less than this over the two reads before
 LOAD_MIN_MG = 20.0     # and the read before was a real load, not idle or overrun
 RPM_MIN = 1000.0       # an engine stalling or being switched off is not a cut
 RPM_MAX = 6000.0       # single garbled rpm reads (63616 seen 2026-12-26) are dropped
+DEAD_CYCLES = 5        # stop when every read in this many cycles in a row has failed
+
+# On 2026-12-27 the USB cable was pulled mid-run: every read failed from then on, but the loop
+# kept writing rows with the last good values (72 000 stale rows in 4 s of wall time). The loop
+# now stops after DEAD_CYCLES all-failed cycles, and the fault read afterwards may fail too.
 
 # Pedal and injection come from different LIDs, read ~0.5 s apart. On 2026-12-26 a lift-off
 # showed up as the pedal going 81 % → 8 % one read *before* injection fell, so comparing only
@@ -122,6 +127,7 @@ def run(port: str, seconds: float, out_path: str) -> int:
             t0 = time.monotonic()
             last = {}
             n = 0
+            dead = 0
             try:
                 while time.monotonic() - t0 < seconds:
                     lids = list(FAST_LIDS)
@@ -130,11 +136,21 @@ def run(port: str, seconds: float, out_path: str) -> int:
                     if n % TEMP_EVERY == 0:
                         lids.append(TEMP_LID)
                     raw = []
+                    failed = 0
                     for lid in lids:
                         try:
                             last.update(td5.read_lid(lid))
                         except Exception as exc:  # noqa: BLE001 — one bad read must not end the pull
                             raw.append(f"{lid:02X}:err {type(exc).__name__}")
+                            failed += 1
+                    if failed == len(lids):
+                        dead += 1
+                        if dead >= DEAD_CYCLES:
+                            print(f"\nNo answer in {DEAD_CYCLES} cycles in a row "
+                                  "(cable out or ignition off), stopping.")
+                            break
+                        continue  # don't write a row of stale values
+                    dead = 0
                     row = {k: (round(last[k], 3) if k in last else None) for k in COLUMNS[1:]}
                     row["t"] = round(time.monotonic() - t0, 2)
                     row["raw"] = " ".join(raw)
@@ -148,7 +164,10 @@ def run(port: str, seconds: float, out_path: str) -> int:
                               end="", flush=True)
             except KeyboardInterrupt:
                 pass
-        print("\nFaults after:", td5.read_faults() or ["(none)"])
+        try:
+            print("\nFaults after:", td5.read_faults() or ["(none)"])
+        except Exception as exc:  # noqa: BLE001 — the log is already saved; say why and move on
+            print(f"\nFaults after: not read ({type(exc).__name__}: {exc})")
     finally:
         td5.release()  # 20/82 + close: never leave the link open
     print("\n".join(summarise(rows)))
