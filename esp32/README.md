@@ -202,6 +202,45 @@ commands or the debug prints:
   the node boots from app1, and writing only 0x10000 would be ignored. Tested 2026-11-22 (app only,
   17 s at 460800 baud). An esptool hard reset reports `reset=poweron`. OTA over WiFi still works.
 
+### FBH mode: Webasto heater on OBD pin 13 (2026-12-02)
+
+The fuel-burning heater speaks W-Bus (2400 8E1) on its own wire, OBD pin 13
+(`references/webasto_fbh.md`). For a first test the node's L9637D K pin is moved from pin 7 to
+pin 13, and `/fbh?mode=1` (persisted in NVS) makes the node a W-Bus reader (`wbus.h`). It sends
+**no Td5/SLABS traffic**. Each read wakes the bus (50 ms break) and opens UART2 at 2400 8E1,
+then closes it again.
+- **Reads:** a full read (identity, hours/starts, error list + details) at entry and every 10 min.
+  Status (on/off bits, temperature/voltage/flame/power, state) every 30 s.
+- **Logging:** each read goes to Influx as `fbh` with the raw replies in `raw`.
+- **Controls:** `/fbh` shows the last full read, `/fbh?read=1` reads now, `/fbh?mode=0` goes back
+  (move the wire back too). The heartbeat carries `fbh=1i`.
+- **Guard:** same as `tools/wbus_probe.py`; nothing that switches the heater or erases its
+  errors can be sent.
+
+### Clock at power-on: DS3231 (2026-11-29)
+
+The node boots from KL15 with no clock, and the Pi (no RTC) only sends a real `@T` once chrony has
+synced, a minute or more after power-on. Until then every line waits in the flash spill, and a
+drive that ends before any clock arrives loses its engine lines (`spill_untimed` counts them, in
+`/status` and the heartbeat). With a **DS3231** module on the aux I²C bus (SDA 21, SCL 22, 0x68,
+beside the ADS1115) the node reads the time at boot and stamps lines from the first second. The
+RTC is written back only from a trusted time: a `@T` step or an SNTP sync. Its own time is never
+written back, and a stopped oscillator (battery lost) is ignored. `/status` → `rtc`: 0 none,
+1 found, 2 set the clock at this boot. Without the module nothing changes.
+
+Build: `pio run -d esp32` (`esp32/platformio.ini`, platform pinned to espressif32 6.9.0, because
+8.x cannot build WireGuard-ESP32). Flash over the Pi: `esp32/flash_via_pi.sh esp32/.pio/build/node`.
+
+### No two points in one second (2026-11-29)
+
+Influx keeps one point per measurement + tag set + timestamp, and everything is written with
+precision=s. So two edges of the same series in one second (a wheel button pressed and released,
+an input that toggles, two SLABS bit edges in one poll, two Amigos marks) used to overwrite each
+other without a trace. `uniqueTs()` now gives such a line the next free second of its series.
+It is used for `mark`, `slabs_fault`/`slabs_hold`, `input`/`swc`/`aux` and spilled lines stamped
+after the clock arrives. A line older than the series' latest point (a spill flushed after live
+data) keeps its own time. The relay needs no change.
+
 ### Amigos mark
 
 The **Amigos** chip in the live page's header (or `/mark?lamps=3|4|0`) writes

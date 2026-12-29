@@ -39,12 +39,14 @@
 #include <Preferences.h>         // NVS — persist slabs_poll across reboots
 #include <lwip/netif.h>         // re-assert the WG netif as default route after a roam
 #include <esp_system.h>          // esp_reset_reason() — why did we boot? (brownout/panic/wdt)
+#include <esp_sntp.h>            // SNTP sync callback → store the time in the DS3231 (aux_io.h)
 #include "secrets.h"
 #include "kline_core.h"          // K-line/KWP2000/Td5 comms core (no WiFi/Influx/web)
 #include "live_html.h"           // the live web UI (embedded page; own header, see note there)
 
 static WebServer server(80);
 static Preferences prefs;              // NVS store for persisted settings (slabs_poll)
+static bool fbhMode = false;           // node rewired to OBD pin 13: Webasto W-Bus only (wbus.h)
 static WireGuard wg;
 static bool wgUp = false;
 // WiFi roaming state lives in the WiFi section; these two are needed earlier (uplink choice).
@@ -82,6 +84,7 @@ static uint32_t usbSeq    = 0;
 static String   usbLine;                        // partial line being assembled
 static String   usbPending;                     // a cable-mode command that came during an ack wait
 static bool usbHost() { return usbSeen && millis() - usbHostAt < USB_HOST_TTL_MS; }
+static void rtcTrustedTime();                   // aux_io.h: store a trusted time in the DS3231
 // Non-blocking line reader for the USB port. True once a whole line is in `out`.
 static bool usbReadLine(String &out) {
   while (Serial.available()) {
@@ -101,6 +104,7 @@ static uint32_t usbHandle(const String &line) {
     if (t > 1700000000 && (now < 1700000000 || labs((long)now - t) > 2)) {
       struct timeval tv = { (time_t)t, 0 };
       settimeofday(&tv, nullptr);
+      rtcTrustedTime();
     }
     return 0;
   }
@@ -114,9 +118,10 @@ static int usbPost(const String &body) {
     int nl = body.indexOf('\n', from);
     if (nl < 0) nl = L;
     if (nl > from) {
-      Serial.print("@L ");
-      Serial.write((const uint8_t *)body.c_str() + from, nl - from);
-      Serial.print('\n');
+      // One write() per line: aux_io's task writes @I/@K lines from the other core, and a
+      // line split across calls could get one spliced into it.
+      String l = String("@L ") + body.substring(from, nl) + "\n";
+      Serial.write((const uint8_t *)l.c_str(), l.length());
     }
     from = nl + 1;
   }
@@ -315,9 +320,16 @@ static const char*    SPILL_PATH   = "/spill.lp";
 static const uint32_t SPILL_MAX    = 1000000;   // ~1 MB cap (~1–2 h) → drop newest when full
 static const uint32_t SPILL_CHUNK  = 8000;      // bytes per flush POST
 static const uint32_t SPILL_FLUSH_MS = 2000;
+// The car's inputs (reverse, steering-wheel buttons, spare 12 V channels): needs usbHost() and
+// bridgeMode above. hardware/aux-inputs.md has the wiring.
+#include "aux_io.h"
+
 static bool     fsReady      = false;
 static uint32_t spillOffset  = 0;               // bytes of SPILL_PATH already flushed (RAM)
 static uint32_t spillDropped = 0;               // lines dropped because the cap was hit
+// Spilled lines dropped because they never got a time: captured before the clock was set, in a
+// boot that ended before any clock arrived (see spillReady). Counted so the loss is visible.
+static uint32_t spillUntimed = 0;
 static uint32_t lastSpillFlush = 0;
 
 static bool influxConfigured() {
@@ -345,6 +357,30 @@ static int influxPost(const String &body) {
 static long epochNow() {
   time_t t = time(nullptr);
   return (t > 1700000000) ? (long)t : 0;      // 0 → let Influx stamp server time
+}
+// Influx keeps ONE point per measurement + tag set + timestamp, and we write precision=s, so two
+// edges of the same series in one second (a wheel button pressed and released, an input that
+// toggles, two SLABS bit edges of one poll) would silently overwrite each other (found with the
+// Pi relay's agent 2026-11-29). Give such a line the next free second of its series instead: the
+// time is off by a second at worst, and nothing is lost. `line` is the line without its timestamp;
+// its series key is everything before the first space. A small table per boot is enough: only a
+// handful of event series exist, and a bump only matters within the same second.
+static long uniqueTs(const String &line, long ts) {
+  if (!ts) return ts;
+  int sp = line.indexOf(' ');
+  String key = sp < 0 ? line : line.substring(0, sp);
+  uint32_t h = 2166136261u;                                   // FNV-1a of the series key
+  for (size_t i = 0; i < key.length(); i++) { h ^= (uint8_t)key[i]; h *= 16777619u; }
+  // last = the second handed out last; orig = the real second that started the current run.
+  // Only a line inside the run [orig, last] is moved on. An OLDER line (spill flushed after newer
+  // live lines) keeps its own time: moving it forward would put it in the wrong place.
+  static uint32_t keys[24]; static long last[24], orig[24]; static uint8_t next = 0;
+  int slot = -1;
+  for (int i = 0; i < 24; i++) if (keys[i] == h && last[i]) { slot = i; break; }
+  if (slot < 0) { slot = next; next = (next + 1) % 24; keys[slot] = h; last[slot] = 0; orig[slot] = 0; }
+  if (last[slot] && ts >= orig[slot] && ts <= last[slot]) { last[slot] += 1; return last[slot]; }
+  if (ts > last[slot]) { orig[slot] = ts; last[slot] = ts; }
+  return ts;
 }
 // Append one failed line to the on-device spill (bounded). Newest is dropped when full (the
 // oldest, flushed first, is kept — a drive's start survives; a very long gap loses the tail).
@@ -385,7 +421,7 @@ static String spillReady(const String &l) {
   if (boot == bootId) {
     long now = epochNow();
     if (!now) return "";
-    return body + " " + String(now - (long)((millis() - ms) / 1000));
+    return body + " " + String(uniqueTs(body, now - (long)((millis() - ms) / 1000)));
   }
   return (body.startsWith("slabs") || body.startsWith("mark")) ? body : String("-");
 }
@@ -407,6 +443,7 @@ static void flushSpill() {
     String r = spillReady(l);
     if (r.length() == 0) break;                               // not stampable yet → wait for NTP
     consumed += l.length() + 1;
+    if (r == "-") spillUntimed++;
     if (r != "-") { chunk += r; chunk += '\n'; }
   }
   f.close();
@@ -625,6 +662,12 @@ static void nodeHeartbeat() {
                 ",slabs_rd=" + String(slabsClearedBoot ? 2 : slabsOkCycle ? 1 : 0) + "i" +
                 // 1 = the Pi is on the USB port and this beat goes over it (see USB uplink)
                 ",usb=" + String(usbHost() ? 1 : 0) + "i" +
+                // Visible loss + the clock source: spill lines dropped for a full flash or for
+                // never getting a time, and the DS3231 (0 none · 1 found · 2 set the clock).
+                ",spill_dropped=" + String(spillDropped) + "i" +
+                ",spill_untimed=" + String(spillUntimed) + "i" +
+                ",rtc=" + String(rtcOk ? (rtcSetClock ? 2 : 1) : 0) + "i" +
+                ",fbh=" + String(fbhMode ? 1 : 0) + "i" +   // 1 = wired to pin 13, W-Bus only
                 ",reset=\"" + resetReasonStr() + "\"" +
                 ",points=" + String(pointsSent);
   long ts = epochNow();
@@ -712,7 +755,7 @@ static void slabsExcursion() {
 // Post one hold-mode point; spill it if the uplink is down — the fault ORDER is the whole point of
 // the test, so an onset during a hotspot dropout must not be lost.
 static void holdPost(String line) {
-  long ts = epochNow();
+  long ts = uniqueTs(line, epochNow());
   if (ts) { line += " "; line += String(ts); }
   if (influxPost(line) != 204) spillLine(line);
 }
@@ -1128,7 +1171,10 @@ static void handleStatus() {
     ",\"rawq\":" + String(rawBuf.length()) +
     ",\"raw_post\":" + String(lastRawCode) +
     ",\"spill\":" + String(spillPending) +
-    ",\"spill_dropped\":" + String(spillDropped) + "}");
+    ",\"spill_dropped\":" + String(spillDropped) +
+    ",\"spill_untimed\":" + String(spillUntimed) +
+    ",\"rtc\":" + String(rtcOk ? (rtcSetClock ? 2 : 1) : 0) +     // 0 none · 1 found · 2 set the clock
+    ",\"rtc_writes\":" + String(rtcWrites) + "}");
 }
 // Latest decoded snapshot as JSON — for /live and (later) an on-device screen.
 static void handleData() {
@@ -1139,6 +1185,7 @@ static void handleData() {
     ",\"logging\":" + String(logEnabled ? 1 : 0) +
     ",\"bridge\":" + String(bridgeMode ? 1 : 0) +
     ",\"usb\":" + String(usbHost() ? 1 : 0) +
+    "," + auxJson() +
     ",\"ign_cycle\":" + String(needIgnCycle ? 1 : 0) +
     ",\"slabs_poll\":" + String(slabsPoll ? 1 : 0) +
     ",\"slabs_clear\":" + String(slabsClear ? 1 : 0) +
@@ -1205,8 +1252,8 @@ static void demoTick() {
   appendField(line, js, first, "fuel_c", 25 + 15 * warm);
   appendField(line, js, first, "throttle_v", 0.5f + 3.5f * load);
   appendField(line, js, first, "map_bar", map);
-  appendField(line, js, first, "maf", 300 + rpm * 0.25f * map + demoNoise(5));
-  appendField(line, js, first, "maf_raw", 1800 + 900 * load);
+  appendField(line, js, first, "maf_sensor", 30 + rpm * 0.08f * map + demoNoise(2));
+  appendField(line, js, first, "air_mass_model", 100 + 60 * load);
   appendField(line, js, first, "inj_mg", inj);
   appendField(line, js, first, "egr_pct", load < 0.4f ? 40 : 0);
   appendField(line, js, first, "wastegate_pct", 20 + 60 * load);
@@ -1359,6 +1406,38 @@ static void serviceBridgeSerial() {
   if (line[0] == '@') { usbHandle(line); return; }
   bridgeHandle(line);
 }
+// Car inputs on/off and which channels are logged (both persisted).
+static void handleAux() {
+  if (server.hasArg("on")) { auxOn = server.arg("on") != "0"; prefs.putBool("aux", auxOn); }
+  if (server.hasArg("mask")) {
+    auxMask = (uint16_t)(strtoul(server.arg("mask").c_str(), nullptr, 0) & ((1u << AUX_N) - 1));
+    prefs.putUShort("auxmask", auxMask);
+  }
+  server.send(200, "application/json", "{" + auxJson() + "}");
+}
+// Send what aux_io has collected: at once for an edge, else every 5 s (1 Hz windows batch up).
+static void auxTick() {
+  static uint32_t lastAux = 0;
+  if (!auxOn) return;
+  bool edge = auxQ && uxQueueMessagesWaiting(auxQ) > 0;
+  if (!edge && millis() - lastAux < 5000) return;
+  lastAux = millis();
+  long ts = epochNow();
+  String body;
+  int n = auxDrain(body, LOG_VEHICLE, [&](const String &l, uint32_t atMs) -> String {
+    if (!ts) { spillLine(l, atMs); return String(); }    // stamped from flash once the clock is in
+    return l + " " + String(uniqueTs(l, ts - (long)((millis() - atMs) / 1000))) + "\n";
+  });
+  if (!n || !body.length()) return;
+  if (influxPost(body) == 204) return;
+  int from = 0;                                           // failed: keep every line on flash
+  while (from < (int)body.length()) {
+    int nl = body.indexOf('\n', from);
+    if (nl < 0) nl = body.length();
+    if (nl > from) spillLine(body.substring(from, nl));
+    from = nl + 1;
+  }
+}
 static void handleBridge() {
   if (server.hasArg("on")) {
     if (server.arg("on") != "0") { bridgeEnter(); bridgeSticky = true; }  // hold until Back to live
@@ -1409,12 +1488,14 @@ static void handleSlabsHold() {
 // next ignition cycle, so only the first onset per cycle can be marked; it lands in Influx next to
 // the engine data as `mark,vehicle=…,src=node amigos=1i,lamps=<n>i`. The Pi's Car pane writes the
 // same line with src=pi into its relay. lamps=0 = count not given. Spilled if the uplink is down.
+#include "wbus.h"                        // FBH mode: read-only Webasto W-Bus on OBD pin 13 (T-28)
+
 static void handleMark() {
   int lamps = server.arg("lamps").toInt();
   if (lamps < 0 || lamps > 9) lamps = 0;
   // In demo mode the mark is tagged vehicle=demo, so testing a display never leaves a mark in the car's series.
   String line = String("mark,vehicle=") + (demoMode ? "demo" : LOG_VEHICLE) + ",src=node amigos=1i,lamps=" + String(lamps) + "i";
-  long ts = epochNow();
+  long ts = uniqueTs(line, epochNow());
   if (ts) { line += " "; line += String(ts); }
   int code = influxPost(line);
   const char *st = code == 204 ? "sent" : spillLine(line) ? "spilled" : "lost";
@@ -1431,6 +1512,11 @@ void setup() {
                                              // safe; captures SLABS heights/ABS-V/faults at every stop)
   slabsHold = prefs.getBool("hold", false);  // SLABS hold (fault-order test) — off unless chosen
   slabsClear = prefs.getBool("sclear", true); // read-and-clear SLABS logged faults once per start
+  fbhMode = prefs.getBool("fbh", false);     // node rewired to OBD pin 13 (Webasto W-Bus, T-28)
+  auxOn   = prefs.getBool("aux", false);     // car inputs: off until wired (unwired ADC pins float)
+  auxMask = prefs.getUShort("auxmask", 0);   // measuring channels logged to Influx: none by default
+  auxBegin();                                // also reads the DS3231, if fitted
+  sntp_set_time_sync_notification_cb([](struct timeval *) { rtcTrustedTime(); });
   bootId = prefs.getUInt("boots", 0) + 1;    // tells a pre-NTP spill line from this boot apart
   prefs.putUInt("boots", bootId);
   Serial.printf("Boot reason: %s · slabs_poll %s · slabs_hold %s\n", resetReasonStr(),
@@ -1468,6 +1554,8 @@ void setup() {
   server.on("/slabshold", handleSlabsHold); // SLABS hold mode (fault-order test, T-23)
   server.on("/slabsclear", handleSlabsClear);
   server.on("/mark", handleMark);           // ?lamps=3|4 — driver marks the amigos lighting
+  server.on("/aux", handleAux);
+  server.on("/fbh", handleFbh);             // ?mode=1|0 W-Bus heater mode, ?read=1 full read             // ?on=1|0 car inputs, ?mask=N channels to Influx
   server.on("/demo", handleDemo);           // ?on=1|0 — synthetic drive data, RAM only
   server.on("/wifi", handleWifi);           // ?use=car|home|phone|auto — pin a network (testing) // read-and-clear SLABS logged faults at start
   server.begin();
@@ -1491,6 +1579,7 @@ void loop() {
     if (!bridgeSticky && (int32_t)(millis() - bridgeIdleUntil) > 0) bridgeExit();
     return;                                  // bus belongs to the host; skip WiFi churn + logging
   }
+  auxTick();
   // Heartbeat on the loop, not in logTick, so it also runs while muted and in demo mode.
   // Beat at once when slabs_rd changes: the Pi's "Wait — reading SLABS" hint clears on the beat.
   static uint8_t beatSlabsRd = 0;
@@ -1514,6 +1603,7 @@ void loop() {
     kaUdp.write((uint8_t)0);
     kaUdp.endPacket();
   }
-  if (demoMode) demoTick();
+  if (fbhMode) { if (logEnabled) fbhTick(); }  // wired to pin 13: W-Bus only, no Td5/SLABS traffic
+  else if (demoMode) demoTick();
   else if (logEnabled) logTick();
 }
