@@ -87,7 +87,7 @@
       -40,
       50
     ],
-    "source": "21 1A@8; external temperature sensor. The sensor is NOT present on the Td5 ECU (reference car) → constant 0x1088 = 150.0 °C, a phantom reading. Confirmed in the car 2026-08-21: actual outside temp ~17 °C (the car's own cluster sensor via BCU), so 150 = false. Limits [-40,50] set so 150 is flagged suspect/struck-through. The value means nothing."
+    "source": "21 1A@8; external temperature sensor. The sensor is NOT present on the Td5 ECU (reference car) → constant 0x1088 = 150.0 °C, a phantom reading. Confirmed in the car 2026-08-21: actual outside temp ~17 °C (the car's own cluster sensor via BCU), so 150 = false. Limits [-40,50] set so 150 is flagged suspect/struck-through. The value means nothing. Rechecked 2026-12-29 on the reference car with the node logging it as ext_c: still 150.0 while the cluster showed 2 °C (engine running, coolant 61 °C). A D2Lens screenshot (other car, VittC/D2Lens docs, flagged unverified there) shows 13.8 °C on the same offset, so some Td5 variants may report a real value."
   },
   {
     "name": "fuel_temp",

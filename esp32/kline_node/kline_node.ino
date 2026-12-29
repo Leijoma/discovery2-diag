@@ -1,9 +1,8 @@
 // kline_node.ino — ESP32 K-line node: WiFi + OTA + web + K-line + InfluxDB logging.
 //
 // Standalone node firmware. ESP32 Arduino core only.
-//   - WiFi: multi-network with PRIORITY — WIFI_SSID_1 (home), then WIFI_SSID_CAR (the
-//     Pi's own AP, discopi), then WIFI_SSID_2 (phone hotspot). Non-blocking roaming: it
-//     keeps scanning and moves up when a better network appears (see wifiTick()).
+//   - WiFi: only WIFI_SSID_CAR (the Pi's own AP, discopi) since 2026-12-29; home and the phone
+//     hotspot are switched off. Non-blocking: it scans until discopi is up (see wifiTick()).
 //   - OTA: after the first USB flash, later flashes go over WiFi (password-gated).
 //   - WireGuard: fixed tunnel IP so the node is reachable from the phone regardless
 //     of the hotspot DHCP address (see hardware/README.md).
@@ -954,8 +953,12 @@ static void wgStart() {
 #define WIFI_PW_CAR   ""
 #endif
 struct WifiNet { const char *ssid; const char *pw; };
-static const WifiNet NETS[] = { {WIFI_SSID_1, WIFI_PW_1}, {WIFI_SSID_CAR, WIFI_PW_CAR},
-                                {WIFI_SSID_2, WIFI_PW_2} };
+// Discopi only (2026-12-29): the home network barely reaches the car and both the node and the
+// Pi kept trying it, and the node is powered from the Pi's USB port, so a phone fallback would
+// almost never be used. The Pi joins the phone hotspot itself and NATs Discopi out, so the node
+// still gets NTP/Influx through it. Empty SSIDs keep the indexes (wifiIndex() never matches an
+// empty one); /wifi?use=car still works, use=home/phone fall back to Discopi.
+static const WifiNet NETS[] = { {"", ""}, {WIFI_SSID_CAR, WIFI_PW_CAR}, {"", ""} };
 static const int NNETS = sizeof NETS / sizeof NETS[0];
 static const uint32_t WIFI_JOIN_MS      = 12000;   // give up on one association after this
 static const uint32_t WIFI_SCAN_DOWN_MS = 15000;   // no link: look this often
@@ -1026,6 +1029,10 @@ static void wifiChanged() {
 // usable, but if it is missing or banned the node falls back to the normal order rather than
 // sitting with no network at all. Measured 2026-11-12: pinned to car, one failed Discopi join
 // banned it for 10 min and the node went dark (no home either) until the ban ran out.
+// The top (and only) network is Discopi: the tablet and phone reach the node there, through the
+// Pi's /node/ proxy or on its fixed address 192.168.4.10.
+static int wifiTop() { return WIFI_CAR; }
+static int wifiRank(int i) { return i == wifiTop() ? -1 : i; }
 static int wifiBestFromScan(int n) {
   int best = -1;
   bool forcedOk = false;
@@ -1034,7 +1041,7 @@ static int wifiBestFromScan(int n) {
     if (i < 0 || WiFi.RSSI(k) < WIFI_MIN_RSSI) continue;
     if ((int32_t)(millis() - wifiBanUntil[i]) < 0) continue;
     if (i == wifiForce) forcedOk = true;
-    if (best < 0 || i < best) best = i;
+    if (best < 0 || wifiRank(i) < wifiRank(best)) best = i;
   }
   WiFi.scanDelete();
   return forcedOk ? wifiForce : best;
@@ -1062,11 +1069,7 @@ static void wifiTick() {
     wifiCur = -1; wifiNextScan = now; wifiChanged();
   }
   if (up && wifiCur < 0) wifiCur = wifiIndex(WiFi.SSID());   // joined outside our bookkeeping
-  if (up && wifiCur == (wifiForce >= 0 ? wifiForce : 0)) return;   // already on the best/forced one
-  // In the car the tablet and phone reach the node through Discopi (the Pi proxies /node/), so
-  // while the Pi is on the USB port the node stays there instead of hopping to the home network
-  // in the garage every 5 min (2026-12-29). A pin (/wifi?use=…) still wins.
-  if (up && wifiCur == WIFI_CAR && wifiForce < 0 && usbHost()) return;
+  if (up && wifiCur == (wifiForce >= 0 ? wifiForce : wifiTop())) return;   // already on the best/forced one
   if (!wifiScanning) {
     if ((int32_t)(now - wifiNextScan) < 0) return;
     // Async: WiFi runs on core 0, so the K-line on core 1 keeps going.
@@ -1095,7 +1098,7 @@ static void wifiTick() {
   wifiNote(String("scan n=") + n + " best=" + best);
   if (up) wifiNextScan = now + (wifiCur == WIFI_CAR ? WIFI_SCAN_CAR_MS : WIFI_SCAN_UP_MS);
   else    wifiNextScan = now + WIFI_SCAN_DOWN_MS;
-  bool better = wifiForce >= 0 ? best == wifiForce : best < wifiCur;
+  bool better = wifiForce >= 0 ? best == wifiForce : wifiRank(best) < wifiRank(wifiCur);
   if (best < 0 || (up && !better)) return;           // nothing (better) in range
   if (up) Serial.printf("WiFi: %s heard, moving up from %s\n", NETS[best].ssid, NETS[wifiCur].ssid);
   wifiBegin(best);

@@ -53,8 +53,12 @@ and re-establishes.
 
 ### WiFi and uplink (2026-11-12)
 
-Three networks in priority order: home (`WIFI_SSID_1`) → the Pi's AP (`WIFI_SSID_CAR`,
-`Discopi`) → phone hotspot (`WIFI_SSID_2`). The node boots in seconds and the Pi in about 30 s,
+**Since 2026-12-29 the node joins only `Discopi`.** The home network barely reached the car, and
+both the node and the Pi kept trying it. The Pi joins the phone hotspot itself and NATs Discopi
+out, so the node still has NTP and Influx through it. `/wifi?use=car` still works for bench work. The tablet and phone reach the node on Discopi (the Pi proxies it at
+`http://192.168.4.1:8090/node/`, fixed lease `192.168.4.10`). Flash it over the Pi
+(`esp32/flash_via_pi.sh`). The text below describes the original three-network order: home
+(`WIFI_SSID_1`) → the Pi's AP (`WIFI_SSID_CAR`, `Discopi`) → phone hotspot (`WIFI_SSID_2`). The node boots in seconds and the Pi in about 30 s,
 so the Pi's AP is usually missing at boot. `wifiTick()` handles that without blocking the
 K-line: with no link it runs an async scan every 15 s; on the phone it scans every 60 s and
 moves up to `Discopi`; on `Discopi` it looks for home every 5 min. A failed move-up bans that

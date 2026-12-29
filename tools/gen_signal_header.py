@@ -35,6 +35,8 @@ _FIELDS = [
     ("coolant_c",     "coolant_temp"),
     ("air_c",         "air_temp"),
     ("fuel_c",        "fuel_temp"),
+                                       # ext_temp (1A@8) is left out: a constant 150.0 on the reference car
+                                       # (rechecked 2026-12-29 against the cluster's 2 °C).
     ("throttle_v",    "accel_way1"),
     ("map_bar",       "manifold_press"),
     ("air_mass_model", "air_mass_model"),  # ECU air-mass value (1D@4), raw; not the sensor
