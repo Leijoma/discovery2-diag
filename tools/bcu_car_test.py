@@ -12,10 +12,16 @@ Three things in one tool, all from the Mac with the KKL cable on the OBD port:
           saved as JSON. Take one per lamp state ("ign on", "door open", "key pos 1"),
           then
   diff    compare two snapshots offline and list exactly which bits moved.
+  unlock  T-32: try VittC's (D2Lens) seed→key, one attempt per session, high-byte-first order
+          first and the swapped order in a second session only if the first was rejected with
+          invalidKey. Stops at once on 7F 27 36/37 (attempt counter / time delay). On success it
+          reads a few locked lamp LIDs (21 D8..DB, never 21 CC = EKA) to see whether they now
+          carry their own data instead of echoing the previous reply.
 
 `snap`/`diff` are the fallback for tools/map_gui.py: no browser needed, and the files stay
 in logs/ for later. Only `21 xx` reads, `3E 01` keepalive and `82` StopCommunication are sent
-(plus the Td5's normal session + seed/key in `switch`). No writes, no BCU SecurityAccess.
+(plus the Td5's normal session + seed/key in `switch`, and `27 01`/`27 02` in `unlock`). No
+writes in any mode.
 
 The node shares the K-line. With --node HOST the tool mutes it first (`/log?on=0`, which also
 sends `82`) and resumes it at the end. Without --node, silence it from its web page yourself.
@@ -24,6 +30,7 @@ sends `82`) and resumes it at the end. Without --node, silence it from its web p
     PYTHONPATH=src python3 tools/bcu_car_test.py switch auto --state "key on, engine off"
     PYTHONPATH=src python3 tools/bcu_car_test.py snap   auto --label "handbrake on"
     PYTHONPATH=src python3 tools/bcu_car_test.py diff   logs/bcu_snap_A.json logs/bcu_snap_B.json
+    PYTHONPATH=src python3 tools/bcu_car_test.py unlock auto --state "key on, engine off"
 
 ⚠️ **Engine OFF, car stationary.** On 2026-11-29 a BCU session with the engine running blanked
 the whole instrument pack except SRS for a couple of seconds and stopped a running indicator:
@@ -48,6 +55,13 @@ sys.path.insert(0, os.path.join(_ROOT, "src"))
 # SecurityAccess (car 2026-11-29), so reading them only adds echoes.
 BCU_INPUT_LIDS = list(range(0x20, 0x2B))
 LOG_DIR = os.path.join(_ROOT, "logs")
+
+# T-32: what to read after an unlock. Each locked LID sits right after a live one, so an echo
+# (the previous reply's data) is easy to spot. 21 CC (EKA) is deliberately absent: the code must
+# never land in a log.
+UNLOCK_PROBE = [0x20, 0xD8, 0x21, 0xD9, 0x22, 0xDA, 0x23, 0xDB]
+NRC_STOP = {0x36: "exceededNumberOfAttempts", 0x37: "requiredTimeDelayNotExpired"}
+NRC_INVALID_KEY = 0x35
 
 
 # ---- pure helpers (tested in tests/test_bcu_car_test.py) ----------------------------- #
@@ -106,6 +120,19 @@ def diff_snapshots(a: dict, b: dict) -> "list[str]":
                 if (x ^ y) >> bit & 1:
                     out.append(f"21 {lid.upper()} b{i}.{bit}  {x >> bit & 1}→{y >> bit & 1}{noisy}")
     return out
+
+
+def unlock_next(result: dict) -> str:
+    """After one T-32 attempt: 'done' (unlocked), 'stop' (lockout NRC, wait), 'swap' (invalid key
+    in the default order, try the other order once), or 'end' (anything else; no more tries)."""
+    if result.get("ok"):
+        return "done"
+    nrc = result.get("nrc")
+    if nrc in NRC_STOP:
+        return "stop"
+    if nrc == NRC_INVALID_KEY and not result.get("swap"):
+        return "swap"
+    return "end"
 
 
 # ---- I/O ------------------------------------------------------------------------------ #
@@ -253,14 +280,57 @@ def do_snap(run: Run, label: str, state: str) -> None:
     run.say(f"saved {path}")
 
 
+def do_unlock(run: Run, swap_first: bool) -> None:
+    swap = swap_first
+    for attempt in (1, 2):
+        order = "swapped (low byte first)" if swap else "normal (high byte first)"
+        run.say(f"\nsession {attempt}: byte order {order}")
+        s = run.bcu()
+        s.open()
+        step = "end"
+        try:
+            kw, _ = run.timed("BCU 5-baud init", lambda: s.establish(attempts=2))
+            if kw is None:
+                return
+            r, _ = run.timed("SecurityAccess 27 01/02", lambda: s.unlock(swap=swap))
+            if r is None:
+                return
+            nrc = r["nrc"]
+            run.say(f"  seed {r['seed'].hex(' ')}  key {r['key'].hex(' ')}  → "
+                    + ("67 02 UNLOCKED" if r["ok"] else
+                       f"7F 27 {nrc:02X}" if nrc is not None else "unexpected reply"))
+            step = unlock_next(r)
+            if step == "done":
+                blk, _ = run.timed("read 20/D8..23/DB", lambda: s.read_block(UNLOCK_PROBE))
+                order_hex = [f"{lid:02x}" for lid in UNLOCK_PROBE]
+                data = {k: v[:-1] for k, v in (blk or {}).items()}   # drop the checksum
+                for lid in order_hex:
+                    run.say(f"  21 {lid.upper()}  {data[lid].hex(' ') if lid in data else '-'}")
+                echo = echo_lids(order_hex, data)
+                run.say("  locked LIDs still echo: " + (" ".join(x.upper() for x in echo) or "none"))
+        finally:
+            run.timed("release (82)", s.release)
+        if step == "stop":
+            run.say(f"  {NRC_STOP[r['nrc']]}: stopping. Wait at least 10 min (or cycle the "
+                    "ignition) before any new attempt.")
+            break
+        if step != "swap":
+            break
+        swap = not swap
+        time.sleep(12.0)  # let the bus and the BCU settle before the second order
+    run.say("\nRESULT unlock: see the lines above; record it under T-32.")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="BCU car tests for T-27 (read only)")
-    ap.add_argument("mode", choices=["conn", "switch", "snap", "diff"])
+    ap.add_argument("mode", choices=["conn", "switch", "snap", "diff", "unlock"])
     ap.add_argument("args", nargs="*", help="serial port ('auto'), or two snapshot files for diff")
     ap.add_argument("--state", default="", help="car state, e.g. 'key on, engine off' (logged)")
     ap.add_argument("--label", default="snap", help="snapshot label, e.g. 'handbrake off'")
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--node", help="node host to mute first, e.g. 10.9.0.9 or its Discopi IP")
+    ap.add_argument("--swap-first", action="store_true",
+                    help="unlock: try the low-byte-first order first")
     a = ap.parse_args()
 
     if a.mode == "diff":
@@ -284,6 +354,8 @@ def main() -> int:
             do_conn(run, a.rounds)
         elif a.mode == "switch":
             do_switch(run, max(1, min(a.rounds, 3)))
+        elif a.mode == "unlock":
+            do_unlock(run, a.swap_first)
         else:
             do_snap(run, a.label, a.state)
     except KeyboardInterrupt:

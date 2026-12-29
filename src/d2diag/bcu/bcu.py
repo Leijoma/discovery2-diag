@@ -9,9 +9,9 @@ The basis comes from two directions:
   a fixed placeholder (``11 99 07 01…``) on BOTH ``1A xx`` and ``21 CC`` — proven
   in the car: all ReadEcuId options + the EKA read gave identical data. The reference tool
   does SecurityAccess IMMEDIATELY after connecting (sniff 2026-08-09), before every read.
-  The Valeo seed→key algorithm is **unknown** (unlike the Td5's, which is ported),
-  so we can capture a seed but cannot unlock yet. ``identify`` is therefore not reliable
-  until unlock exists.
+  The Valeo seed→key was unknown here until VittC (D2Lens) published a candidate in 2026-12;
+  :meth:`Bcu.unlock` tries it (:mod:`d2diag.bcu.keygen`, test T-32). Until T-32 confirms it on
+  our BCU, ``identify`` is not reliable.
 * **The session** from the sniff ``logs/faultread-20260809-2.log``: unaddressed
   length frames, keepalive ``02 3E 01 41`` (with sub-byte, unlike SLABS),
   and ReadDataByLocalIdentifier. **The EKA code is read with `21 CC`** — that frame
@@ -19,7 +19,8 @@ The basis comes from two directions:
 
 ⚠️ **Read only.** The BCU must never be coded or written blindly: according to the community
 a locked BCU cannot be unlocked with diagnostic methods (brick risk). No
-key programming, no settings writes, no actuators here.
+key programming, no settings writes, no actuators here. SecurityAccess (:meth:`Bcu.unlock`)
+writes nothing; it only opens the locked *reads*.
 
 The BCU enters diagnostic mode on an **ignition transition** — the reference tool asks
 the operator to switch off the ignition, press a key, and then switch it on again.
@@ -30,8 +31,9 @@ import time
 from typing import Callable
 
 from ..kline.kline import KLineError
-from ..kwp2000.kwp2000 import KWP2000Error
+from ..kwp2000.kwp2000 import KWP2000Error, NegativeResponse
 from ..session import EcuSession
+from .keygen import bcu_key, key_to_wire, seed_from_wire
 
 BCU_ADDRESS = 0x40          # candidate, see module docstring
 EKA_LID = 0xCC              # `21 CC` — proven from the sniff 2026-08-09
@@ -79,6 +81,30 @@ class Bcu(EcuSession):
                 sleep(2.0)  # let the bus go quiet before the next attempt
         raise KWP2000Error(
             f"could not establish BCU session after {attempts} attempts: {last}")
+
+    # ---- SecurityAccess ------------------------------------------------- #
+    def unlock(self, *, swap: bool = False) -> "dict":
+        """One SecurityAccess attempt with the D2Lens candidate key (T-32). Never retries.
+
+        `swap` picks the byte order for both seed and key (False = high byte first, D2Lens's
+        default). Returns ``{"seed", "key", "swap", "ok", "nrc"}``: `seed`/`key` as the wire
+        bytes, `ok` True only on the exact positive reply ``67 02``, `nrc` the negative
+        response code otherwise (0x35 invalidKey, 0x36 exceededNumberOfAttempts, 0x37
+        requiredTimeDelayNotExpired), or None if the reply was something else.
+        """
+        seed = self._kwp.request_seed(0x01)      # data after `67 01`
+        if len(seed) != 2:
+            raise KWP2000Error(f"unexpected seed reply: {seed.hex(' ')}")
+        wire_seed = bytes(seed)
+        key = key_to_wire(bcu_key(seed_from_wire(wire_seed, swap)), swap)
+        out = {"seed": wire_seed, "key": key, "swap": swap, "ok": False, "nrc": None}
+        try:
+            resp = self._kwp.send_key(key, 0x02)
+        except NegativeResponse as exc:
+            out["nrc"] = exc.nrc
+            return out
+        out["ok"] = bytes(resp) == b"\x02"      # the reply was exactly `67 02`
+        return out
 
     # ---- identity ------------------------------------------------------ #
     def identify(self, options: "tuple[int, ...]" = (0x80, 0x8A, 0x8B, 0x8D, 0x9B)) -> "dict":

@@ -23,7 +23,7 @@ customer-configured Valeo unit — much of its behaviour is driven by market/bui
 | Keepalive | `3E 01` **with sub-byte** (on the wire `02 3E 01 41`) | 🟢 Proven — sniff 2026-08-09 |
 | Diagnostic-mode entry | Requires an **ignition transition** (off → key → on) | 🟡 Assumed (factory-tool procedure; connects reliably after it) |
 | EKA read service | `21 CC` (ReadDataByLocalIdentifier) | 🟢 Proven service, but **gated** — see below |
-| EKA / SecurityAccess unlock | Valeo seed→key algorithm | 🔴 Unknown |
+| EKA / SecurityAccess unlock | Valeo seed→key algorithm | 🟡 Candidate from D2Lens, untested here (T-32) |
 
 ## Connection
 
@@ -125,6 +125,10 @@ But `key = f(seed)` is 🔴 **unknown and cannot be recovered from our data**:
 (rolling seed plus a likely attempt-counter/lockout). The protocol scaffolding is
 cheap to keep ready if the algorithm ever surfaces publicly, but it is otherwise a
 dead end with our tooling.
+
+**Update 2026-12-29:** an algorithm has surfaced. VittC's D2Lens publishes a closed-form
+seed→key (GPL-3.0) and reports it unlocking his BCU. It is ported as `d2diag.bcu.keygen`,
+and `tools/bcu_car_test.py unlock` tries it on our car under test T-32.
 
 ### The EKA code itself
 

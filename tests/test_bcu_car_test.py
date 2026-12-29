@@ -68,3 +68,16 @@ def test_echo_lids_flags_reply_equal_to_previous():
     reads = {"20": b"\x01\x11", "21": b"\x00\x01", "d8": b"\x00\x01", "c3": b"\xe1\x00",
              "d9": b"\xe1\x00"}
     assert bt.echo_lids(["20", "21", "d8", "c3", "d9"], reads) == ["d8", "d9"]
+
+
+def test_unlock_next_decides_the_second_attempt():
+    assert bt.unlock_next({"ok": True}) == "done"
+    assert bt.unlock_next({"ok": False, "nrc": 0x35, "swap": False}) == "swap"
+    assert bt.unlock_next({"ok": False, "nrc": 0x35, "swap": True}) == "end"   # both orders tried
+    assert bt.unlock_next({"ok": False, "nrc": 0x36, "swap": False}) == "stop"
+    assert bt.unlock_next({"ok": False, "nrc": 0x37, "swap": False}) == "stop"
+    assert bt.unlock_next({"ok": False, "nrc": None, "swap": False}) == "end"
+
+
+def test_unlock_probe_never_reads_the_eka_lid():
+    assert 0xCC not in bt.UNLOCK_PROBE

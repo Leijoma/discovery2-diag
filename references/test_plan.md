@@ -572,6 +572,34 @@ selector P→N→R, low range, centre diff lock: each 2× on, 2× off. Then the 
   (≤ ~5 V and mirrors way1/way2) → keep `accel_way3`, and `accel_pedal_pct` applies to the long
   form only.
 
+#### T-32 `[key-on]` — BCU SecurityAccess with the D2Lens seed→key
+VittC published a closed-form Valeo BCU seed→key in D2Lens (GPL-3.0,
+github.com/VittC/d2lens, `src/bcu_keygen.h`, `docs/BCU_SEED_KEY.md`) and reports it working on his
+BCU. Ported as `d2diag.bcu.keygen` (both published vectors pass), with a single-attempt
+`Bcu.unlock()`. If it works on ours it opens the locked reads that blocked T-16/T-27: `21 D4`
+and up (where the warning-lamp states almost certainly sit) and `21 CC` (EKA).
+**Conditions.** Ignition II, **engine off**, car stationary, node off the bus (`--node` or its
+Silence button). The 2026-11-29 rule stands: no BCU session with the engine running.
+**Procedure.** `PYTHONPATH=src python3 tools/bcu_car_test.py unlock auto --state "key on, engine
+off"`. Session 1 sends one key with high byte first (D2Lens's default). Only if that gets
+`7F 27 35` (invalidKey) does session 2, 12 s later, try the swapped order. On `67 02` the tool
+reads `21 20/D8 … 23/DB` once and reports whether the locked LIDs still echo their neighbour.
+It never reads `21 CC`.
+**Decision rule.**
+- `67 02` in either order → the algorithm works on a second BCU. Record which byte order, and
+  whether `21 D8..DB` now carry their own data. Then plan the lamp mapping (T-27) with
+  unlocked snapshots. EKA stays out of the repo and the logs.
+- `7F 27 35` in both orders → it doesn't fit our BCU variant (or the model is incomplete).
+  Report back to VittC with our BCU's part number (`1A` reads are only reliable once unlocked,
+  so read the label).
+- `7F 27 36` or `37` at any point → stop. Wait at least 10 min or cycle the ignition, and
+  don't retry the same day without a new decision.
+- Any other reply → record it raw and stop.
+**Also in D2Lens, not yet checked here:** a list of BCU configuration LIDs (`21 EA, CA, C7, CB,
+D3, EB, C6, CE, D4..D7`, field meanings unknown) and a 31-entry `3B` actuator list. The actuators
+stay out of scope: several touch the immobiliser and the starter. D2Lens's "attitude" page is an
+MPU-6050 on its own board, not car data.
+
 #### T-17 `[idle]` — Autobox (EAT) read faults
 The one module we have never got fault codes out of. Engine **running**, selector in
 **P/N**. Framing is solved (`72 <len> <data> <XOR-cs>`) and `72 05 04 00 73` →
