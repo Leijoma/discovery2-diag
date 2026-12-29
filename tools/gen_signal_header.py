@@ -54,7 +54,18 @@ _FIELDS = [
     ("balance_5",     "balance_5"),
 ]
 
-_KIND = {"u8": "U8", "u16": "U16", "s16": "S16"}
+_KIND = {"u8": "U8", "u16": "U16", "s16": "S16", "u16le": "U16LE"}
+
+# The node's SLABS view (web page, standstill only): what it decodes from SLABS reads. Same
+# names as signals/slabs.json. Only LIDs the view reads: 21 54 heights, 21 50 ABS sensor
+# voltages, 21 43 wheel speeds. Two rear height sensors only: the D2's levelling is rear axle.
+_SLABS_HEADER_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "esp32", "kline_node", "signals_slabs.h")
+_SLABS_FIELDS = [
+    "height_left", "height_right",
+    "abs_sensor_fr", "abs_sensor_fl", "abs_sensor_rr", "abs_sensor_rl",
+    "wheel_speed_fr", "wheel_speed_fl", "wheel_speed_rr", "wheel_speed_rl",
+]
 
 
 def _fmt_float(v: float) -> str:
@@ -110,23 +121,51 @@ def build_header() -> str:
     )
 
 
+def build_slabs_header() -> str:
+    by_name = {s.name: s for s in load_signals("slabs")}
+    rows = []
+    for name in _SLABS_FIELDS:
+        sig = by_name.get(name)
+        if sig is None:
+            raise SystemExit(f"gen_signal_header: '{name}' not in signals/slabs.json")
+        if sig.kind not in _KIND:
+            raise SystemExit(f"gen_signal_header: kind '{sig.kind}' ({name}) unsupported")
+        rows.append(
+            f'  {{ "{name}", 0x{sig.lid:02X}, {sig.offset:2d}, {_KIND[sig.kind]:5s}, '
+            f'{_fmt_float(sig.scale):>13s}, {_fmt_float(sig.bias):>10s} }},')
+    return (
+        "// AUTO-GENERATED from src/d2diag/signals/slabs.json by tools/gen_signal_header.py.\n"
+        "// DO NOT EDIT. Regenerate: python3 tools/gen_signal_header.py\n"
+        "// Decode table for the node's SLABS view (web page). Requires Kind/Field from kline_core.h.\n"
+        "\n"
+        "static const Field SLABS_FIELDS[] = {\n"
+        + "\n".join(rows) + "\n"
+        "};\n"
+        "static const size_t NSLABS_FIELDS = sizeof SLABS_FIELDS / sizeof SLABS_FIELDS[0];\n"
+    )
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--check", action="store_true",
                     help="exit non-zero if the on-disk header differs from freshly generated")
     args = ap.parse_args()
-    generated = build_header()
-    path = os.path.normpath(_HEADER_PATH)
+    outputs = [(os.path.normpath(_HEADER_PATH), build_header(), len(_FIELDS)),
+               (os.path.normpath(_SLABS_HEADER_PATH), build_slabs_header(), len(_SLABS_FIELDS))]
     if args.check:
-        current = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
-        if current != generated:
-            print(f"STALE: {path} differs from signals/td5.json — run tools/gen_signal_header.py")
-            return 1
-        print(f"ok: {path} matches the signal store")
-        return 0
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(generated)
-    print(f"wrote {path} ({len(_FIELDS)} fields)")
+        stale = False
+        for path, generated, _n in outputs:
+            current = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+            if current != generated:
+                print(f"STALE: {path} differs from the signal store — run tools/gen_signal_header.py")
+                stale = True
+            else:
+                print(f"ok: {path} matches the signal store")
+        return 1 if stale else 0
+    for path, generated, n in outputs:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(generated)
+        print(f"wrote {path} ({n} fields)")
     return 0
 
 

@@ -300,6 +300,19 @@ static uint8_t  holdCur[16], holdLog[16];
 static bool     holdHaveCur   = false, holdHaveLog = false;
 static String   holdW43;                // last raw 21 43 (decoding belagt; scale + wheel order kandidat)
 static const uint8_t  HOLD_PATTERN[]  = { 0, 1, 0, 2 };  // current faults every 2 s; 3E + wheels every 4 s
+// SLABS view (the web page's SLABS tab, 2026-12-29): the same held session, but RAM-only and
+// with heights first. One request per second like the hold (SLABS dies under heavy polling,
+// see references/slabs_protocol.md): heights every 2 s, bare 3E every 4 s, and the other reads
+// (wheel speeds, ABS sensor voltages, current faults; logged faults every 8th wheel slot) in turn.
+// Kinds: 0 current faults 21 47, 1 bare 3E, 2 wheel speeds 21 43 / logged 21 11, 3 heights 21 54,
+// 4 ABS sensor voltages 21 50.
+static const uint8_t  VIEW_PATTERN[]  = { 3, 1, 3, 2, 3, 1, 3, 0, 3, 1, 3, 4 };
+static const uint32_t VIEW_IDLE_MS    = 60000;  // no page poll for this long → back to the engine
+static bool     slabsView     = false;  // RAM-only: a reboot or 60 s without the page ends it
+static uint32_t slabsViewSeen = 0;      // last /data poll while in the view
+static uint8_t  viewBuf[3][24];         // last raw 21 54, 21 50, 21 43 (decoded by SLABS_FIELDS)
+static int      viewLen[3]    = { -1, -1, -1 };
+static uint32_t viewAt        = 0;      // millis() of the last successful view read
 static const uint32_t HOLD_TICK_MS    = 1000;
 static const uint32_t HOLD_RETRY_MS   = 20000;  // retry establish this often after a loss / failed init
 static const uint8_t  HOLD_MISS_MAX   = 3;      // unanswered requests in a row → the session is gone
@@ -801,6 +814,8 @@ static void holdStatus(int alive) {
                 "i,up_s=" + String((millis() - holdSince) / 1000) + "i,seq=" + String(holdSeq) + "i";
   if (holdW43.length())   line += ",w43=\"" + holdW43 + "\"";
   if (slabsFcur.length()) line += ",fcur=\"" + slabsFcur + "\"";
+  if (viewLen[0] > 0)     line += ",h54=\"" + toHex(viewBuf[0], viewLen[0]) + "\"";
+  if (viewLen[1] > 0)     line += ",v50=\"" + toHex(viewBuf[1], viewLen[1]) + "\"";
   holdPost(line);
 }
 static void holdEstablish() {
@@ -821,6 +836,7 @@ static void holdEstablish() {
   }
   holdUp = true; holdSince = millis(); holdLastTick = 0;
   holdMiss = 0; holdStep = 0; holdHaveCur = false; holdHaveLog = false;
+  for (int i = 0; i < 3; i++) viewLen[i] = -1;    // no stale numbers from an earlier session
   holdWheelN = 7;                                 // first wheel slot reads 21 11 → logged baseline early
   holdStatus(1);
 }
@@ -833,12 +849,18 @@ static void holdTick() {
   }
   if (now - holdLastTick < HOLD_TICK_MS) return;
   holdLastTick = now;
-  uint8_t kind = HOLD_PATTERN[holdStep];
-  holdStep = (holdStep + 1) % sizeof HOLD_PATTERN;
+  uint8_t kind;
+  if (slabsView) { kind = VIEW_PATTERN[holdStep % sizeof VIEW_PATTERN]; holdStep = (holdStep + 1) % sizeof VIEW_PATTERN; }
+  else           { kind = HOLD_PATTERN[holdStep % sizeof HOLD_PATTERN]; holdStep = (holdStep + 1) % sizeof HOLD_PATTERN; }
   uint8_t b[80];
   int n;
   bool ok;
-  if (kind == 1) {
+  if (kind == 3 || kind == 4) {
+    int slot = kind == 3 ? 0 : 1;
+    n = td5ReadLid(kind == 3 ? 0x54 : 0x50, b, sizeof b);    // heights / ABS sensor voltages
+    ok = n >= 0;
+    if (n > 0) { int m = n > 24 ? 24 : n; memcpy(viewBuf[slot], b, m); viewLen[slot] = m; viewAt = now; }
+  } else if (kind == 1) {
     ok = kwpRequest(0x3E, nullptr, 0, b, sizeof b) >= 0;     // BARE 3E — `3E 01` kills SLABS' session
   } else if (kind == 0) {
     holdSeq++;
@@ -852,7 +874,10 @@ static void holdTick() {
   } else {
     n = td5ReadLid(0x43, b, sizeof b);                       // wheel speeds, raw
     ok = n >= 0;
-    if (n > 0) holdW43 = toHex(b, n);
+    if (n > 0) {
+      holdW43 = toHex(b, n);
+      int m = n > 24 ? 24 : n; memcpy(viewBuf[2], b, m); viewLen[2] = m; viewAt = now;
+    }
     if (holdWheelN % 3 == 1) holdStatus(1);                  // survival heartbeat ~every 12 s
   }
   if (ok) { holdMiss = 0; return; }
@@ -870,6 +895,9 @@ static void logTick() {
   uint32_t now = millis();
   if (now - lastSpillFlush > SPILL_FLUSH_MS) { lastSpillFlush = now; flushSpill(); }  // drain offline backlog
   if (rawOn && now - lastRawFlush > RAW_FLUSH_MS) { lastRawFlush = now; rawFlush(); }
+  if (slabsView && now - slabsViewSeen > VIEW_IDLE_MS) {   // page closed: back to the engine
+    slabsView = false; setHold(prefs.getBool("hold", false));
+  }
   if (slabsHold) { holdTick(); return; }        // hold mode owns the bus: no TD5, no excursions
   if (now - lastCycle < LOG_INTERVAL_MS) return;
   lastCycle = now;
@@ -1201,7 +1229,25 @@ static void handleStatus() {
     ",\"rtc_writes\":" + String(rtcWrites) + "}");
 }
 // Latest decoded snapshot as JSON — for /live and (later) an on-device screen.
+// Decoded SLABS view values for /data: {"height_left":149,…}; empty until the view has read.
+static String slabsViewJson() {
+  String js = "{"; bool first = true;
+  const uint8_t lids[3] = { 0x54, 0x50, 0x43 };
+  for (size_t i = 0; i < NSLABS_FIELDS; i++) {
+    const Field &f = SLABS_FIELDS[i];
+    for (int s = 0; s < 3; s++) {
+      if (lids[s] != f.lid || viewLen[s] < 0) continue;
+      float v = decodeField(f, viewBuf[s], viewLen[s]);
+      if (isnan(v)) continue;
+      char b[20]; snprintf(b, sizeof b, "%.2f", v);
+      js += first ? "" : ","; first = false;
+      js += "\""; js += f.key; js += "\":"; js += b;
+    }
+  }
+  return js + "}";
+}
 static void handleData() {
+  if (slabsView) slabsViewSeen = millis();
   server.send(200, "application/json",
     "{\"age_ms\":" + String(latestMs ? (uint32_t)(millis() - latestMs) : 0) +
     ",\"session\":" + String(sessionUp || demoMode ? 1 : 0) +
@@ -1216,6 +1262,9 @@ static void handleData() {
     ",\"slabs_cleared\":" + String(slabsClearedBoot ? 1 : 0) +
     ",\"slabs_rd\":" + String(slabsClearedBoot ? 2 : slabsOkCycle ? 1 : 0) +
     ",\"slabs_hold\":" + String(slabsHold ? 1 : 0) +
+    ",\"slabs_view\":" + String(slabsView ? 1 : 0) +
+    ",\"slabs\":" + slabsViewJson() +
+    ",\"slabs_age_ms\":" + String(viewAt ? (uint32_t)(millis() - viewAt) : 0) +
     ",\"hold_up\":" + String(holdUp ? 1 : 0) +
     ",\"hold_up_s\":" + String(holdUp ? (millis() - holdSince) / 1000 : 0) +
     ",\"hold_lost_s\":" + String(holdLostAfterS) +
@@ -1498,17 +1547,32 @@ static void handleSlabsClear() {
 }
 // SLABS hold on/off. ON: the next logTick tears TD5 down and holds SLABS (establish only succeeds
 // at a standstill after an ignition cycle). OFF: release SLABS and run the normal TD5 recovery.
+static void setHold(bool on) {
+  if (on == slabsHold) return;
+  slabsHold = on;
+  if (on) { sessionUp = false; lastFuelMs = 0; holdDrop(); holdNextTry = 0; holdStep = 0; }
+  else {
+    if (holdUp) stopComm();
+    holdDrop();
+    sessionUp = false; quietUntil = 0; recoveryCleared = false; estabTries = 0; needIgnCycle = false;
+  }
+}
+// /slabsview?on=1|0 — the web page's SLABS tab. RAM-only: never persisted, and it ends itself
+// after VIEW_IDLE_MS without a page poll, so a closed tab can't leave the engine unlogged.
+static void handleSlabsView() {
+  if (server.hasArg("on")) {
+    bool on = server.arg("on") != "0";
+    if (on) { slabsView = true; slabsViewSeen = millis(); setHold(true); }
+    else if (slabsView) { slabsView = false; setHold(prefs.getBool("hold", false)); }
+  }
+  server.send(200, "application/json",
+    "{\"slabs_view\":" + String(slabsView ? 1 : 0) + ",\"hold_up\":" + String(holdUp ? 1 : 0) + "}");
+}
 static void handleSlabsHold() {
   if (server.hasArg("on")) {
     bool on = server.arg("on") != "0";
     if (on != slabsHold) {
-      slabsHold = on;
-      if (on) { sessionUp = false; lastFuelMs = 0; holdDrop(); holdNextTry = 0; }
-      else {
-        if (holdUp) stopComm();
-        holdDrop();
-        sessionUp = false; quietUntil = 0; recoveryCleared = false; estabTries = 0; needIgnCycle = false;
-      }
+      setHold(on);
       prefs.putBool("hold", slabsHold);      // persist: survives a reboot, so every drive is a run
     }
   }
@@ -1584,6 +1648,7 @@ void setup() {
   server.on("/bridge", handleBridge);       // put the node in USB cable mode (or auto on a USB cmd)
   server.on("/slabs", handleSlabsPoll);     // toggle the sparse SLABS excursion
   server.on("/slabshold", handleSlabsHold); // SLABS hold mode (fault-order test, T-23)
+  server.on("/slabsview", handleSlabsView); // ?on=1|0 — the page's SLABS tab (RAM-only, idles out)
   server.on("/slabsclear", handleSlabsClear);
   server.on("/td5clear", handleTd5Clear);   // ?go=1 — clear Td5 stored faults (stationary only)
   server.on("/mark", handleMark);           // ?lamps=3|4 — driver marks the amigos lighting

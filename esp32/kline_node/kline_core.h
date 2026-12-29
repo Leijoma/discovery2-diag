@@ -16,11 +16,12 @@ static void (*klineRawTap)(const char *dir, const uint8_t *d, size_t n) = nullpt
 
 // ---------------- LID decode table (generated) ----------------
 // enum Kind / struct Field must precede the generated header (it uses U8/U16/S16 + Field).
-enum Kind { U8, U16, S16 };
+enum Kind { U8, U16, S16, U16LE };
 struct Field { const char *key; uint8_t lid; uint8_t off; uint8_t kind; float scale; float bias; };
 // FIELDS[]/LIDS[]/NLIDS are GENERATED from src/d2diag/signals/td5.json — one source of
 // truth for both platforms. Regenerate with: python3 tools/gen_signal_header.py
 #include "signals_td5.h"
+#include "signals_slabs.h"        // SLABS view decode table (generated, same tool)
 
 static float decodeField(const Field &f, const uint8_t *d, int len) {
   int need = (f.kind == U8) ? 1 : 2;
@@ -28,7 +29,8 @@ static float decodeField(const Field &f, const uint8_t *d, int len) {
   long raw;
   if (f.kind == U8)  raw = d[f.off];
   else {
-    uint16_t u = (uint16_t)((d[f.off] << 8) | d[f.off + 1]);   // big-endian
+    uint16_t u = (f.kind == U16LE) ? (uint16_t)(d[f.off] | (d[f.off + 1] << 8))   // SLABS 21 43
+                                   : (uint16_t)((d[f.off] << 8) | d[f.off + 1]);  // big-endian
     raw = (f.kind == S16) ? (int16_t)u : u;
   }
   return raw * f.scale + f.bias;

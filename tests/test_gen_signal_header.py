@@ -21,3 +21,15 @@ def test_header_covers_the_curated_esp_fields():
     header = g.build_header()
     for esp_key, _store in g._FIELDS:
         assert f'"{esp_key}"' in header
+
+
+def test_committed_slabs_header_matches_signal_store():
+    path = pathlib.Path(g._SLABS_HEADER_PATH)
+    assert path.exists(), "esp32/kline_node/signals_slabs.h missing — run tools/gen_signal_header.py"
+    assert path.read_text(encoding="utf-8") == g.build_slabs_header()
+
+
+def test_slabs_header_decodes_wheel_speeds_little_endian():
+    header = g.build_slabs_header()
+    assert '"wheel_speed_fr", 0x43,  0, U16LE' in header
+    assert '"height_left", 0x54,  0, U8' in header
