@@ -77,11 +77,13 @@ const $=s=>document.querySelector(s);
 // SLABS (logged 21 11 / current 21 47).
 let FMAP=null, SMAP=null, FAULTS_NOW=[], SLABSPOLL=0, SLABSHOLD=0, SLABSCLEAR=0, SLABSCLEARED=0, DEMO=0;
 const RAW='https://raw.githubusercontent.com/Leijoma/discovery2-diag/main/src/d2diag/';
-async function loadMap(url,key){
- try{const r=await fetch(url);if(r.ok){const j=await r.json();localStorage.setItem(key,JSON.stringify(j));return j;}}catch(e){}
+// In the car the Pi serves the maps next to its /node/ proxy (faultmap/td5.json), so a tablet with
+// no internet still decodes. Opened straight on the node that path 404s and GitHub is next.
+async function loadMap(urls,key){
+ for(const url of urls){try{const r=await fetch(url);if(r.ok){const j=await r.json();localStorage.setItem(key,JSON.stringify(j));return j;}}catch(e){}}
  const c=localStorage.getItem(key);return c?JSON.parse(c):null;   // offline → last cached
 }
-async function loadFaultMaps(){ FMAP=await loadMap(RAW+'td5/faultmap.json','fmap_td5'); SMAP=await loadMap(RAW+'slabs/faultmap.json','fmap_slabs'); }
+async function loadFaultMaps(){ FMAP=await loadMap(['faultmap/td5.json',RAW+'td5/faultmap.json'],'fmap_td5'); SMAP=await loadMap(['faultmap/slabs.json',RAW+'slabs/faultmap.json'],'fmap_slabs'); }
 function decodeFaults(hex,map){
  const by=(hex||'').trim()?hex.trim().split(/\s+/).map(x=>parseInt(x,16)):[];
  if(!by.length)return [];
@@ -96,9 +98,21 @@ function showFaults(){
  $('#sheet').innerHTML=`<div class=sheet onclick="if(event.target===this)closeSettings()"><div class=panel>
   <h3>Fault codes (${FAULTS_NOW.length})</h3>
   <textarea id=ftext readonly style="width:100%;min-height:180px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:9px;padding:10px;font:inherit;font-size:13px">${txt}</textarea>
-  <div class=foot>${(FMAP||SMAP)?'Decoded via GitHub faultmaps (TD5 + SLABS)':'Raw bits — maps not loaded yet (no internet)'}.</div>
+  <div class=foot>${(FMAP||SMAP)?'Decoded via the fault maps (TD5 + SLABS)':'Raw bits — maps not loaded yet (no internet)'}.</div>
+  <div class=foot id=clearmsg></div>
   <button class=btn onclick=copyFaults()>Copy</button>
+  <button class=btn onclick=clearTd5()>Clear engine faults</button>
   <button class=btn style=opacity:.7 onclick=closeSettings()>Close</button></div></div>`;
+}
+// Clear the Td5's stored faults. The node refuses unless the car is stationary; the fault block is
+// re-read straight after, so the list updates on the next poll.
+const CLEARMSG={1:'Engine faults cleared.',2:'No answer from the engine ECU — not cleared.',3:'Refused: switch the engine off and stand still first.'};
+async function clearTd5(){
+ if(!confirm('Clear the engine (Td5) fault codes? Engine off, car stationary.'))return;
+ const m=$('#clearmsg'); m.textContent='Clearing…';
+ let r={};try{r=await(await fetch('td5clear?go=1')).json();}catch(e){}
+ for(let i=0;i<10&&r.pending;i++){await new Promise(z=>setTimeout(z,700));try{r=await(await fetch('td5clear')).json();}catch(e){}}
+ m.textContent=CLEARMSG[r.td5_clear]||'No reply from the node.';
 }
 async function copyFaults(){const t=FAULTS_NOW.map(f=>f.m+': '+f.t).join('\n');try{await navigator.clipboard.writeText(t);}catch(e){const el=$('#ftext');if(el){el.focus();el.select();try{document.execCommand('copy');}catch(_){}}}}
 // {n:key, lab, u:unit, d:decimals, div:divisor, g:[min,max] for a gauge}
@@ -148,10 +162,10 @@ function openSettings(){
   <div class=foot>Mute frees the K-line bus. Cable mode = USB K-line cable for the diagnostic tool. SLABS poll briefly samples SLABS at a standstill (pauses live data a couple of seconds). SLABS hold = fault-order test: NO engine data; holds one SLABS session through the drive and logs every fault onset. Switch it on at a standstill right after an ignition cycle. SLABS clear at start = log SLABS' logged faults, then erase them, once per start, so each start shows what the previous drive logged. Turn it off before a workshop visit. Demo data = a synthetic 2-minute drive cycle (tagged vehicle=demo in Influx) for testing displays without the car; stays off the K-line; a reboot ends it.</div>
   <button class=btn style=opacity:.7 onclick=closeSettings()>Close</button></div></div>`;
 }
-async function toggleSlabs(){closeSettings();await hit('/slabs?on='+(SLABSPOLL?0:1));setTimeout(tick,200);}
-async function toggleClear(){closeSettings();await hit('/slabsclear?on='+(SLABSCLEAR?0:1));setTimeout(tick,200);}
-async function toggleDemo(){closeSettings();await hit('/demo?on='+(DEMO?0:1));setTimeout(tick,200);}
-async function toggleHold(){closeSettings();await hit('/slabshold?on='+(SLABSHOLD?0:1));setTimeout(tick,200);}
+async function toggleSlabs(){closeSettings();await hit('slabs?on='+(SLABSPOLL?0:1));setTimeout(tick,200);}
+async function toggleClear(){closeSettings();await hit('slabsclear?on='+(SLABSCLEAR?0:1));setTimeout(tick,200);}
+async function toggleDemo(){closeSettings();await hit('demo?on='+(DEMO?0:1));setTimeout(tick,200);}
+async function toggleHold(){closeSettings();await hit('slabshold?on='+(SLABSHOLD?0:1));setTimeout(tick,200);}
 // SLABS hold view: session state + the current/logged SLABS faults, decoded via the SLABS faultmap.
 function renderHold(d){
  const cur=decodeFaults(d.slabs_fcur,SMAP), log=decodeFaults(d.slabs_flog,SMAP);
@@ -176,7 +190,7 @@ function openAmigos(){
   <button class=btn style=opacity:.7 onclick=closeSettings()>Close</button></div></div>`;
 }
 async function mark(n){
- let r={};try{r=await(await fetch('/mark?lamps='+n)).json();}catch(e){}
+ let r={};try{r=await(await fetch('mark?lamps='+n)).json();}catch(e){}
  const b=$('#abtn');b.textContent=r.mark?('Marked · '+r.mark):'Mark failed';closeSettings();
  setTimeout(()=>{b.textContent='Amigos';},4000);
 }
@@ -185,10 +199,10 @@ const hit=u=>fetch(u).catch(()=>{});
 // holds that screen until /data confirms the new state — the node can be mid K-line poll
 // for a second or two. ACT maps each button to its endpoint + the "done" condition on /data.
 const ACT={
- mute:  {u:'/log?on=0',    lbl:'Muting…',              done:d=>!d.logging},
- unmute:{u:'/log?on=1',    lbl:'Resuming…',            done:d=>d.logging&&!d.bridge},
- cable: {u:'/bridge?on=1', lbl:'Entering cable mode…', done:d=>d.bridge},
- live:  {u:'/bridge?on=0', lbl:'Returning to live…',   done:d=>!d.bridge}};
+ mute:  {u:'log?on=0',    lbl:'Muting…',              done:d=>!d.logging},
+ unmute:{u:'log?on=1',    lbl:'Resuming…',            done:d=>d.logging&&!d.bridge},
+ cable: {u:'bridge?on=1', lbl:'Entering cable mode…', done:d=>d.bridge},
+ live:  {u:'bridge?on=0', lbl:'Returning to live…',   done:d=>!d.bridge}};
 let pending=null,pendingSince=0;
 function transition(lbl){closeSettings();$('#main').innerHTML=`<div class=state><div class=spinner></div><div class="big pulse" style="font-size:clamp(26px,7vw,42px)">${lbl}</div></div>`;}
 function act(name){const a=ACT[name];pending=name;pendingSince=Date.now();transition(a.lbl);hit(a.u);setTimeout(tick,300);}
@@ -202,7 +216,7 @@ function header(d){
  $('#sub').textContent=pending?ACT[pending].lbl:(d.bridge?'cable mode':(!d.logging?'muted':(d.slabs_hold?('SLABS hold · '+(d.hold_up?'held '+d.hold_up_s+'s':'waiting')+' · '+d.rssi+' dBm'):((d.session?'live · '+(d.age_ms/1000).toFixed(0)+'s':'no session')+' · '+d.rssi+' dBm'))));
 }
 async function tick(){
- let d;try{d=await(await fetch('/data')).json();}catch(e){$('#dot').style.background='var(--red)';$('#sub').textContent=pending?ACT[pending].lbl:'no connection';return;}
+ let d;try{d=await(await fetch('data')).json();}catch(e){$('#dot').style.background='var(--red)';$('#sub').textContent=pending?ACT[pending].lbl:'no connection';return;}
  header(d);
  SLABSPOLL=d.slabs_poll||0; SLABSHOLD=d.slabs_hold||0; SLABSCLEAR=d.slabs_clear||0; SLABSCLEARED=d.slabs_cleared||0;
  FAULTS_NOW=[...decodeFaults(d.faults,FMAP).map(t=>({m:'TD5',t})),

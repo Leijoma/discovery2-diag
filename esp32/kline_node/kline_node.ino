@@ -214,6 +214,12 @@ static uint32_t latestMs = 0;          // millis() of the last snapshot
 static bool     demoMode = false;
 static String   faultsHex;             // raw 21 3B fault block (hex) — browser decodes via faultmap.json
 static uint8_t  faultTick = 0;         // counter: read the fault block ~every 10th cycle
+// /td5clear?go=1 — clear the Td5's stored faults (StartRoutine 31 DD + 18 zero bytes, the same
+// frame as Python Td5.clear_faults(), used on the reference car since 2026-08). The web handler
+// only sets the flag; logCycle sends it between reads so bus access stays in one place. Refused
+// unless the engine is off and the car stationary (agreed with the Pi side, 2026-12-29). 0 none, 1 sent and accepted, 2 no answer/rejected, 3 refused.
+static bool     td5ClearReq    = false;
+static uint8_t  td5ClearResult = 0;
 static uint8_t  prevFaults[35];        // last fault block, for edge detection (onset/clear events)
 static bool     haveFaultBase = false; // seen the first block this session? (don't emit pre-existing as new)
 static int      nFaults = 0;           // active fault bits right now (logged to Influx each cycle)
@@ -566,6 +572,17 @@ static bool logCycle() {
   // Fault block (21 3B): read lightly (~every 10th cycle) and stash the RAW bytes. The ESP does
   // NOT decode — the browser fetches faultmap.json from GitHub and turns these bits into text,
   // so the fault dictionary stays off the node. Trim to the 35-byte block (drop checksum glitch).
+  if (td5ClearReq) {
+    td5ClearReq = false;
+    if (rpm > 0 || isnan(lastSpeedKmh) || lastSpeedKmh >= 1.0f) td5ClearResult = 3;   // engine off, stationary
+    else {
+      uint8_t p[19] = { 0xDD };                   // routine DD + 18 zero bytes
+      uint8_t o[8];
+      td5ClearResult = kwpRequest(0x31, p, sizeof p, o, sizeof o) >= 0 ? 1 : 2;
+      Serial.printf("TD5 clear faults: %s\n", td5ClearResult == 1 ? "ok" : "no positive reply");
+    }
+    faultTick = 9;                                // re-read the fault block in this cycle
+  }
   if (++faultTick >= 10) {
     faultTick = 0;
     uint8_t fb[64];
@@ -1046,6 +1063,10 @@ static void wifiTick() {
   }
   if (up && wifiCur < 0) wifiCur = wifiIndex(WiFi.SSID());   // joined outside our bookkeeping
   if (up && wifiCur == (wifiForce >= 0 ? wifiForce : 0)) return;   // already on the best/forced one
+  // In the car the tablet and phone reach the node through Discopi (the Pi proxies /node/), so
+  // while the Pi is on the USB port the node stays there instead of hopping to the home network
+  // in the garage every 5 min (2026-12-29). A pin (/wifi?use=…) still wins.
+  if (up && wifiCur == WIFI_CAR && wifiForce < 0 && usbHost()) return;
   if (!wifiScanning) {
     if ((int32_t)(now - wifiNextScan) < 0) return;
     // Async: WiFi runs on core 0, so the K-line on core 1 keeps going.
@@ -1138,11 +1159,11 @@ static void handleRoot() {
       "</code> · last POST <code>" + String(lastPost) + "</code></li>"
     "<li>Bridge: <code>" + (bridgeMode ? String("ON — USB cable mode (host owns the bus)") : String("off")) +
       "</code></li></ul>"
-    "<a class=btn href='/live'>Live data</a>"
-    "<a class=btn href='/scan'>Test car (TD5 + SLABS)</a>"
-    "<a class=btn href='/log?on=" + (logEnabled ? "0" : "1") + "'>" +
+    "<a class=btn href='live'>Live data</a>"
+    "<a class=btn href='scan'>Test car (TD5 + SLABS)</a>"
+    "<a class=btn href='log?on=" + (logEnabled ? "0" : "1") + "'>" +
       (logEnabled ? "Stop logging" : "Start logging") + "</a>"
-    "<a class=btn href='/bridge?on=" + (bridgeMode ? "0" : "1") + "'>" +
+    "<a class=btn href='bridge?on=" + (bridgeMode ? "0" : "1") + "'>" +
       (bridgeMode ? "Exit cable mode" : "Cable mode (USB)") + "</a>"
     "<p style='color:#888;font-size:13px'>Ignition on, node wired to OBD (K/12V/GND + 1k pull-up). "
     "Logs to InfluxDB <code>" + INFLUX_BUCKET + "</code> at <code>" + INFLUX_URL + "</code>.</p>";
@@ -1456,6 +1477,14 @@ static void handleSlabsPoll() {
 }
 // Read-and-clear of SLABS' logged faults at start, on/off (persisted). Switch OFF before a
 // workshop visit if they should see the history.
+static void handleTd5Clear() {
+  if (server.hasArg("go") && server.arg("go") == "1") {
+    if (sessionUp && !bridgeMode) { td5ClearReq = true; td5ClearResult = 0; }
+    else td5ClearResult = 2;
+  }
+  server.send(200, "application/json", "{\"td5_clear\":" + String(td5ClearResult) +
+              ",\"pending\":" + String(td5ClearReq ? 1 : 0) + "}");
+}
 static void handleSlabsClear() {
   if (server.hasArg("on")) {
     slabsClear = server.arg("on") != "0";
@@ -1553,6 +1582,7 @@ void setup() {
   server.on("/slabs", handleSlabsPoll);     // toggle the sparse SLABS excursion
   server.on("/slabshold", handleSlabsHold); // SLABS hold mode (fault-order test, T-23)
   server.on("/slabsclear", handleSlabsClear);
+  server.on("/td5clear", handleTd5Clear);   // ?go=1 — clear Td5 stored faults (stationary only)
   server.on("/mark", handleMark);           // ?lamps=3|4 — driver marks the amigos lighting
   server.on("/aux", handleAux);
   server.on("/fbh", handleFbh);             // ?mode=1|0 W-Bus heater mode, ?read=1 full read             // ?on=1|0 car inputs, ?mask=N channels to Influx

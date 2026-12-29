@@ -169,7 +169,8 @@ static size_t klineSlowInit(uint8_t address, uint8_t *out, size_t cap) {
 // trailing checksum and any turnaround glitch.
 static int kwpRequest(uint8_t sid, const uint8_t *payload, size_t plen,
                       uint8_t *out, size_t outCap) {
-  uint8_t req[16]; size_t n = 0;
+  uint8_t req[32]; size_t n = 0;               // 32: the Td5 clear routine is 22 bytes on the wire
+  if (plen > sizeof req - 3) return -1;
   req[n++] = (uint8_t)(1 + plen);            // length: SID + payload
   req[n++] = sid;
   for (size_t i = 0; i < plen; i++) req[n++] = payload[i];
