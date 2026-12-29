@@ -21,17 +21,19 @@ customer-configured Valeo unit — much of its behaviour is driven by market/bui
 | Key bytes (KWP2000) | `E5 8F` (complement address `0xBF`) | 🟢 Proven — reference car, 2026-08-20 |
 | Session framing | Unaddressed length-prefixed `<len> <SID> <data…> <cs>` | 🟢 Proven — sniff 2026-08-09 |
 | Keepalive | `3E 01` **with sub-byte** (on the wire `02 3E 01 41`) | 🟢 Proven — sniff 2026-08-09 |
-| Diagnostic-mode entry | Requires an **ignition transition** (off → key → on) | 🟡 Assumed (factory-tool procedure; connects reliably after it) |
+| Diagnostic-mode entry | **No ignition transition needed**: connects with the ignition off, in I, in II and running | 🟢 Proven — reference car, 2026-11-29 and 2026-12-29 |
 | EKA read service | `21 CC` (ReadDataByLocalIdentifier) | 🟢 Proven service, but **gated** — see below |
-| EKA / SecurityAccess unlock | Valeo seed→key algorithm | 🟡 Candidate from D2Lens, untested here (T-32) |
+| EKA / SecurityAccess unlock | Valeo seed→key algorithm | 🔴 Unknown for our BCU: the D2Lens model was rejected in all byte orders (T-32, 2026-12-29) |
 
 ## Connection
 
-The BCU is **permanently powered**, so it will often answer a slow init with the
-ignition off. But it only enters diagnostic mode reliably after an **ignition
-transition** — the factory-tool procedure is: ignition off, press a key, ignition
-on. Following that sequence, our slow init to `0x40` connected **first try** on the
-car (reference car, 2026-08-20).
+The BCU is **permanently powered** and answers a slow init with the ignition off, in
+position I, in II and with the engine running, with no ignition transition (2026-11-29,
+2026-12-29). The factory tool's procedure (ignition off, press a key, ignition on) isn't
+needed to connect. Right *after* an ignition cycle the BCU may complete the init and then
+stay silent for about a minute, so wait a bit. While a session is open the BCU suspends
+the outputs it drives (interior light off, and with the engine running the cluster and
+indicators), and resumes them at `82`. Use it with the engine off only.
 
 - **5-baud slow init**, address `0x40`. The address byte itself is bit-banged at
   5 baud and does not appear in the normal UART stream; the post-init session runs
@@ -126,9 +128,10 @@ But `key = f(seed)` is 🔴 **unknown and cannot be recovered from our data**:
 cheap to keep ready if the algorithm ever surfaces publicly, but it is otherwise a
 dead end with our tooling.
 
-**Update 2026-12-29:** an algorithm has surfaced. VittC's D2Lens publishes a closed-form
-seed→key (GPL-3.0) and reports it unlocking his BCU. It is ported as `d2diag.bcu.keygen`,
-and `tools/bcu_car_test.py unlock` tries it on our car under test T-32.
+**Update 2026-12-29:** an algorithm surfaced. VittC's D2Lens publishes a closed-form seed→key
+(GPL-3.0) and reports it unlocking his BCU. Ported as `d2diag.bcu.keygen` and tried on our
+car (T-32): rejected with `7F 27 83` in all four byte orders. Our BCU is another variant, or
+the model is incomplete.
 
 ### The EKA code itself
 

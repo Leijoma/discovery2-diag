@@ -9,9 +9,9 @@ The basis comes from two directions:
   a fixed placeholder (``11 99 07 01…``) on BOTH ``1A xx`` and ``21 CC`` — proven
   in the car: all ReadEcuId options + the EKA read gave identical data. The reference tool
   does SecurityAccess IMMEDIATELY after connecting (sniff 2026-08-09), before every read.
-  The Valeo seed→key was unknown here until VittC (D2Lens) published a candidate in 2026-12;
-  :meth:`Bcu.unlock` tries it (:mod:`d2diag.bcu.keygen`, test T-32). Until T-32 confirms it on
-  our BCU, ``identify`` is not reliable.
+  VittC (D2Lens) published a candidate seed→key in 2026-12; :meth:`Bcu.unlock` tries it
+  (:mod:`d2diag.bcu.keygen`). On our BCU it was rejected in every byte order (T-32,
+  2026-12-29), so the algorithm for this variant is still unknown.
 * **The session** from the sniff ``logs/faultread-20260809-2.log``: unaddressed
   length frames, keepalive ``02 3E 01 41`` (with sub-byte, unlike SLABS),
   and ReadDataByLocalIdentifier. **The EKA code is read with `21 CC`** — that frame
@@ -83,11 +83,12 @@ class Bcu(EcuSession):
             f"could not establish BCU session after {attempts} attempts: {last}")
 
     # ---- SecurityAccess ------------------------------------------------- #
-    def unlock(self, *, swap: bool = False) -> "dict":
+    def unlock(self, *, swap: bool = False, key_swap: "bool | None" = None) -> "dict":
         """One SecurityAccess attempt with the D2Lens candidate key (T-32). Never retries.
 
-        `swap` picks the byte order for both seed and key (False = high byte first, D2Lens's
-        default). Returns ``{"seed", "key", "swap", "ok", "nrc"}``: `seed`/`key` as the wire
+        `swap` picks the byte order of the seed (False = high byte first, D2Lens's default) and,
+        unless `key_swap` is given, of the key too. `key_swap=True` with `swap=False` is the
+        "mixed" order: seed high byte first, key low byte first. Returns ``{"seed", "key", "swap", "ok", "nrc"}``: `seed`/`key` as the wire
         bytes, `ok` True only on the exact positive reply ``67 02``, `nrc` the negative
         response code otherwise (0x35 invalidKey, 0x36 exceededNumberOfAttempts, 0x37
         requiredTimeDelayNotExpired), or None if the reply was something else.
@@ -96,8 +97,9 @@ class Bcu(EcuSession):
         if len(seed) != 2:
             raise KWP2000Error(f"unexpected seed reply: {seed.hex(' ')}")
         wire_seed = bytes(seed)
-        key = key_to_wire(bcu_key(seed_from_wire(wire_seed, swap)), swap)
-        out = {"seed": wire_seed, "key": key, "swap": swap, "ok": False, "nrc": None}
+        ks = swap if key_swap is None else key_swap
+        key = key_to_wire(bcu_key(seed_from_wire(wire_seed, swap)), ks)
+        out = {"seed": wire_seed, "key": key, "swap": swap, "key_swap": ks, "ok": False, "nrc": None}
         try:
             resp = self._kwp.send_key(key, 0x02)
         except NegativeResponse as exc:

@@ -58,10 +58,10 @@ def test_node_verdicts_flag_muted_and_old_firmware():
             if item == "aux firmware"] == ["absent (older firmware)"]
 
 
-def test_snapshot_drops_trailing_checksum():
-    rec = bt.snapshot_record("x", "", {"20": b"\x01\x11\x20\x00\xb9"},
-                             {"20": b"\x01\x11\x20\x00\xb9"}, drop_cs=True)
-    assert rec["lids"]["20"]["hex"] == "01 11 20 00"
+def test_snapshot_keeps_all_four_data_bytes():
+    # The KWP layer already trims the checksum; the snapshot must not drop a data byte.
+    rec = bt.snapshot_record("x", "", {"c0": b"\x01\x00\x00\x7f"}, {"c0": b"\x01\x00\x00\x7f"})
+    assert rec["lids"]["c0"]["hex"] == "01 00 00 7f"
 
 
 def test_echo_lids_flags_reply_equal_to_previous():

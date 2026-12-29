@@ -572,34 +572,6 @@ selector P→N→R, low range, centre diff lock: each 2× on, 2× off. Then the 
   (≤ ~5 V and mirrors way1/way2) → keep `accel_way3`, and `accel_pedal_pct` applies to the long
   form only.
 
-#### T-32 `[key-on]` — BCU SecurityAccess with the D2Lens seed→key
-VittC published a closed-form Valeo BCU seed→key in D2Lens (GPL-3.0,
-github.com/VittC/d2lens, `src/bcu_keygen.h`, `docs/BCU_SEED_KEY.md`) and reports it working on his
-BCU. Ported as `d2diag.bcu.keygen` (both published vectors pass), with a single-attempt
-`Bcu.unlock()`. If it works on ours it opens the locked reads that blocked T-16/T-27: `21 D4`
-and up (where the warning-lamp states almost certainly sit) and `21 CC` (EKA).
-**Conditions.** Ignition II, **engine off**, car stationary, node off the bus (`--node` or its
-Silence button). The 2026-11-29 rule stands: no BCU session with the engine running.
-**Procedure.** `PYTHONPATH=src python3 tools/bcu_car_test.py unlock auto --state "key on, engine
-off"`. Session 1 sends one key with high byte first (D2Lens's default). Only if that gets
-`7F 27 35` (invalidKey) does session 2, 12 s later, try the swapped order. On `67 02` the tool
-reads `21 20/D8 … 23/DB` once and reports whether the locked LIDs still echo their neighbour.
-It never reads `21 CC`.
-**Decision rule.**
-- `67 02` in either order → the algorithm works on a second BCU. Record which byte order, and
-  whether `21 D8..DB` now carry their own data. Then plan the lamp mapping (T-27) with
-  unlocked snapshots. EKA stays out of the repo and the logs.
-- `7F 27 35` in both orders → it doesn't fit our BCU variant (or the model is incomplete).
-  Report back to VittC with our BCU's part number (`1A` reads are only reliable once unlocked,
-  so read the label).
-- `7F 27 36` or `37` at any point → stop. Wait at least 10 min or cycle the ignition, and
-  don't retry the same day without a new decision.
-- Any other reply → record it raw and stop.
-**Also in D2Lens, not yet checked here:** a list of BCU configuration LIDs (`21 EA, CA, C7, CB,
-D3, EB, C6, CE, D4..D7`, field meanings unknown) and a 31-entry `3B` actuator list. The actuators
-stay out of scope: several touch the immobiliser and the starter. D2Lens's "attitude" page is an
-MPU-6050 on its own board, not car data.
-
 #### T-17 `[idle]` — Autobox (EAT) read faults
 The one module we have never got fault codes out of. Engine **running**, selector in
 **P/N**. Framing is solved (`72 <len> <data> <XOR-cs>`) and `72 05 04 00 73` →
@@ -740,6 +712,28 @@ rows with a `comms_glitch` marker and classify in the analysis. Detail in `TODO.
 Move items here with the date and what actually settled them — including the ones that
 came back inconclusive, so we do not re-run them blind.
 
+- **2026-12-29 — T-32: the D2Lens BCU seed→key does not unlock our BCU.** VittC's closed-form
+  model (D2Lens, GPL-3.0) was ported as `d2diag.bcu.keygen` (both published vectors pass) and
+  tried with `tools/bcu_car_test.py unlock`, engine off, node off the bus, one key per session.
+  All four byte orders were rejected with the same clean frame `03 7F 27 83 2C`:
+
+  | Seed / key order | Ignition | Seed → key sent | Reply |
+  |---|---|---|---|
+  | high / high (D2Lens default) | II | `85 2E` → `56 D0` | `7F 27 83` |
+  | high / high | off | `93 4A` → `84 19` | `7F 27 83` |
+  | high / low (mixed) | off | `D1 7E` → `4D 4C` | `7F 27 83` |
+  | low / low | off | `8B 21` → `F9 46` | `7F 27 83` |
+
+  No lockout (`36/37`) after four keys. NRC `0x83` isn't the standard invalidKey (`0x35`), but it
+  came back the same in both ignition states and is exactly what the reference tool got on its
+  rejected attempt in the 2026-08-09 sniff, so it reads as this BCU's "key rejected". Either our
+  BCU is another variant, or the model is incomplete; reported back to VittC with the four pairs.
+  Learned on the way, all in `references/valeo_bcu_capabilities.md` ("Car test 2026-12-29"): a
+  `27 01` sent straight after the init gets no reply (one ordinary read first fixes it); the BCU
+  was silent for a while after an ignition cycle; the interior light goes off for exactly as long
+  as a session is open; the settings blocks D2Lens lists (`21 C6, CA, CB, CE`) are locked without
+  SecurityAccess, so the configuration can't be mapped until an unlock works; and
+  `bcu_car_test.py` had been dropping the fourth data byte of every block since 2026-12-05 (fixed).
 - **2026-12-27 — Pumping above 3000 rpm: a failing T-MAP sensor, fixed by replacing it.**
   The second logged drive on 2026-12-26 (`logs/td5_pull_20261226_145522.csv`) caught the
   pumping at 15:08:45. At full pedal above 2800 rpm the ECU's commanded injection jumped between

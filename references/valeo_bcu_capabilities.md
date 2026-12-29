@@ -192,7 +192,7 @@ Fill in after the next session:
 | `21 20..29` | live inputs + supply voltages | DATA | **yes** (door, key position, engine running, indicator) | readable without auth (2026-11-29) |
 | `21 2A` | ? | DATA (`84/85 86 FF FF`) | not seen | real, constant so far |
 | `21 2B..BF` | — | ECHO | n/a | echo of the previous reply (see below) |
-| `21 C0..D3` | settings / identity | DATA | not tested | real values, distinct per LID |
+| `21 C0..D3` | settings / identity | mixed | not tested | partly DATA, partly locked — see "Car test 2026-12-29" |
 | `21 D4..FF` incl. **`21 D8..E9`** | inputs per the sniff | **ECHO** | n/a | **locked**: echoes the previous reply |
 | `21 CC` | EKA | ECHO | n/a | the "seed decoy" was this echo (it followed `27 01`) |
 | `1A 80..9B` | identity | DATA (known, fixed) | n/a | `11 99 07 01 01 01 01 0a eb` |
@@ -248,3 +248,52 @@ probably why the reference tool asks for an ignition transition. **Rule: no BCU 
 with the engine running, and never while driving** (indicators, lights, wipers and the
 immobiliser are BCU functions). Not yet known: whether it happens with the engine off, and
 whether it is the 5-baud init or the reads that trigger it.
+
+## Car test 2026-12-29 — D2Lens seed→key (T-32), session side effects, settings blocks
+
+Mac + KKL, node off the bus (bus checked silent first), engine off, `tools/bcu_car_test.py`.
+Raw logs `logs/bcu_car_20261229-*.raw.log`, `logs/bcu_settings_20261229-105957.*`.
+
+**SecurityAccess.** The D2Lens model (`d2diag.bcu.keygen`) was rejected in all four byte orders
+with `03 7F 27 83 2C`, in ignition II and with the ignition off. Table and conclusion in the test
+plan (Resolved, T-32). `7F 27 83` is the same frame the reference tool got on its *rejected*
+attempt on 2026-08-09: what the passive sniff showed as `83 7f 27 83 2c` was this frame with the
+length byte bit-flipped. So `0x83` is this BCU's rejection, not a state condition. No attempt
+counter tripped after four keys.
+
+**Timing.** A `27 01` sent ~0.15 s after the 5-baud init got no reply at all, while the same
+session answered a `21 20` read and every later seed request. One ordinary read and a 0.3 s pause
+before `27 01` fixed it (now in the tool). Right after an ignition cycle the BCU completed the
+init but answered nothing else, like the ~1 min silences after a stimulus on 2026-11-29. Seed
+requests without a key were answered with a fresh seed each time (`90 54`, `24 D1`, `43 11`).
+
+**A session suspends the BCU's outputs, engine off too.** With the interior light on, a phased
+session with spoken cues showed: light **off** right after the init, off through reads and a
+seed request, **on** again right after `82`. Combined with the 2026-11-29 cluster blackout, the
+BCU suspends what it drives for exactly as long as a diagnostic session is open. Harmless with the
+engine off; it's the reason for the no-BCU-while-driving rule.
+
+**Settings blocks `21 C0..D3` without SecurityAccess** (ignition off, four data bytes, read twice;
+`21 CC` was read by mistake as part of the range and returned an echo, no EKA):
+
+| LID | Data | Note |
+|---|---|---|
+| `C0` | `01 00 00 7F/7E` | last byte changed between the two passes (counter?) |
+| `C1`, `C2`, `C4`–`C6`, `C8` | `00 00 00 00` | zeros |
+| `C3` | `00 00 00 04` | (`E1 00 05 01` on 2026-11-29 with the ignition on) |
+| `C7` | `0F 03 00 00` | |
+| `C9` | `03 08 00 00` | |
+| `CA`–`CE` | `03 08 00 00` | identical to `C9` = echo, locked (`CC` is EKA) |
+| `CF` | `03 05 07 09` | |
+| `D0` | `0D 42 42 55` | |
+| `D1` | `25 11 99 55` | `25 11 99` reads like a date, 1999-11-25 (kandidat) |
+| `D2` | `07 01 01 01` | |
+| `D3` | `01 0A EB DF` | |
+
+The settings blocks D2Lens names (`C6, CA, CB, CE`, plus `D4..D7`, `EA`, `EB`) give zeros or an
+echo here. After the reference tool's unlock on 2026-08-09 the same reads returned non-zero data,
+so **the configuration sits behind SecurityAccess**. The identity answer of `1A 80..9B`
+(`11 99 07 01 01 01 01 0A EB`, previously called a fixed placeholder) is exactly `D1[1..2]` +
+`D2` + `D3[0..2]`, so it's real identity data (date and version digits, kandidat), not a
+placeholder.
+

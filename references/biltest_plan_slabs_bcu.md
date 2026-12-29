@@ -11,7 +11,8 @@ release the session cleanly (`82`) themselves. Tick off in the log.
 
 - SLABS connects best **with the engine running** (measured 2026-08-19). The init-pulse
   fix is in place, so connecting in 1–2 attempts is expected.
-- BCU requires an **ignition cycle** (off → key → on) and can be run with the engine off.
+- BCU: no ignition cycle needed (connects with the ignition off, in I, in II; proven
+  2026-11-29). Run it with the engine **off**: a session suspends the BCU's outputs.
 - Be careful which port: `PYTHONPATH=src` is needed for `tools/*.py`.
 
 ---

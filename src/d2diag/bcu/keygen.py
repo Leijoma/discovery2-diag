@@ -1,10 +1,10 @@
-"""Valeo BCU seed→key for SecurityAccess (`27 01` / `27 02`) — **candidate, unverified on our car**.
+"""Valeo BCU seed→key for SecurityAccess (`27 01` / `27 02`) — **candidate; rejected by our BCU in every byte order (T-32, 2026-12-29)**.
 
 The algorithm is VittC's closed-form model from D2Lens (GPL-3.0-only),
 https://github.com/VittC/d2lens — `src/bcu_keygen.h` and `docs/BCU_SEED_KEY.md`. This is a
 Python port of that description and code, used with thanks; GPL-3.0 code may be combined with
 this project's AGPL-3.0. The author reports it working on his BCU (issue on this repo,
-2026-12); test T-32 checks it on ours.
+2026-12). On ours it was rejected with `7F 27 83` (T-32).
 
 Numeric only: no I/O, no session handling. Byte order on the wire is the caller's choice
 (`seed_from_wire` / `key_to_wire`); D2Lens defaults to high byte first for both.

@@ -39,7 +39,8 @@ def test_unlock_sends_the_model_key_and_reports_success():
                      _f(b"\x27\x02\x0e\x79"): _f(b"\x67\x02")})
     with bcu:
         r = bcu.unlock()
-    assert r == {"seed": b"\x89\x2b", "key": b"\x0e\x79", "swap": False, "ok": True, "nrc": None}
+    assert r == {"seed": b"\x89\x2b", "key": b"\x0e\x79", "swap": False, "key_swap": False,
+                 "ok": True, "nrc": None}
 
 
 def test_unlock_swapped_order():
@@ -57,3 +58,12 @@ def test_unlock_rejected_returns_the_nrc_and_does_not_retry():
         r = bcu.unlock()
     assert r["ok"] is False and r["nrc"] == 0x35
     assert sum(1 for s in ecu.sent if s[1:2] == b"\x27") == 2   # one seed request, one key
+
+
+def test_unlock_mixed_order_seed_high_first_key_low_first():
+    # 0x892B → 0x0E79; mixed sends the key as 79 0E while reading the seed as 89 2B.
+    ecu, bcu = _bcu({_f(b"\x27\x01"): _f(b"\x67\x01\x89\x2b"),
+                     _f(b"\x27\x02\x79\x0e"): _f(b"\x67\x02")})
+    with bcu:
+        r = bcu.unlock(swap=False, key_swap=True)
+    assert r["ok"] and r["key"] == b"\x79\x0e" and r["key_swap"] is True

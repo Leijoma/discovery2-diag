@@ -66,16 +66,15 @@ NRC_INVALID_KEY = 0x35
 
 # ---- pure helpers (tested in tests/test_bcu_car_test.py) ----------------------------- #
 def snapshot_record(label: str, state: str, pass1: "dict[str, bytes]",
-                    pass2: "dict[str, bytes]", drop_cs: bool = False) -> dict:
+                    pass2: "dict[str, bytes]") -> dict:
     """Two reads of the same LIDs → a JSON-able record. A LID whose bytes differ between the
     passes is marked unstable: it changes by itself, so a diff must not blame a stimulus.
 
-    ``drop_cs``: the tolerant KWP read hands back the data field *with* the frame checksum
-    as its last byte (`06 61 <lid> d0..d3 <cs>`, car 2026-11-29). The checksum follows the
-    data, so it would show up as "moved bits" in every diff; drop it."""
-    if drop_cs:
-        pass1 = {k: v[:-1] for k, v in pass1.items()}
-        pass2 = {k: v[:-1] for k, v in pass2.items()}
+    The reads are the data field only: `KWP2000._trim_to_header` already cuts the frame
+    checksum off. (An earlier version dropped the last byte here as "the checksum"; with the
+    trim in place, added 2026-12-05 in d292e0b, that threw away the fourth data byte of every
+    BCU block. Found 2026-12-29 against the raw log. The 2026-11-29 snapshots predate the trim
+    and are correct.)"""
     lids = {}
     for lid in sorted(set(pass1) | set(pass2)):
         a, b = pass1.get(lid), pass2.get(lid)
@@ -265,13 +264,13 @@ def do_snap(run: Run, label: str, state: str) -> None:
         p2, _ = run.timed("pass 2", lambda: s.read_block(BCU_INPUT_LIDS))
     finally:
         run.timed("release (82)", s.release)
-    rec = snapshot_record(label, state, p1 or {}, p2 or {}, drop_cs=True)
+    rec = snapshot_record(label, state, p1 or {}, p2 or {})
     safe = "".join(c if c.isalnum() else "_" for c in label)[:40]
     path = os.path.join(LOG_DIR, f"bcu_snap_{run.stamp}_{safe}.json")
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(rec, fh, indent=1)
     order = [f"{lid:02x}" for lid in BCU_INPUT_LIDS]
-    rec["echo"] = echo_lids(order, {k: v[:-1] for k, v in (p1 or {}).items()})
+    rec["echo"] = echo_lids(order, p1 or {})
     if rec["echo"]:
         run.say(f"echo of the previous reply (no own data): {' '.join(x.upper() for x in rec['echo'])}")
     unstable = [k.upper() for k, v in rec["lids"].items() if v["hex"] and not v["stable"]]
@@ -280,10 +279,11 @@ def do_snap(run: Run, label: str, state: str) -> None:
     run.say(f"saved {path}")
 
 
-def do_unlock(run: Run, swap_first: bool) -> None:
+def do_unlock(run: Run, swap_first: bool, mixed: bool = False) -> None:
     swap = swap_first
     for attempt in (1, 2):
-        order = "swapped (low byte first)" if swap else "normal (high byte first)"
+        order = ("mixed (seed high byte first, key low byte first)" if mixed else
+                 "swapped (low byte first)" if swap else "normal (high byte first)")
         run.say(f"\nsession {attempt}: byte order {order}")
         s = run.bcu()
         s.open()
@@ -292,7 +292,13 @@ def do_unlock(run: Run, swap_first: bool) -> None:
             kw, _ = run.timed("BCU 5-baud init", lambda: s.establish(attempts=2))
             if kw is None:
                 return
-            r, _ = run.timed("SecurityAccess 27 01/02", lambda: s.unlock(swap=swap))
+            # Car 2026-12-29: a 27 01 sent straight after the init got no reply at all; after one
+            # ordinary read and a short pause the BCU answered every seed request.
+            run.timed("read 21 20 (warm-up)", lambda: s.read_local(0x20))
+            time.sleep(0.3)
+            r, _ = run.timed("SecurityAccess 27 01/02",
+                             lambda: s.unlock(swap=False, key_swap=True) if mixed
+                             else s.unlock(swap=swap))
             if r is None:
                 return
             nrc = r["nrc"]
@@ -303,7 +309,7 @@ def do_unlock(run: Run, swap_first: bool) -> None:
             if step == "done":
                 blk, _ = run.timed("read 20/D8..23/DB", lambda: s.read_block(UNLOCK_PROBE))
                 order_hex = [f"{lid:02x}" for lid in UNLOCK_PROBE]
-                data = {k: v[:-1] for k, v in (blk or {}).items()}   # drop the checksum
+                data = blk or {}
                 for lid in order_hex:
                     run.say(f"  21 {lid.upper()}  {data[lid].hex(' ') if lid in data else '-'}")
                 echo = echo_lids(order_hex, data)
@@ -314,7 +320,7 @@ def do_unlock(run: Run, swap_first: bool) -> None:
             run.say(f"  {NRC_STOP[r['nrc']]}: stopping. Wait at least 10 min (or cycle the "
                     "ignition) before any new attempt.")
             break
-        if step != "swap":
+        if step != "swap" or mixed:   # the mixed order is a single, deliberate attempt
             break
         swap = not swap
         time.sleep(12.0)  # let the bus and the BCU settle before the second order
@@ -331,6 +337,8 @@ def main() -> int:
     ap.add_argument("--node", help="node host to mute first, e.g. 10.9.0.9 or its Discopi IP")
     ap.add_argument("--swap-first", action="store_true",
                     help="unlock: try the low-byte-first order first")
+    ap.add_argument("--mixed", action="store_true",
+                    help="unlock: one attempt, seed high byte first and key low byte first")
     a = ap.parse_args()
 
     if a.mode == "diff":
@@ -355,7 +363,7 @@ def main() -> int:
         elif a.mode == "switch":
             do_switch(run, max(1, min(a.rounds, 3)))
         elif a.mode == "unlock":
-            do_unlock(run, a.swap_first)
+            do_unlock(run, a.swap_first, a.mixed)
         else:
             do_snap(run, a.label, a.state)
     except KeyboardInterrupt:
