@@ -2,6 +2,10 @@
 
 > **Appendix.** The living backlog of what to test next is `references/test_plan.md`;
 > this file holds the step-by-step detail it points at.
+>
+> **Superseded for the next Nanocom visit by T-34 in the test plan (2026-12-29).** The EKA is
+> already known, so the goal now is clean seed→key pairs, settings and lamps, and the EKA page
+> is to be avoided. The rig and marker tips below still apply.
 
 Goal: capture **Valeo BCU** traffic passively with the ESP32 tap while the reference
 tool runs. **Main prize: the EKA code** (Read-set EKA). Same rig as the SLABS sniff.

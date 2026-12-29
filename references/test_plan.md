@@ -701,6 +701,58 @@ order**:
 - TD5 → Settings → Feature/config → solves T-09
 - TD5 → the MAF/air-flow live value (T-01 is resolved, 2026-12-25; a reference reading would only confirm the scale)
 
+#### T-34 — Borrowed Nanocom: clean BCU seed→key pairs, settings and lamps (checklist)
+**Why.** T-32/T-33 can't tell whether the D2Lens model is wrong for our BCU or our session is.
+A few **clean, accepted** seed→key pairs from the reference tool settle it offline in seconds,
+and give VittC (or us) something to fit against if the model is wrong. The 2026-08 BCU pairs were
+useless because the **KKL cable** used as a passive tap loaded the bus and flipped bits. The
+**ESP32 transistor tap** (`esp32/kline_sniff`, RX-only) gave clean frames on 2026-08-08 (a
+complete Td5 seed→key→`67 02`), so this time sniff with that tap only.
+
+**Rig (before the car).**
+- [ ] ESP32 tap flashed with `esp32/kline_sniff/kline_sniff.ino`: OBD pin 7 → 220 kΩ → BC337
+  base, collector → GPIO16 with 10 kΩ to 3.3 V, emitter and OBD pin 4/5 → ESP32 GND. It never
+  transmits.
+- [ ] Y-cable on the OBD socket: tap on one branch, Nanocom on the other. **Node unplugged**
+  (it would talk on the bus), and the KKL cable unplugged.
+- [ ] Mac: `python3 tools/esp32_read.py /dev/cu.usbserial-XXXX logs/nanocom-<date>.log`.
+  Type a **marker + Enter** before every click (`>>>` rows). `q` + Enter to quit.
+- [ ] First check: the Nanocom reaches the Td5 with the tap in place, and the log shows clean
+  frames (checksums verify, e.g. `tools/analyze_capture.py`).
+
+**Car.** Engine **off**, car stationary. BCU steps with the ignition in II unless noted.
+
+1. [ ] **BCU unlock pairs (the main goal).** Marker `bcu connect N` → Nanocom: Valeo BCU →
+   connect → read one harmless page (faults or inputs) → back out / disconnect. Repeat **5–10
+   times** (`N` = 1, 2, …). Each connect is one SecurityAccess = one seed→key pair. Wait ~20 s
+   between connects; if the BCU stops answering after an ignition cycle, wait a minute.
+2. [ ] **One run with the ignition off** (marker `bcu connect ign off`), to see whether the
+   tool's unlock behaves differently there.
+3. [ ] **Settings page, read only.** Marker `bcu settings` → open it, then photograph or note
+   every setting in displayed order (market, gearbox, HDC, cruise, alarm, DRL, belt chime, …).
+   ⛔ Don't change anything. This maps `21 C6/CA/CB/CE/D4..D7/EA/EB` byte by byte.
+4. [ ] **Instruments / warning-lamp page.** Marker `bcu lamps` → open it. If possible switch
+   something visible (handbrake on/off, a door open/closed) with a marker per change. Maps the
+   lamp states in `21 D8..E9` (T-27).
+5. [ ] **Airbag (T-18).** Marker `srs connect` → does the Nanocom reach the airbag ECU now?
+   Read faults only. If it can't connect either, it's the car (fuse/connector), not our init.
+6. [ ] **If time: T-19 screen values** (SLABS and Td5 pages listed there).
+
+⛔ **Never:** the EKA page (the code would be in the log, and we already have it), key or
+transponder programming, settings writes, alarm/immobiliser functions, BCU actuators.
+`logs/` is never committed.
+
+**Decision rule (written before the capture).** For every clean pair, compute the D2Lens key in
+all four byte orders:
+- One order reproduces **every** accepted key → the algorithm is right; our rejection is in our
+  session (order/timing). Copy the tool's exact sequence and timing into `bcu_car_test.py` and
+  retry once.
+- No order reproduces them → the model doesn't fit our BCU. Send VittC the pairs and our `1A 80`.
+  With 10+ pairs, try fitting the model's constants ourselves (offline).
+- Pairs still corrupt (checksums fail) → the tap loads the bus; fix the rig before anything else.
+Settings and lamp findings go into `references/valeo_bcu_capabilities.md` and the signal store
+as `kandidat`; airbag faults go to the sister project.
+
 #### T-20 — Fault read across all modules
 Per-module checklist with the exact wording to note down:
 `references/fault_read_checklist.md`. Codes go to the sister project.
