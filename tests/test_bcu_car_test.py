@@ -81,3 +81,33 @@ def test_unlock_next_decides_the_second_attempt():
 
 def test_unlock_probe_never_reads_the_eka_lid():
     assert 0xCC not in bt.UNLOCK_PROBE
+
+
+def test_unlock_d2lens_order_identifies_and_keeps_alive_before_the_seed():
+    from d2diag.bcu import BCU_ADDRESS, Bcu
+    from d2diag.kline import KLine, encode
+    from d2diag.kwp2000 import KWP2000
+    from tests.fakes import FakeKLineEcu
+
+    f = lambda d: encode(d, addressed=False)  # noqa: E731
+    ecu = FakeKLineEcu({f(b"\x1a\x80"): f(b"\x5a\x80\x11\x99\x07\x01"),
+                        f(b"\x3e\x01"): f(b"\x7e"),
+                        f(b"\x27\x01"): f(b"\x67\x01\x89\x2b"),
+                        f(b"\x27\x02\x0e\x79"): f(b"\x7f\x27\x83")})
+
+    class _Run:
+        said = []
+        def say(self, m=""): self.said.append(m)
+        def bcu(self): return Bcu(KWP2000(KLine(ecu, target=BCU_ADDRESS, timeout=0.05), tolerant=True))
+        def timed(self, what, fn):
+            try:
+                return fn(), 0.0
+            except Exception:  # noqa: BLE001
+                return None, None
+
+    bt.do_unlock(_Run(), swap_first=False, d2lens=True, sleep=lambda *_: None)
+    sids = [s[1] for s in ecu.sent if len(s) > 1 and s[1] in (0x1A, 0x3E, 0x27, 0x21)]
+    assert sids[:5] == [0x1A, 0x3E, 0x3E, 0x3E, 0x27]       # ident, 3 keepalives, then seed
+    assert 0x21 not in sids                                 # no warm-up read in this order
+    assert any("1A 80 → 11 99 07 01" in m for m in _Run.said)
+    assert any("7F 27 83" in m for m in _Run.said)

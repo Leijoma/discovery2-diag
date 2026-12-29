@@ -572,6 +572,19 @@ selector P→N→R, low range, centre diff lock: each 2× on, 2× off. Then the 
   (≤ ~5 V and mirrors way1/way2) → keep `accel_way3`, and `accel_pedal_pct` applies to the long
   form only.
 
+#### T-33 `[key-on]` — BCU unlock in D2Lens's exact session order
+T-32 rejected the D2Lens seed→key in all byte orders (Resolved, 2026-12-29). The one thing
+D2Lens does differently from our tool is the order: identification `1A 80` right after the
+init, then `3E 01` every 2 s, and SecurityAccess only on a later poll. Our tool did a `21 20`
+read and unlocked 0.3 s later.
+**Conditions.** As T-32: engine off, node off the bus, ignition off or II.
+**Procedure.** `PYTHONPATH=src python3 tools/bcu_car_test.py unlock auto --d2lens --state
+"ignition off, engine off"`: one key, high byte first (D2Lens's default), after `1A 80` and
+6 s of keepalives. It logs the `1A 80` reply for comparison with VittC's BCU.
+**Decision rule.** `67 02` → the order matters, not the algorithm; record it and repeat once to
+confirm. `7F 27 83` again → the algorithm doesn't fit our BCU, and we stop until VittC answers
+(his BCU's `1A 80` and wrong-key NRC). `36/37` → stop and wait as in T-32.
+
 #### T-17 `[idle]` — Autobox (EAT) read faults
 The one module we have never got fault codes out of. Engine **running**, selector in
 **P/N**. Framing is solved (`72 <len> <data> <XOR-cs>`) and `72 05 04 00 73` →

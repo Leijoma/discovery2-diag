@@ -31,6 +31,7 @@ sends `82`) and resumes it at the end. Without --node, silence it from its web p
     PYTHONPATH=src python3 tools/bcu_car_test.py snap   auto --label "handbrake on"
     PYTHONPATH=src python3 tools/bcu_car_test.py diff   logs/bcu_snap_A.json logs/bcu_snap_B.json
     PYTHONPATH=src python3 tools/bcu_car_test.py unlock auto --state "key on, engine off"
+    PYTHONPATH=src python3 tools/bcu_car_test.py unlock auto --d2lens   # D2Lens's session order
 
 ⚠️ **Engine OFF, car stationary.** On 2026-11-29 a BCU session with the engine running blanked
 the whole instrument pack except SRS for a couple of seconds and stopped a running indicator:
@@ -279,7 +280,12 @@ def do_snap(run: Run, label: str, state: str) -> None:
     run.say(f"saved {path}")
 
 
-def do_unlock(run: Run, swap_first: bool, mixed: bool = False) -> None:
+D2LENS_KEEPALIVE_S = 6.0   # how long --d2lens holds the session on 3E 01 before unlocking
+D2LENS_KEEPALIVE_EVERY = 2.0
+
+
+def do_unlock(run: Run, swap_first: bool, mixed: bool = False, d2lens: bool = False,
+              sleep=time.sleep) -> None:
     swap = swap_first
     for attempt in (1, 2):
         order = ("mixed (seed high byte first, key low byte first)" if mixed else
@@ -292,10 +298,23 @@ def do_unlock(run: Run, swap_first: bool, mixed: bool = False) -> None:
             kw, _ = run.timed("BCU 5-baud init", lambda: s.establish(attempts=2))
             if kw is None:
                 return
-            # Car 2026-12-29: a 27 01 sent straight after the init got no reply at all; after one
-            # ordinary read and a short pause the BCU answered every seed request.
-            run.timed("read 21 20 (warm-up)", lambda: s.read_local(0x20))
-            time.sleep(0.3)
+            if d2lens:
+                # D2Lens's order (src/td5.cpp openBcuSession/pollBcu): identification 1A 80 right
+                # after the init, then 3E 01 every 2 s, and SecurityAccess only on a later poll.
+                ident, _ = run.timed("identification 1A 80",
+                                     lambda: s._kwp.request(0x1A, b"\x80")[1:])
+                if ident is not None:
+                    run.say(f"  1A 80 → {bytes(ident).hex(' ')}")
+                waited = 0.0
+                while waited < D2LENS_KEEPALIVE_S:
+                    sleep(D2LENS_KEEPALIVE_EVERY)
+                    waited += D2LENS_KEEPALIVE_EVERY
+                    run.timed(f"keepalive 3E 01 (+{waited:.0f} s)", s.tester_present)
+            else:
+                # Car 2026-12-29: a 27 01 sent straight after the init got no reply at all; after
+                # one ordinary read and a short pause the BCU answered every seed request.
+                run.timed("read 21 20 (warm-up)", lambda: s.read_local(0x20))
+                sleep(0.3)
             r, _ = run.timed("SecurityAccess 27 01/02",
                              lambda: s.unlock(swap=False, key_swap=True) if mixed
                              else s.unlock(swap=swap))
@@ -323,7 +342,7 @@ def do_unlock(run: Run, swap_first: bool, mixed: bool = False) -> None:
         if step != "swap" or mixed:   # the mixed order is a single, deliberate attempt
             break
         swap = not swap
-        time.sleep(12.0)  # let the bus and the BCU settle before the second order
+        sleep(12.0)  # let the bus and the BCU settle before the second order
     run.say("\nRESULT unlock: see the lines above; record it under T-32.")
 
 
@@ -337,6 +356,8 @@ def main() -> int:
     ap.add_argument("--node", help="node host to mute first, e.g. 10.9.0.9 or its Discopi IP")
     ap.add_argument("--swap-first", action="store_true",
                     help="unlock: try the low-byte-first order first")
+    ap.add_argument("--d2lens", action="store_true",
+                    help="unlock: D2Lens's session order (1A 80, then 3E 01 for 6 s, then 27)")
     ap.add_argument("--mixed", action="store_true",
                     help="unlock: one attempt, seed high byte first and key low byte first")
     a = ap.parse_args()
@@ -363,7 +384,7 @@ def main() -> int:
         elif a.mode == "switch":
             do_switch(run, max(1, min(a.rounds, 3)))
         elif a.mode == "unlock":
-            do_unlock(run, a.swap_first, a.mixed)
+            do_unlock(run, a.swap_first, a.mixed, a.d2lens)
         else:
             do_snap(run, a.label, a.state)
     except KeyboardInterrupt:
