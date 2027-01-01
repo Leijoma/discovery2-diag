@@ -777,6 +777,25 @@ rows with a `comms_glitch` marker and classify in the analysis. Detail in `TODO.
 Move items here with the date and what actually settled them — including the ones that
 came back inconclusive, so we do not re-run them blind.
 
+- **2026-12-30 — T-35: `0x83` is not engineIsRunning on our BCU.** VittC (D2Lens) read the
+  NRC `0x83` as UDS `engineIsRunning`. Tested with `tools/bcu_car_test.py keypos` (new mode:
+  reads `21 20..2A` + the engine-running candidate bits, then one key), engine off, node off the
+  bus, one attempt per key position:
+
+  | Key position | BCU init | Engine-running bits (engine off) | Unlock |
+  |---|---|---|---|
+  | off (0) | no response (asleep) | — | — |
+  | I (accessory) | connects | all clear | `7F 27 83`, seed `ce 39` |
+  | II (ignition) | connects | all clear | `7F 27 83`, seed `f7 d8` |
+
+  Key position does not change the rejection: both I and II give the same `0x83` on fresh seeds.
+  All four engine-running candidates were clear with the engine off, and a read-only `snap` with
+  the engine idling confirmed they genuinely **set** when it runs (`21 24` b0.4, `21 25` b0.3/b0.4,
+  `21 26` b3.4 — now promoted to proven in `valeo_bcu_capabilities.md`). So the inputs were
+  correctly clear during every unlock attempt and the BCU rejected anyway: `0x83` is this BCU's
+  generic "key rejected", not engineIsRunning. The lead is dead; next is **T-34** (a clean
+  Nanocom capture of accepted seed→key pairs). Reported back to VittC.
+
 - **2026-12-29 — T-32: the D2Lens BCU seed→key does not unlock our BCU.** VittC's closed-form
   model (D2Lens, GPL-3.0) was ported as `d2diag.bcu.keygen` (both published vectors pass) and
   tried with `tools/bcu_car_test.py unlock`, engine off, node off the bus, one key per session.

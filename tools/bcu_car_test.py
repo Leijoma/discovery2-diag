@@ -17,6 +17,10 @@ Three things in one tool, all from the Mac with the KKL cable on the OBD port:
           invalidKey. Stops at once on 7F 27 36/37 (attempt counter / time delay). On success it
           reads a few locked lamp LIDs (21 D8..DB, never 21 CC = EKA) to see whether they now
           carry their own data instead of echoing the previous reply.
+  keypos  T-35: one clean unlock attempt in the CURRENT key position, after reading the inputs
+          (21 20..2A) and the engine-running bits. Spends one key per run; set the position with
+          --label ("key off"/"key I"/"key II") and run it once per position, then `diff` the two
+          saved snapshots. Answers "does the 0x83 or the BCU's inputs differ by key position?".
 
 `snap`/`diff` are the fallback for tools/map_gui.py: no browser needed, and the files stay
 in logs/ for later. Only `21 xx` reads, `3E 01` keepalive and `82` StopCommunication are sent
@@ -63,6 +67,44 @@ LOG_DIR = os.path.join(_ROOT, "logs")
 UNLOCK_PROBE = [0x20, 0xD8, 0x21, 0xD9, 0x22, 0xDA, 0x23, 0xDB]
 NRC_STOP = {0x36: "exceededNumberOfAttempts", 0x37: "requiredTimeDelayNotExpired"}
 NRC_INVALID_KEY = 0x35
+
+# T-35: VittC (D2Lens) reads NRC 0x83 as UDS engineIsRunning, so the BCU may be refusing
+# SecurityAccess because it thinks the engine is on. KWP2000 leaves 0x80+ to the manufacturer, so
+# this is a lead, not a fact. These are our "engine running" input-bit candidates from 2026-11-29
+# (set when the engine started; oil-pressure / D+ / engine-running candidates). Read them right
+# before 27 01: if one is set with the engine OFF, the BCU really believes the engine is running —
+# a car-side fault (e.g. oil-pressure switch or D+) that would explain the 0x83 on our car.
+# (lid, byte, bit, label). Each byte is the data after the 61 <lid> header.
+ENGINE_RUNNING_BITS = [
+    (0x24, 0, 4, "21 24 b0.4"),
+    (0x25, 0, 3, "21 25 b0.3"),
+    (0x25, 0, 4, "21 25 b0.4"),
+    (0x26, 3, 4, "21 26 b3.4"),
+]
+
+
+def engine_running_check(run: "Run", s) -> None:
+    """Read the engine-running candidate bits before an unlock (T-35). Read-only."""
+    lids = sorted({lid for lid, *_ in ENGINE_RUNNING_BITS})
+    blk, _ = run.timed("read 21 24..26 (engine-running bits)",
+                       lambda: s.read_block(lids))
+    data = blk or {}
+    set_bits = []
+    for lid, byte, bit, label in ENGINE_RUNNING_BITS:
+        raw = data.get(f"{lid:02x}")
+        if raw is None or len(raw) <= byte:
+            run.say(f"  {label}: LID not read")
+            continue
+        on = bool(raw[byte] & (1 << bit))
+        run.say(f"  {label}: {'SET' if on else 'clear'}  (21 {lid:02X} = {raw.hex(' ')})")
+        if on:
+            set_bits.append(label)
+    if set_bits:
+        run.say("  >>> engine-running candidate SET with the engine off: "
+                + ", ".join(set_bits)
+                + " — the BCU may read this as engineIsRunning and reject 27 (T-35).")
+    else:
+        run.say("  >>> all engine-running candidates clear — 0x83 is probably not engineIsRunning.")
 
 
 # ---- pure helpers (tested in tests/test_bcu_car_test.py) ----------------------------- #
@@ -284,6 +326,46 @@ D2LENS_KEEPALIVE_S = 6.0   # how long --d2lens holds the session on 3E 01 before
 D2LENS_KEEPALIVE_EVERY = 2.0
 
 
+def do_keypos(run: Run, label: str, state: str) -> None:
+    """T-35: one clean unlock attempt in the current key position, with the input block and the
+    engine-running bits captured first. Saves a snapshot (so two positions can be `diff`ed) that
+    also carries this position's seed/key/NRC. ONE key is spent per run; the human sets the
+    position between runs. Compares every key position's 0x83 and inputs, not the key algorithm."""
+    s = run.bcu()
+    s.open()
+    rec = None
+    try:
+        kw, _ = run.timed("BCU 5-baud init", lambda: s.establish(attempts=2))
+        if kw is None:
+            return
+        p1, _ = run.timed("inputs 21 20..2A pass 1", lambda: s.read_block(BCU_INPUT_LIDS))
+        p2, _ = run.timed("inputs 21 20..2A pass 2", lambda: s.read_block(BCU_INPUT_LIDS))
+        rec = snapshot_record(label, state, p1 or {}, p2 or {})
+        engine_running_check(run, s)
+        # One attempt, high byte first (D2Lens's default). unlock() makes a single try.
+        r, _ = run.timed("SecurityAccess 27 01/02", lambda: s.unlock(swap=False))
+        if r is not None:
+            nrc = r["nrc"]
+            reply = ("67 02 UNLOCKED" if r["ok"]
+                     else f"7F 27 {nrc:02X}" if nrc is not None else "unexpected reply")
+            run.say(f"  seed {r['seed'].hex(' ')}  key {r['key'].hex(' ')}  → {reply}")
+            rec["unlock"] = {"seed": r["seed"].hex(" "), "key": r["key"].hex(" "),
+                             "ok": r["ok"], "nrc": nrc, "reply": reply}
+            if unlock_next(r) == "stop":
+                run.say(f"  {NRC_STOP[nrc]}: BCU locked out. Wait at least 10 min (or cycle the "
+                        "ignition) before the next position.")
+    finally:
+        run.timed("release (82)", s.release)
+    if rec is None:
+        return
+    safe = "".join(c if c.isalnum() else "_" for c in label)[:40]
+    path = os.path.join(LOG_DIR, f"bcu_keypos_{run.stamp}_{safe}.json")
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(rec, fh, indent=1)
+    run.say(f"\nsaved {path}")
+    run.say("Compare two positions with:  python3 tools/bcu_car_test.py diff <fileA> <fileB>")
+
+
 def do_unlock(run: Run, swap_first: bool, mixed: bool = False, d2lens: bool = False,
               sleep=time.sleep) -> None:
     swap = swap_first
@@ -315,6 +397,10 @@ def do_unlock(run: Run, swap_first: bool, mixed: bool = False, d2lens: bool = Fa
                 # one ordinary read and a short pause the BCU answered every seed request.
                 run.timed("read 21 20 (warm-up)", lambda: s.read_local(0x20))
                 sleep(0.3)
+            # T-35: is the BCU seeing "engine running"? Skipped for --d2lens, which must
+            # reproduce D2Lens's exact frame sequence with nothing extra before 27 01.
+            if attempt == 1 and not d2lens:
+                engine_running_check(run, s)
             r, _ = run.timed("SecurityAccess 27 01/02",
                              lambda: s.unlock(swap=False, key_swap=True) if mixed
                              else s.unlock(swap=swap))
@@ -348,7 +434,7 @@ def do_unlock(run: Run, swap_first: bool, mixed: bool = False, d2lens: bool = Fa
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="BCU car tests for T-27 (read only)")
-    ap.add_argument("mode", choices=["conn", "switch", "snap", "diff", "unlock"])
+    ap.add_argument("mode", choices=["conn", "switch", "snap", "diff", "unlock", "keypos"])
     ap.add_argument("args", nargs="*", help="serial port ('auto'), or two snapshot files for diff")
     ap.add_argument("--state", default="", help="car state, e.g. 'key on, engine off' (logged)")
     ap.add_argument("--label", default="snap", help="snapshot label, e.g. 'handbrake off'")
@@ -385,6 +471,8 @@ def main() -> int:
             do_switch(run, max(1, min(a.rounds, 3)))
         elif a.mode == "unlock":
             do_unlock(run, a.swap_first, a.mixed, a.d2lens)
+        elif a.mode == "keypos":
+            do_keypos(run, a.label, a.state)
         else:
             do_snap(run, a.label, a.state)
     except KeyboardInterrupt:

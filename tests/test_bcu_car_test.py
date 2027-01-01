@@ -111,3 +111,92 @@ def test_unlock_d2lens_order_identifies_and_keeps_alive_before_the_seed():
     assert 0x21 not in sids                                 # no warm-up read in this order
     assert any("1A 80 → 11 99 07 01" in m for m in _Run.said)
     assert any("7F 27 83" in m for m in _Run.said)
+
+
+def test_engine_running_check_flags_a_set_candidate_bit():
+    # T-35: 21 25 b0.4 set with the engine off → the BCU may read engineIsRunning.
+    class _Run:
+        def __init__(self): self.said = []
+        def say(self, m=""): self.said.append(m)
+        def timed(self, what, fn): return fn(), 0.0
+
+    class _Sess:
+        # 21 25 byte0 = 0x10 → bit4 set; the others clear.
+        def read_block(self, lids):
+            return {"24": b"\x00\x00", "25": b"\x10\x00", "26": b"\x00\x00\x00\x00"}
+
+    run = _Run()
+    bt.engine_running_check(run, _Sess())
+    assert any("21 25 b0.4: SET" in m for m in run.said)
+    assert any("21 24 b0.4: clear" in m for m in run.said)
+    assert any("engineIsRunning" in m for m in run.said)
+
+
+def test_engine_running_check_reports_all_clear():
+    class _Run:
+        def __init__(self): self.said = []
+        def say(self, m=""): self.said.append(m)
+        def timed(self, what, fn): return fn(), 0.0
+
+    class _Sess:
+        def read_block(self, lids):
+            return {"24": b"\x00\x00", "25": b"\x00\x00", "26": b"\x00\x00\x00\x00"}
+
+    run = _Run()
+    bt.engine_running_check(run, _Sess())
+    assert any("all engine-running candidates clear" in m for m in run.said)
+
+
+def test_do_keypos_reads_inputs_bits_and_one_key_then_saves(tmp_path, monkeypatch):
+    # keypos: one attempt in a position, with the inputs + engine-running bits, saved for diff.
+    monkeypatch.setattr(bt, "LOG_DIR", str(tmp_path))
+    said = []
+
+    class _Sess:
+        def open(self): pass
+        def establish(self, attempts=2): return b"\xe5\x8f", None
+        def read_block(self, lids):
+            return {f"{l:02x}": b"\x00\x00\x00\x00" for l in lids}
+        def unlock(self, swap=False, key_swap=None):
+            return {"seed": b"\x85\x2e", "key": b"\x56\xd0", "ok": False, "nrc": 0x83,
+                    "swap": swap, "key_swap": key_swap}
+        def release(self): pass
+
+    class _Run:
+        stamp = "T"
+        def say(self, m=""): said.append(m)
+        def bcu(self): return _Sess()
+        def timed(self, what, fn): return fn(), 0.0
+
+    bt.do_keypos(_Run(), "key II", "engine off")
+    import glob, json as _json
+    files = glob.glob(str(tmp_path / "bcu_keypos_*.json"))
+    assert len(files) == 1
+    rec = _json.load(open(files[0]))
+    assert rec["label"] == "key II"
+    assert rec["unlock"]["reply"] == "7F 27 83"
+    assert "20" in rec["lids"]
+    assert any("27 01/02" in m or "7F 27 83" in m for m in said)
+    assert any("engine-running" in m or "engineIsRunning" in m for m in said)
+
+
+def test_do_keypos_warns_on_lockout(tmp_path, monkeypatch):
+    monkeypatch.setattr(bt, "LOG_DIR", str(tmp_path))
+    said = []
+
+    class _Sess:
+        def open(self): pass
+        def establish(self, attempts=2): return b"\xe5\x8f", None
+        def read_block(self, lids): return {f"{l:02x}": b"\x00\x00\x00\x00" for l in lids}
+        def unlock(self, swap=False, key_swap=None):
+            return {"seed": b"\x85\x2e", "key": b"\x56\xd0", "ok": False, "nrc": 0x37, "swap": swap}
+        def release(self): pass
+
+    class _Run:
+        stamp = "T"
+        def say(self, m=""): said.append(m)
+        def bcu(self): return _Sess()
+        def timed(self, what, fn): return fn(), 0.0
+
+    bt.do_keypos(_Run(), "key off", "engine off")
+    assert any("locked out" in m for m in said)

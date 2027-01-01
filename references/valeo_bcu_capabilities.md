@@ -228,7 +228,7 @@ is the checksum, not data. The `21 21 b4.x` "driver door" fields were checksum b
 | `21 21` b0.0 | **driver door** (1 = open) | both directions, one session → kandidat |
 | `21 20` b0.5, `21 24` b0.6, b0.7 | **left indicator switch on** | steady over both passes, so the stalk, not the flashing lamp |
 | `21 21` b1.0, b2.1, b2.2; `21 22` b2.1, b3.5, b3.7; `21 23` b0.0, b0.6, b2.0; `21 24` b1.0, b3.7; `21 25` b1.3 | **key position II vs I** (all 12 reversible) | II → I → II |
-| `21 24` b0.4, `21 25` b0.3, b0.4, `21 26` b3.4 | **engine running** (set, none cleared) | engine start; oil-pressure / D+ / engine-running candidates |
+| `21 24` b0.4, `21 25` b0.3, b0.4, `21 26` b3.4 | **engine running** — proven (T-35, 2026-12-30) | clear at key I and II with the engine off, all four set when idling; oil-pressure / D+ / engine-running group |
 | `21 21` b0.7 | ? one read during the HDC press | not repeated |
 | `21 27` b0, `21 29` b0 | supply, always fed | ~0x6F at rest → 0x83 running (+18 %) |
 | `21 27` b2 | supply, always fed, other scale | 0x3F → 0x4A running |
@@ -297,3 +297,21 @@ so **the configuration sits behind SecurityAccess**. The identity answer of `1A 
 `D2` + `D3[0..2]`, so it's real identity data (date and version digits, kandidat), not a
 placeholder.
 
+
+## Car test 2026-12-30 — key positions and the 0x83 NRC (T-35)
+
+VittC (D2Lens) read the unlock rejection `7F 27 83` as UDS `engineIsRunning`. Tested with
+`tools/bcu_car_test.py keypos` (one key per position, engine off, node off the bus):
+
+- **Key off (position 0): the BCU does not answer the 5-baud init at all** — it is asleep. It
+  only connects in positions I and II. (In 2026-11-29 "ignition off" meant the key still in, not
+  position 0.)
+- **Positions I and II both reject with the same `7F 27 83`** on fresh seeds (`ce 39`, `f7 d8`),
+  so the key position does not change the rejection.
+- The engine-running candidate bits (`21 24` b0.4, `21 25` b0.3/b0.4, `21 26` b3.4) were **clear**
+  in both positions with the engine off, and a read-only `snap` while idling confirmed all four
+  **set** when the engine runs. So the BCU was correctly *not* seeing "engine running" during the
+  unlock attempts and rejected anyway.
+
+**Conclusion:** `0x83` is this BCU's generic "key rejected", not engineIsRunning. The engine-
+running input group is now proven (promoted above). Next: T-34, a clean Nanocom capture.
